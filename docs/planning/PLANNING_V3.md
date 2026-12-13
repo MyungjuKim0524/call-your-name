@@ -1,6 +1,7 @@
 # V3 기획서 (서비스명 미정)
 
 - 기준일: 2026-11-29 최초 작성 / 2026-12-13 범위 재확정([D-004](../DECISIONS.md), [D-006](../DECISIONS.md)) | 상태: 개발 전 범위 확정안, 세부 설계 검증 전
+- 상태: **DRAFT** — V3 Phase 0에서 정책·목표 수치 승인 전. 승인 전에는 확정된 요구로 취급하지 않는다.
 - 연계: [PRD_V3.md](PRD_V3.md), [PLANNING_V2.md](PLANNING_V2.md), [PRD_V2.md](PRD_V2.md)
 - 대상: https://github.com/MyungjuKim0524/call-your-name / https://call-your-name.vercel.app/
 - 목표 기간: AI Agent 활용 2주~1개월. 완료 보장 아님.

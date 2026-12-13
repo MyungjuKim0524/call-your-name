@@ -1,6 +1,7 @@
 # V2 PRD (서비스명 미정)
 
 - 작성 기준: 2026-11-29 최초 작성 / 2026-12-13 범위 재확정([D-004](../DECISIONS.md), [D-005](../DECISIONS.md)) / 구현 전 요구사항 기준안
+- 상태: **DRAFT** — P0 범위 최종 승인 전([V2-P0-20](../tasks/active.md)). 승인 전에는 확정된 요구로 취급하지 않는다.
 - 제품 기획: [PLANNING_V2.md](PLANNING_V2.md)
 - 기존 서비스: https://call-your-name.vercel.app/ / https://github.com/MyungjuKim0524/call-your-name
 - P0 출시 필수, P1 권장, P2 선택. 아래 수치·API·UI는 검증 가능한 구현 기준으로 제안한 초안이며 실제 구현 완료를 뜻하지 않는다.

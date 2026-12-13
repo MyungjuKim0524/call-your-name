@@ -1,6 +1,7 @@
 # V2 기획서 (서비스명 미정)
 
 - 작성 기준: 2026-11-29 최초 작성 / 2026-12-13 범위 재확정([D-004](../DECISIONS.md), [D-005](../DECISIONS.md)) / 개발 착수 전
+- 상태: **DRAFT** — P0 범위 최종 승인 전([V2-P0-20](../tasks/active.md)). 승인 전에는 확정된 요구로 취급하지 않는다.
 - 대상: [v1 서비스](https://call-your-name.vercel.app/) · [GitHub](https://github.com/MyungjuKim0524/call-your-name)
 - 범위: 2차 제품 고도화. 3차 실시간·AI 기능은 [PLANNING_V3](PLANNING_V3.md).
 - 제약: AI Agent 구독료 외 추가 비용 0원, 직접 작성한 위로 대사와 기존 기술 자산 최대한 재사용.
