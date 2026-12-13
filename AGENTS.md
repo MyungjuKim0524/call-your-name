@@ -60,6 +60,7 @@
 | L3 화면 설계 | `docs/design/SCREEN_DESIGN.md` | 화면 구조 및 UI 요소 |
 | L3 인터랙션 | `docs/design/INTERACTION_DESIGN.md` | 상태 전환, 사용자 상호작용, 피드백 |
 | L3 시나리오 | `docs/design/SCENARIO.md` | 사용자 흐름 및 예외 시나리오 |
+| L3 캐릭터·세계관 | `docs/design/CHARACTERS.md` (V2 Phase 0에서 작성) | 서비스 제목, 그룹·세계관, 캐릭터 구성·성격·관계, 실제 아티스트 연상 금지 점검 |
 | L3 자산 권리 | `docs/assets/RIGHTS.md` (V2 Phase 0에서 작성) | 음원·효과음·그래픽·폰트·라이브러리별 출처, 이용 조건, 권리 상태 |
 | L4 예정 작업 | `docs/tasks/backlog.md` | 미착수·보류 작업 및 향후 개선 후보 |
 | L4 검증 계획 | `docs/testing/TEST_PLAN.md` | 테스트 범위, 방법, 수용 기준 및 검증 전략 |
@@ -69,7 +70,7 @@
 
 - 문서별 책임을 유지한다. 동일한 내용을 여러 문서에 복제하지 말고 경로·작업 ID·결정 ID로 연결한다.
 - CURRENT_STATE는 프로젝트 전체의 현재 상태 요약, active는 현재 실행 단위의 상세 상태다.
-- archive는 역사적 근거이며 최신 요구사항의 기준이 아니다. 단, `docs/archive/v1/characters.md`와 `storyboard.md`는 V2 PRD가 보존을 요구하는 캐릭터 정의와 원본 장면·대사의 기준 자료다. 해당 내용이 `docs/design/` 문서로 옮겨지기 전까지 콘텐츠 작업에서 참조한다.
+- archive는 역사적 근거이며 최신 요구사항의 기준이 아니다. 단, `docs/archive/v1/storyboard.md`는 V2 위로 스토리가 보존하는 원본 장면·대사의 기준 자료이며, 대사 점검·재배정 결과가 `docs/design/` 문서로 옮겨지기 전까지 콘텐츠 작업에서 참조한다. `docs/archive/v1/characters.md`는 v1 기록일 뿐 V2 캐릭터 기준이 아니다. V2 이후 캐릭터 기준은 `docs/design/CHARACTERS.md`다(D-004).
 - README는 진입 안내이며 운영 지침이나 전체 설계 문서를 복제하지 않는다.
 
 ### 3.3 선택적 문서 로딩 규칙
@@ -85,7 +86,7 @@
 | --- | --- |
 | 기획·범위 결정 | 해당 버전 PLANNING, PRD, DECISIONS |
 | 화면·UX | 해당 버전 PRD, SCREEN_DESIGN, INTERACTION_DESIGN, SCENARIO, 필요 시 assets 및 API |
-| 콘텐츠·대사·캐릭터 | 해당 버전 PRD, SCENARIO, `archive/v1/characters.md`·`storyboard.md`의 관련 절 |
+| 콘텐츠·대사·캐릭터 | 해당 버전 PRD, SCENARIO, `design/CHARACTERS.md`, 필요 시 `archive/v1/storyboard.md`의 관련 절 |
 | 음원·그래픽 자산 | 해당 버전 PRD, `docs/assets/RIGHTS.md`, DECISIONS |
 | 백엔드·API | 해당 버전 PRD, ARCHITECTURE, API, 필요 시 ERD·SECURITY |
 | DB·마이그레이션 | ERD, SECURITY, DECISIONS, 필요 시 API·ARCHITECTURE |
@@ -160,8 +161,8 @@
 - [R16] 추가 비용 0원을 원칙으로 한다. 무료 요금제라도 한도 초과 과금, 자동 업그레이드, 유료 API 호출, 결제수단 요구 여부를 실행 전에 확인한다. 확신할 수 없으면 실행하지 말고 무료 대안을 제시한다.
 - [R17] DDL·마이그레이션은 영향과 복구 가능성을 검토한다. 운영 데이터 변경, 데이터 삭제·덮어쓰기·초기화는 승인 없이 실행하지 않는다.
 - [R18] 기존 v1 서비스의 배포 경로, 데이터 및 접근 가능성을 보존한다. v2·v3 전환은 승인된 계획과 복구 절차를 따른다.
-- [R19] 사용자 이름, 고민 선택, 감정 관련 정보는 클라이언트에서만 처리한다. 이름·고민·병편지 원문·AI 입력 원문·삭제 토큰·세션 및 입장 자격 토큰을 서버 로그, 분석 이벤트, AI 요청, 공개 응답에 포함하지 않는다. 실명·연락처 입력을 유도하지 않는다.
-- [R20] 음원·그래픽·폰트·라이브러리는 `docs/assets/RIGHTS.md`에서 이용 권리가 확인된 자산만 사용한다. 실제 K-pop 음원과 권리 미확인 생성 음원은 사용하지 않는다. 비공식 팬 프로젝트 고지를 유지한다.
+- [R19] 사용자 이름, 고민 선택, 감정 관련 정보는 클라이언트에서만 처리한다. 이름·고민·팬레터(구 병편지) 원문·AI 입력 및 대화 원문·삭제 토큰·세션 및 입장 자격 토큰·OAuth 식별자 원문을 서버 로그, 분석 이벤트, AI 요청, 공개 응답에 포함하지 않는다. 실명·연락처 입력을 유도하지 않는다.
+- [R20] 음원·그래픽·폰트·라이브러리는 `docs/assets/RIGHTS.md`에서 이용 권리가 확인된 자산만 사용한다. 실제 K-pop 음원과 권리 미확인 생성 음원은 사용하지 않는다. v1(팬메이드)의 영감 출처 고지는 v1 기록에 유지한다. V2 이후에는 독립 IP로서 실제 아티스트의 이름·멤버 구성·의상·성격·곡·가사를 연상시키는 요소를 사용하지 않는다(D-004).
 
 ### 4.5 사용자 승인 게이트
 

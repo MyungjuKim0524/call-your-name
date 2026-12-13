@@ -8,6 +8,8 @@ https://github.com/user-attachments/assets/75c161bf-de0d-47e9-bf40-914ae8d8ed19
 
 [Live Demo](https://call-your-name.vercel.app/) · [기획서](docs/archive/v1/planning.md) · [스토리보드](docs/archive/v1/storyboard.md) · [캐릭터 정의서](docs/archive/v1/characters.md) · [AI 협업 기록](docs/archive/v1/ai-collaboration.md) · [트러블슈팅](docs/archive/v1/troubleshooting.md)
 
+> **버전 안내:** 이 README는 현재 운영 중인 v1(비공식 팬메이드)을 설명합니다. V2부터는 실제 아티스트를 참조하지 않는 독립 IP로 전환하며, 서비스 제목과 캐릭터를 새로 정의합니다. 계획은 [V2 기획서](docs/planning/PLANNING_V2.md)·[V3 기획서](docs/planning/PLANNING_V3.md)와 [결정 기록 D-004~D-006](docs/DECISIONS.md)을 참고하세요.
+
 ## 1. 프로젝트 소개
 
 아티스트 투어스의 곡 '내 이름을 불러줘'에서 영감을 받아, 진로와 미래에 대한 불안, 자신의 역량에 대한 고민을 경험하는 사용자에게 따뜻한 응원을 전달하고자 기획한 인터랙티브 웹 서비스입니다. 사용자는 자신의 이름을 입력하고 고민 유형을 선택해 동물 캐릭터들과의 분기형 이야기를 경험할 수 있습니다.
@@ -277,6 +279,8 @@ AI를 활용해 그래픽과 코드를 생성하고, 기획 의도에 부합하�
 ## 12. 콘텐츠 안내
 
 본 프로젝트는 해당 아티스트의 음악에서 영감을 받아 제작한 비공식·비영리 팬메이드 프로젝트이며, 아티스트 및 소속사와 공식적인 관련이 없습니다. 원본 음원, 가사 및 뮤직비디오 이미지를 직접 삽입하지 않고 별도의 캐릭터 그래픽과 시나리오, 브라우저 기반 합성 사운드를 활용했습니다.
+
+이 고지는 v1에 해당합니다. V2 이후 버전은 자체 창작 캐릭터·곡을 사용하는 독립 프로젝트로 개발하며, 실제 아티스트의 이름·멤버 구성·의상·성격·곡을 연상시키는 요소를 사용하지 않습니다([D-004](docs/DECISIONS.md)).
 
 ## 13. 라이선스
 
