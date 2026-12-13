@@ -21,6 +21,7 @@
 - V2·V3 범위 재확정 및 독립 IP 전환 결정 ([D-004](DECISIONS.md), [D-005](DECISIONS.md), [D-006](DECISIONS.md)). 세계관을 "무대 밖·무대 위"로 정리, 보류 기능은 [backlog](tasks/backlog.md)로 이동. 주요 선택의 이유와 기각한 대안은 [DECISIONS 결정 근거 상세](DECISIONS.md#결정-근거-상세-d-004--d-006)에 기록
 - 운영 규칙 보강: 검증 수준 L0~L3·독립 검수·push 전 비밀값 검사·문서 상태 표기 도입 ([D-007](DECISIONS.md), AGENTS R13·R31·R32)
 - CI `secret-scan`(gitleaks) 추가 및 main 브랜치 보호 적용, 자동 머지는 보류 ([D-008](DECISIONS.md), [SECURITY](SECURITY.md))
+- AGENTS.md 경량화: 생명주기 표·작업 지시 형식을 [PROCESS.md](PROCESS.md)로 분리, 역할·목표·최종 제약 절 압축. 규칙(R01~R32)과 번호는 변경 없음
 
 ## 다음 작업
 
