@@ -1,0 +1,12 @@
+# gitleaks 설정 — 기본 규칙을 사용하고, 근거가 기록된 예외만 둔다.
+# 예외 추가는 docs/SECURITY.md "비밀 값 관리"에 이유를 기록한 뒤에만 한다.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase publishable key: 브라우저 공개용으로 설계된 키이며 접근 통제는 RLS로 한다. secret key(sb_secret_)는 예외가 아니다."
+regexTarget = "match"
+regexes = [
+  '''sb_publishable_[A-Za-z0-9_-]+''',
+]

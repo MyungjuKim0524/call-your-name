@@ -1,0 +1,63 @@
+# CI — main 대상 PR과 main push에서 필수 검사를 실행한다.
+# 필수 검사 이름(job name)은 main 브랜치 보호 규칙이 참조하므로 바꾸지 않는다. 변경 시 보호 규칙도 함께 수정한다.
+# 정책 근거: AGENTS.md R13, docs/SECURITY.md "비밀 값 관리", docs/DECISIONS.md D-008
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# 저장소 읽기만 허용한다. 이 워크플로는 GITHUB_TOKEN 쓰기 권한이나 저장소 secrets를 사용하지 않는다.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - name: Checkout (full history for commit range scan)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks (checksum verified)
+        run: |
+          echo "::group::Download gitleaks v${GITLEAKS_VERSION}"
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks version
+          echo "::endgroup::"
+
+      # 이벤트 값은 셸에 직접 삽입하지 않고 env로 전달한다(스크립트 인젝션 방지).
+      - name: Scan new commits for secrets
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_AFTER_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            RANGE="${PR_BASE_SHA}..${PR_HEAD_SHA}"
+          elif [ -n "$PUSH_BEFORE_SHA" ] && [ "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            RANGE="${PUSH_BEFORE_SHA}..${PUSH_AFTER_SHA}"
+          else
+            RANGE="${PUSH_AFTER_SHA}"
+          fi
+          echo "::group::Scan range ${RANGE}"
+          ./gitleaks git --config .gitleaks.toml --redact --no-banner --verbose --log-opts="$RANGE" .
+          echo "::endgroup::"
