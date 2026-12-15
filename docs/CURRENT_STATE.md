@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 0** (기준선·독립 IP·자산 권리·DB 정책): 착수 전
+- **V2 Phase 0** (기준선·독립 IP·자산 권리·DB 정책): 진행 중 (V2-P0-01·02 완료)
 - V3는 V2 이후 착수
 
 ## 버전별 상태
@@ -22,11 +22,13 @@
 - 운영 규칙 보강: 검증 수준 L0~L3·독립 검수·push 전 비밀값 검사·문서 상태 표기 도입 ([D-007](DECISIONS.md), AGENTS R13·R31·R32)
 - CI `secret-scan`(gitleaks) 추가 및 main 브랜치 보호 적용, 자동 머지는 보류 ([D-008](DECISIONS.md), [SECURITY](SECURITY.md))
 - AGENTS.md 경량화: 생명주기 표·작업 지시 형식을 [PROCESS.md](PROCESS.md)로 분리, 역할·목표·최종 제약 절 압축. 규칙(R01~R32)과 번호는 변경 없음
+- V2-P0-01 `index.html` 현재 구조 정리 ([ARCHITECTURE.md v1 현황](ARCHITECTURE.md#v1-현황))
+- V2-P0-02 A/B/C 장면 흐름·대사 목록화 및 `storyboard.md` 대조 ([SCENARIO.md](design/SCENARIO.md))
 
 ## 다음 작업
 
-- [V2-P0-01](tasks/active.md) `index.html` 현재 구조 정리
-- [V2-P0-04](tasks/active.md) 서비스 제목·그룹 콘셉트 확정 `[사용자]` (V2-P0-01과 병행 가능)
+- [V2-P0-03](tasks/active.md) 기준선 수동 테스트
+- [V2-P0-04](tasks/active.md) 서비스 제목·그룹 콘셉트 확정 `[사용자]` (V2-P0-03과 병행 가능)
 
 ## 차단 요소
 

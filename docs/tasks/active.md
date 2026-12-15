@@ -14,8 +14,8 @@
 
 | ID | 작업 | 수용 기준 | 기록 위치 | 의존성 | 검증 수준 | 상태 |
 | --- | --- | --- | --- | --- | --- | --- |
-| V2-P0-01 | `index.html` 현재 구조 정리 | `currentStep`, `SCENARIO_GRAPH`, `renderFSMNode()`, `PHOTOCARD_ROUTES`, `GuestbookRepository`, Tone.js 사용 위치를 코드 근거와 함께 기록 | `docs/ARCHITECTURE.md` "v1 현황" | — | L1 | TODO |
-| V2-P0-02 | A/B/C 장면 흐름·대사 목록화 | 세 경로의 장면 순서(A 6→7→13, B 8→9→13, C 10→11→12→13)와 화자·핵심 대사가 코드와 일치 | `docs/design/SCENARIO.md` | V2-P0-01 | L1 | TODO |
+| V2-P0-01 | `index.html` 현재 구조 정리 | `currentStep`, `SCENARIO_GRAPH`, `renderFSMNode()`, `PHOTOCARD_ROUTES`, `GuestbookRepository`, Tone.js 사용 위치를 코드 근거와 함께 기록 | `docs/ARCHITECTURE.md` "v1 현황" | — | L1 | DONE |
+| V2-P0-02 | A/B/C 장면 흐름·대사 목록화 | 세 경로의 장면 순서(A 6→7→13, B 8→9→13, C 10→11→12→13)와 화자·핵심 대사가 코드와 일치 | `docs/design/SCENARIO.md` | V2-P0-01 | L1 | DONE |
 | V2-P0-03 | 기준선 수동 테스트 | 이름 치환, 세 분기, 포토카드 PNG 저장(iOS Safari 포함), 방명록, BGM·효과음의 실제 결과 기록. 미실행 항목은 NOT RUN | `docs/testing/TEST_REPORT.md` "V2 Phase 0 기준선" | V2-P0-02 | L1 | TODO |
 
 ### 2. 독립 IP 전환 (D-004)
