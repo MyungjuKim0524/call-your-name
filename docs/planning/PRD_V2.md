@@ -146,6 +146,11 @@ S02가 공통 홈이며 모든 화면에서 S02로 돌아올 수 있어야 한�
 | NTF-05 | 본문 최소화 | P0 | 서버 발송 페이로드에 이름·고민·기록 없음. 이름은 서비스 워커가 기기 저장소에서 채움. 문구는 §4.4 기준 통과 |
 | NTF-06 | 플랫폼 안내 | P0 | 미지원 환경(예: 홈 화면 미추가 iOS)에서는 설정에 조건을 안내하고 오류 없이 동작 |
 | NTF-07 | 그날 아침 응원 | P1 | "앞두고 있어" 장면에서 사용자가 날짜를 고르면 그날 아침 1회 발송 후 자동 만료. 내용은 일반 응원 문구 |
+| NTF-08 | 정시 발송 엔진 | P0 | 발송 대상 선정·잠금은 여러 워커가 동시에 돌아도 한 건을 한 워커만 처리(`FOR UPDATE SKIP LOCKED` 또는 동등 방식, 실측 비교 후 선택 기록). 같은 입력에서 (구독, kind, 날짜)당 발송 시도 1건 |
+| NTF-09 | 장애 복구 | P0 | 워커가 처리 도중 강제 종료돼도 임대(lease) 만료 후 미처리 건이 재처리되고 중복 발송 0건. 복구 시간을 측정해 기록 |
+| NTF-10 | 푸시 응답 처리 | P0 | 429는 상한 있는 백오프 재시도, 404·410은 구독 비활성화, 재시도 한도 초과는 FAILED 기록. 가짜 푸시 서버로 재현 |
+| NTF-11 | 대상 조회 성능 | P0 | "지금 발송할 구독" 조회에 필요한 인덱스를 두고 인덱스 전후 `EXPLAIN ANALYZE` 결과를 기록 |
+| NTF-12 | 부하 측정 | P0 | 로컬 Docker의 가짜 푸시 서버(지연·429·410 주입)와 합성 구독 데이터로 측정: 예약 대비 발송 지연 p50/p95/p99, 처리량, 중복 수, 워커 종료 후 복구 시간. 개선 전 기준선을 먼저 측정하고 전후를 비교. 목표 수치는 기준선 측정 뒤에 정함. 실제 푸시 서비스에는 부하를 걸지 않음 |
 
 ### 4.10. F05 — 공통 환경
 
@@ -188,7 +193,7 @@ Spring Boot, Spring Data JPA, PostgreSQL, Flyway. DB 공급자는 기존 Supabas
 | 테이블 | 주요 필드 | 제약 |
 |---|---|---|
 | `push_subscriptions` | id, endpoint_hash, endpoint(암호화 저장 검토), keys, remind_time, time_zone, active, created_at, manage_token_hash | PK, endpoint_hash UNIQUE, 시각·시간대 유효성 CHECK |
-| `reminder_deliveries` | id, subscription_id, kind(DAILY / ONE_OFF), local_date, status, attempted_at | FK, (subscription_id, kind, local_date) UNIQUE, 상태 CHECK |
+| `reminder_deliveries` | id, subscription_id, kind(DAILY / ONE_OFF), local_date, status(PENDING / CLAIMED / SENT / FAILED / EXPIRED), attempts, next_attempt_at, lease_until, attempted_at | FK, (subscription_id, kind, local_date) UNIQUE, 상태 CHECK, "발송 대상 조회"용 부분 인덱스(status, next_attempt_at) |
 | `one_off_reminders` (P1) | id, subscription_id, target_date, created_at | FK, 발송 후 만료 |
 
 - 발송 작업은 "보낼 대상 선정 → 발송 기록 삽입(UNIQUE) → 푸시 전송 → 상태 갱신" 순서로 처리하고, 삽입 충돌은 이미 처리된 것으로 본다.
@@ -221,6 +226,7 @@ Spring Boot, Spring Data JPA, PostgreSQL, Flyway. DB 공급자는 기존 Supabas
 | NFR-06 | 안정성 | 알림 발송 실패·재시도 시 중복 없음, 반복 사용 시 오디오·리스너·Canvas 자원 누수 없음 |
 | NFR-07 | 배포 비용 | 유료 서비스 금지, 무료 플랜 조건 사전 검증, 불가 시 축소 대안 |
 | NFR-08 | 운영 기반 | Docker 로컬 재현, GitHub Actions 테스트, 구조화 로그·헬스체크 |
+| NFR-09 | 측정 표기 | 부하·성능 결과는 "로컬 합성 데이터"와 "운영 환경"을 구분해 기록하고, 합성 결과를 운영 규모 성과로 표현하지 않음. 기준선 없이 개선폭을 주장하지 않음 |
 
 ## 7. 테스트 및 출시 게이트
 
@@ -241,6 +247,9 @@ Spring Boot, Spring Data JPA, PostgreSQL, Flyway. DB 공급자는 기존 Supabas
 | QA13 | 권리·IP 점검·배포 설정 | 체크리스트, 운영 권한 검증 | IP-01~05, NFR-05, 07 |
 | QA14 | 다음 날 답장 표시·날짜 경계·기기 시각 변경 | 단위 테스트 + E2E(시계 조작) | LTR-10 |
 | QA15 | 이야기 열림 규칙·이어 보기·응원 돌려주기 | 단위 테스트 + E2E | STY-01~05 |
+| QA16 | 워커 강제 종료 후 복구·중복 0건 | PostgreSQL 통합 + 다중 워커 컨테이너 | NTF-08, 09 |
+| QA17 | 푸시 응답(429·410·타임아웃) 처리 | 가짜 푸시 서버 통합 테스트 | NTF-10 |
+| QA18 | 부하 측정(기준선·개선 후)·인덱스 전후 비교 | 합성 데이터 + 부하 생성기, `EXPLAIN ANALYZE` | NTF-11, 12, NFR-09 |
 
 출시 조건: P0 인수 기준 통과, 중대한 보안·데이터 손실·핵심 흐름 결함 없음, 안전 경로 검증 완료, 응원 기준 점검 완료, 권리 확인 자산만 포함, 실제 아티스트 연상 요소 점검 완료, 기존 운영 데이터 보존.
 
@@ -253,7 +262,7 @@ Spring Boot, Spring Data JPA, PostgreSQL, Flyway. DB 공급자는 기존 Supabas
 | 0 | Phase 1 착수 필수 항목(제목·캐릭터 콘셉트(완료), P0 승인, 인계). 나머지는 해당 Phase 직전까지 병행([D-010](../DECISIONS.md)) | 없음 | active.md "Phase 1 전" 항목 완료 |
 | 1 | 모듈화, FSM, 새 캐릭터, 오두막·첫 방문 | 0 | 아키텍처 초안, QA01, QA12 일부 |
 | 2 | 루틴·상황 장면·편지·답장·배웅 기본·안전 경로·기기 저장 | 1, 콘텐츠·안전 문구 승인 | 콘텐츠 데이터, QA02~04, QA06~08, QA14 |
-| 3 | 알림 서버·서비스 워커 | 1, 호스팅 선택 | ERD, OpenAPI, Flyway, QA09~11 |
+| 3 | 알림 서버·서비스 워커·정시 발송 엔진·부하 측정 | 1, 호스팅 선택 | ERD, OpenAPI, Flyway, QA09~11, QA16~18, 부하 측정 보고서 |
 | 4 | 덜어내기 3종·그냥 쉬러 왔어·우편함·친구들의 이야기·접근성 | 2, 이야기 콘텐츠 승인 | QA05, QA07, QA12, QA15 |
 | 5 | 통합 검증·배포·지인 테스트 | 2~4 | TEST_REPORT, 운영 점검, README 갱신, 지인 테스트 기록 |
 
