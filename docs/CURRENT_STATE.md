@@ -28,13 +28,13 @@
 - 서비스 재정의 ([D-009](DECISIONS.md)): 대상 축소, 3분 루틴 설계, 국내 통계·연구 문헌·유사 서비스 조사([PLANNING_V2 부록](planning/PLANNING_V2.md#부록-근거-자료)), V2·V3 기획·PRD 교체(구체 상황 장면, 덜어내기, 응원 원칙, 편지·배웅), Phase 0 작업 목록 재작성. D-005·D-006 대체
 - Phase 0 완료 기준 축소 ([D-010](DECISIONS.md))
 - 재방문 장치 보강: 다음 날 답장, 친구들의 이야기 ([D-011](DECISIONS.md), V2-P0-24)
+- V2-P0-07 서비스 제목 「구름에 기대」·캐릭터 콘셉트 확정 ([D-012](DECISIONS.md), [CHARACTERS](design/CHARACTERS.md))
 
 ## 다음 작업
 
 Phase 1 착수 전 항목:
 - [V2-P0-03](tasks/active.md) 기준선 수동 테스트
 - [V2-P0-12](tasks/active.md) 운영 방명록 백업 `[사용자]` 실행 승인
-- [V2-P0-07](tasks/active.md) 서비스 제목·캐릭터 콘셉트 확정 `[사용자]`
 - [V2-P0-22](tasks/active.md) P0 범위 최종 승인 `[사용자]`
 - [V2-P0-23](tasks/active.md) Phase 0 인계
 
@@ -53,4 +53,5 @@ Phase 1 착수 전 항목:
 - V3 AI 개인화(태그 전송)는 R19 "고민 선택·감정 정보는 클라이언트에서만 처리"와 충돌. V3 착수 전 R19 개정 승인 필요 (PLANNING_V3 §3)
 - 재방문 장치(답장·이야기 포함)의 효과는 미검증. 지인 테스트에서 다시 온 이유를 함께 확인 (PLANNING_V2 §8)
 - AGENTS.md R19에 폐기된 기능 용어(팬레터, 입장 자격 토큰, OAuth 식별자)가 남아 있음. 규칙 내용은 유효하며 문구 정리는 별도 승인 후 진행
+- 서비스 제목 「구름에 기대」의 상표(KIPRIS) 확인 NOT RUN. 유사 영역 앱 "구름모드 - 감정 기록 일기"와의 혼동 여부 출시 전 재검토 ([CHARACTERS](design/CHARACTERS.md))
 - V2 일정 추정이 아직 없음. Phase 0에서 추정
