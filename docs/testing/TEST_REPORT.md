@@ -4,6 +4,7 @@
 | --- | --- | --- | --- |
 | 2026-12-17 | V2 Phase 0 독립 검수 (R32) | 1차 REVISE → 2차 PASS | 대상 커밋 `ffeef8f` → `cd1ab69`, QA21 실제 콘텐츠 검사는 Phase 2·4 예정(NOT RUN) |
 | 2026-12-17 | V2-P1-03 `frontend/` 골격·장면 엔진·자원 해제 | PASS (단위·통합 15/15, 정적 HTTP 서빙 5/5) | 실브라우저 Playwright E2E는 V2-P1-06 의존성 승인 전 NOT RUN |
+| 2026-12-18 | V2-P1-03 구현 세션 외부 확인(실제 Chrome, 수동 페이지) | PASS (24/24, 좁은 화면 3/3) | R32 독립 검수가 아님. Safari·실기기·Playwright E2E는 NOT RUN |
 
 ## V2 Phase 0 독립 검수 (R32)
 
@@ -50,3 +51,38 @@ QA21 실제 콘텐츠 검사 — **NOT RUN** (Phase 2·4 실행 예정).
 | DOM 렌더링 XSS 방지·자원 해제(RTN-05)·저장소 격리 | `node --test frontend/tests/lifecycleAndRenderer.test.mjs` | PASS (5/5) | `innerHTML` 금지 스텁에서 악성 이름(`<b><img src=x></b>`) `textContent` 전용 렌더링 확인; `frontend/src/` 정적 스캔 `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write` 0건; S02↔S04-sample 5회 왕복 및 `Escape` 중단 시 타이머·리스너·rAF·오디오 활성 수 0; `LocalStore` `gureum_v2_` 접두사 격리(v1 키 보존) |
 | 정적 HTTP 서빙 smoke test | `python -m http.server 18080 --directory frontend --bind 127.0.0.1` + `Invoke-WebRequest` | PASS (5/5) | `/`(text/html), `/assets/styles.css`(text/css), `/src/main.js`·`/src/core/sceneEngine.js`·`/sw.js`(application/javascript) 모두 HTTP 200 |
 | 실브라우저 E2E (QA01·QA12) | — | NOT RUN | Playwright 의존성 승인 및 V2-P1-05 완료 후 V2-P1-06에서 수행 예정 |
+
+### 구현 세션 외부 확인 (실제 브라우저)
+
+- 일자: 2026-12-18 (저장소에 포함한 확인 페이지로 재실행한 결과를 기록한다. 같은 날 앞서 임시 페이지로 한 확인도 결과가 같았다)
+- 수행: 구현 에이전트(Antigravity)와 다른 세션(Claude). 구현자의 테스트 코드는 쓰지 않고 같은 소스를 실제 브라우저에서 구동했다. **R32 독립 검수가 아니다**(L2 작업은 필수 아님). 이 변경을 커밋한 세션이 수행했다.
+- 환경: Windows, Chrome `159.0.8154.59`(`--headless=new`), Python `3.12.10`(`http.server`), 추가 의존성 0개
+- 대상 커밋: `e0643e5` (`frontend/` 전체). 확인 페이지는 그 뒤 커밋에 추가했다
+- 확인 페이지: `frontend/tests/manual/browser-check.html`, `frontend/tests/manual/narrow-check.html` (V2-P1-06 Playwright E2E로 대체할 때까지 쓰는 임시 도구)
+
+실행(저장소 루트에서):
+
+```text
+python -I -m http.server 8080 --bind 127.0.0.1 --directory frontend
+chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8080/tests/manual/browser-check.html
+chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8080/tests/manual/narrow-check.html
+```
+
+| 항목 | 결과 | 상세 |
+| --- | --- | --- |
+| 화면 흐름 | PASS | 시작 S02, 경로 A 완주(`welcome>ask>worry-choice>a-encourage-1>a-encourage-2>outro`) 후 S02 복귀와 완료 안내, 화면은 항상 1개 |
+| 건너뛰기·중단 | PASS | 첫 장면 건너뛰기 → 마무리 장면, 마무리에서 건너뛰기 → S02(skip), 중단 버튼과 Escape → S02(abort), "오늘은 말하기 어려워" 분기 → 마무리 장면 → S02 |
+| 이름 렌더링 | PASS | `<b>민지</b><img src=x onerror=...>` 입력이 글자 그대로 표시, `<b>`·`<img>` 요소 0개, `onerror` 미실행, 20자로 잘림 |
+| 자원 해제(RTN-05) | PASS | S02↔이야기 8회 왕복 후 S02 화면의 활성 자원 수가 처음(마운트 직후)과 같고, 장면을 떠나면 소리 노드·타이머가 0 |
+| 소리·모션 | PASS | 소리 켜기 후 효과음 재생 중 활성 노드 7개, 장면을 떠나면 0. 모션 줄임 토글이 문서 속성에 반영 |
+| 저장소·오류 | PASS | 이름·선택이 `localStorage`에 남지 않음, 페이지 오류 0건 |
+| 좁은 화면 가로 넘침 | PASS (3/3) | 390·360·320px에서 홈과 선택지 화면 모두 가로 넘침 없음 |
+| Safari·iOS·Android 실기기, Firefox | NOT RUN | |
+| 실제 터치 조작, 효과음 청취, 스크린 리더 | NOT RUN | |
+| Playwright E2E(QA01·QA12) | NOT RUN | V2-P1-06에서 수행 예정 |
+
+방법상 기록:
+- headless Chrome은 창 너비에 최소값(약 512px)이 있어, 첫 시도의 390px 화면 촬영은 오른쪽이 잘려 보였다. 이는 촬영 착시였고 코드 문제가 아니었다. 좁은 화면은 iframe으로 실제 레이아웃 너비를 재서 확인했다.
+- 확인 페이지의 기대값을 한 번 고쳤다. 이름이 20자로 잘린 뒤 끝 공백이 엔진에서 한 번 더 정리되어 화면에는 `<b>민지</b><img src=x`로 나온다. 코드 결함이 아니라 기대값 오류였다.
+
+관찰(차단 아님): 화면 전환 시 포커스를 옮기지 않는다. 이름 상한 20자는 UTF-16 코드 단위 기준이라 이모지가 반으로 잘릴 수 있다. 이름 상한이 v1(10자)보다 크다. [phase-01 잔여 위험](../archive/v2/phase-01.md)에 기록했다.
