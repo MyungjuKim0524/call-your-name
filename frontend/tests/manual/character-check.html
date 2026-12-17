@@ -1,0 +1,175 @@
+<!doctype html>
+<!--
+  V2-P1-04 실제 브라우저 수동 확인 페이지 (의존성 없음).
+  가짜 DOM 테스트가 못 보는 것(실제 렌더링·필터·CSS 모션·이미지 변환)을 실제 브라우저에서 확인한다.
+  V2-P1-06에서 Playwright E2E(QA01)로 대체될 때까지 쓰는 임시 도구다.
+
+  실행 (저장소 루트에서):
+    python -I -m http.server 18081 --bind 127.0.0.1 --directory frontend
+    chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:18081/tests/manual/character-check.html
+  좁은 화면은 --window-size=360,800 을 더해 한 번 더 실행한다.
+  결과: 출력 DOM의 <pre id="out"> 안에 항목별 PASS/FAIL과 마지막 RESULT 줄이 있다.
+-->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>running</title>
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/characters.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="global-bar">
+    <span class="brand-mark">구름에 기대</span>
+    <div class="global-controls">
+      <button id="sound-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">소리 꺼짐</button>
+      <button id="motion-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">모션 보통</button>
+    </div>
+  </header>
+  <main id="check-root" aria-live="polite"></main>
+  <section id="gallery" style="display:flex;flex-wrap:wrap;gap:8px;padding:8px"></section>
+</div>
+<pre id="out" style="font-size:11px;white-space:pre-wrap">running...</pre>
+<script type="module">
+import { bootstrapApp } from '../../src/main.js';
+import { CHARACTERS, createCharacterElement, createStandaloneCharacterSvg } from '../../src/content/characters.js';
+
+const rows = [];
+let failed = 0;
+const check = (name, actual, expected) => {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  if (!ok) failed += 1;
+  rows.push((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  actual=' + JSON.stringify(actual) + ' expected=' + JSON.stringify(expected)));
+};
+const info = (name, value) => rows.push('INFO ' + name + ' = ' + JSON.stringify(value));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const pageErrors = [];
+window.addEventListener('error', (e) => pageErrors.push('error: ' + e.message));
+window.addEventListener('unhandledrejection', (e) => pageErrors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
+
+async function loadImage(svgText) {
+  const url = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    const img = new Image();
+    await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('이미지 로드 실패')); img.src = url; });
+    return img;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+function pixels(img, size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, size, size);
+  const data = ctx.getImageData(0, 0, size, size).data;
+  let opaque = 0, rgb = 0;
+  for (let i = 0; i < data.length; i += 4) { if (data[i + 3] > 0) opaque += 1; rgb += data[i] + data[i + 1] * 3 + data[i + 2] * 7 + data[i + 3] * 11; }
+  return { opaque, rgb };
+}
+
+try {
+  // 실제 index.html의 공용 defs를 그대로 가져와 페이지에 넣는다(복사본이 아닌 실물 검증)
+  const indexText = await (await fetch('../../index.html')).text();
+  const indexDoc = new DOMParser().parseFromString(indexText, 'text/html');
+  const defsSvg = indexDoc.getElementById('shared-defs-svg');
+  check('index.html에 공용 defs가 있다', Boolean(defsSvg), true);
+  document.body.prepend(document.importNode(defsSvg, true));
+  check('index.html이 characters.css를 불러온다', Boolean(indexDoc.querySelector('link[href="./assets/characters.css"]')), true);
+
+  // 1) 오두막(S02)과 장면 플레이어에서 새 캐릭터가 렌더된다
+  const root = document.getElementById('check-root');
+  const app = bootstrapApp({ root, env: window });
+  const q = (sel) => root.querySelector(sel);
+  const click = (sel) => { const el = q(sel); if (!el) throw new Error('missing element: ' + sel); el.click(); };
+
+  check('S02에 캐릭터 SVG 3개', root.querySelectorAll('.character-stage svg.svg-char').length, 3);
+  check('S02 캐릭터 이름', [...root.querySelectorAll('.character-name')].map((n) => n.textContent), ['반짝이', '포근이', '토닥이']);
+  const firstCard = root.querySelector('.character-card');
+  check('카드 접근성 이름', firstCard.getAttribute('aria-label'), '반짝이 (이름 · 응원)');
+  const box = root.querySelector('.character-stage svg').getBoundingClientRect();
+  info('S02 SVG 크기(px)', [Math.round(box.width), Math.round(box.height)]);
+  check('S02 SVG가 실제로 보이는 크기(40px 이상)', box.width >= 40 && box.height >= 40, true);
+
+  const svgCountByNode = {};
+  click('[data-action="start-sample"]'); await wait(30);
+  for (let i = 0; i < 30 && q('section[data-screen-id="S04-sample"]'); i += 1) {
+    const sec = q('section[data-screen-id="S04-sample"]');
+    svgCountByNode[sec.dataset.nodeId] = sec.querySelectorAll('.character-stage svg.svg-char').length;
+    click(sec.dataset.nodeType === 'choice' ? '[data-choice-id="A"]' : '[data-action="next"]');
+    await wait(10);
+  }
+  info('장면별 SVG 수', svgCountByNode);
+  check('장면 첫 노드(반짝이 1마리)', svgCountByNode.welcome, 1);
+  check('마무리 노드(3마리)', svgCountByNode.outro, 3);
+  check('완주 후 S02 복귀', Boolean(q('section[data-screen-id="S02"]')), true);
+
+  // 2) 같은 캐릭터를 여러 번 그려도 id가 겹치지 않는다
+  const gallery = document.getElementById('gallery');
+  const poses = ['idle', 'greet', 'listen', 'cheer', 'fist', 'wave', 'smile', 'rest'];
+  for (const id of Object.keys(CHARACTERS)) {
+    for (const pose of poses) gallery.appendChild(createCharacterElement(document, id, { pose }));
+  }
+  for (let i = 0; i < 4; i += 1) gallery.appendChild(createCharacterElement(document, 'pogeun', { pose: 'cheer' }));
+  const allIds = [...document.querySelectorAll('[id]')].map((e) => e.id);
+  check('문서 전체 id 중복 없음', allIds.length - new Set(allIds).size, 0);
+  info('문서의 id 목록', allIds.filter((v, i, a) => a.indexOf(v) === i).sort());
+  check('갤러리 SVG 수(3×8+4)', gallery.querySelectorAll('svg.svg-char').length, 28);
+  check('갤러리 SVG 안에 id 없음', gallery.querySelectorAll('svg [id]').length, 0);
+
+  // 3) 공용 defs 참조가 실제로 걸린다
+  const g = gallery.querySelector('svg.svg-char > g');
+  check('크레용 필터가 요소에 적용됨', /crayonBrush/.test(getComputedStyle(g).filter), true);
+  check('필터·볼터치 defs가 문서에 있다', ['crayonBrush', 'blushPink', 'blushPeach'].every((x) => document.getElementById(x)), true);
+
+  // 4) 모션 CSS와 모션 줄임
+  const cheerSvg = gallery.querySelector('.character-card[data-pose="cheer"] svg');
+  const bodyOf = (svg) => svg.querySelector('.pup-body');
+  document.documentElement.dataset.reducedMotion = 'false';
+  await wait(20);
+  check('모션 보통: cheer 몸 애니메이션 이름', getComputedStyle(bodyOf(cheerSvg)).animationName, 'pup-cheer-bounce');
+  const idleSvg = gallery.querySelector('.character-card[data-pose="idle"] svg');
+  check('모션 보통: idle 전신 float', getComputedStyle(idleSvg).animationName, 'char-idle-float');
+  document.documentElement.dataset.reducedMotion = 'true';
+  await wait(20);
+  check('모션 줄임: cheer 몸 애니메이션 꺼짐', getComputedStyle(bodyOf(cheerSvg)).animationName, 'none');
+  check('모션 줄임: idle 전신 float 꺼짐', getComputedStyle(idleSvg).animationName, 'none');
+  check('모션 줄임: 날개 애니메이션 꺼짐', getComputedStyle(cheerSvg.querySelector('.pup-wing-l')).animationName, 'none');
+  document.documentElement.dataset.reducedMotion = 'false';
+
+  // 5) 단독 이미지 변환(Blob → Image → Canvas)과 defs 효과
+  for (const id of Object.keys(CHARACTERS)) {
+    for (const pose of ['idle', 'cheer', 'listen', 'rest']) {
+      const svg = createStandaloneCharacterSvg(id, { pose, size: 260 });
+      const withDefs = pixels(await loadImage(svg), 260);
+      check(`${id}/${pose} 이미지 변환 후 그림이 그려짐`, withDefs.opaque > 8000 && withDefs.opaque < 40000, true);
+      if (pose === 'idle') {
+        const noDefs = pixels(await loadImage(svg.replace(/<defs>[\s\S]*?<\/defs>/, '')), 260);
+        info(`${id} defs 유무 불투명 픽셀`, [withDefs.opaque, noDefs.opaque]);
+        check(`${id} defs를 넣은 변환이 defs 없는 변환과 실제로 다르다`, withDefs.rgb !== noDefs.rgb, true);
+      }
+    }
+  }
+  const flipped = pixels(await loadImage(createStandaloneCharacterSvg('banjjak', { pose: 'idle', flip: true, size: 260 })), 260);
+  const normal = pixels(await loadImage(createStandaloneCharacterSvg('banjjak', { pose: 'idle', size: 260 })), 260);
+  check('flip 옵션이 그림을 바꾼다', flipped.rgb !== normal.rgb, true);
+
+  // 6) 화면 폭
+  info('창 너비/문서 스크롤 너비', [window.innerWidth, document.documentElement.scrollWidth]);
+  check('가로 스크롤이 생기지 않는다', document.documentElement.scrollWidth <= window.innerWidth, true);
+
+  app.destroy();
+  check('페이지 오류 없음', pageErrors, []);
+} catch (e) {
+  failed += 1;
+  rows.push('FAIL 확인 중 예외: ' + e.message);
+}
+
+rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
+document.getElementById('out').textContent = rows.join('\n');
+document.title = 'DONE';
+</script>
+</body>
+</html>

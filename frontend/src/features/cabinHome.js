@@ -52,7 +52,7 @@ export function createCabinHomeScreen() {
         section.appendChild(statusBanner);
       }
 
-      // 캐릭터 3총사 자리 (V2-P1-04에서 새 SVG 통합)
+      // 캐릭터 3총사 (확정 SVG, V2-P1-04)
       const castRow = doc.createElement("div");
       castRow.className = "character-stage character-stage--home";
       for (const characterId of Object.keys(CHARACTERS)) {

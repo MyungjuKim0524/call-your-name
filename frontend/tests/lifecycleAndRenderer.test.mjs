@@ -150,6 +150,9 @@ function createFakeDocument() {
     createElement(tag) {
       return new FakeElement(tag, doc);
     },
+    createElementNS(_ns, tag) {
+      return new FakeElement(tag, doc);
+    },
     addEventListener(type, fn) {
       if (!doc._listeners.has(type)) doc._listeners.set(type, new Set());
       doc._listeners.get(type).add(fn);

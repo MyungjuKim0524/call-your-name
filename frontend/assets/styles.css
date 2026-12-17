@@ -136,18 +136,6 @@ body {
   text-align: center;
 }
 
-.character-avatar {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 2px solid var(--ink-brown);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
 .character-name {
   font-weight: 700;
   font-size: 0.95rem;

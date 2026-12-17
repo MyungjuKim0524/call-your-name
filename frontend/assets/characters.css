@@ -1,0 +1,146 @@
+/**
+ * 캐릭터 SVG 스타일 (V2-P1-04). 부위 모션 키프레임은 확정본 검수 HTML에서 옮겼다.
+ * 클래스 이름(svg-char, char-idle, pup-*)은 characterSvg.js가 만드는 SVG와 맞춘다.
+ */
+
+.character-art {
+  width: 100%;
+  max-width: 132px;
+  aspect-ratio: 1 / 1;
+}
+
+.svg-char {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+}
+
+.char-idle {
+  animation: char-idle-float 4.2s ease-in-out infinite;
+}
+
+@keyframes char-idle-float {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-3px); }
+}
+
+/* 부위 모션 */
+.pup-anim-breathe .pup-body { animation: pup-breathe-body 3.4s ease-in-out infinite; }
+.pup-anim-breathe .pup-head { animation: pup-breathe-head 3.4s ease-in-out infinite; }
+.pup-anim-breathe .pup-wing-l { animation: pup-breathe-wing-l 3.4s ease-in-out infinite; }
+.pup-anim-breathe .pup-wing-r { animation: pup-breathe-wing-r 3.4s ease-in-out infinite; }
+.pup-anim-breathe .pup-tail { animation: pup-wag-soft 3.4s ease-in-out infinite; }
+
+@keyframes pup-breathe-body {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50%      { transform: scaleY(1.028) scaleX(0.988); }
+}
+@keyframes pup-breathe-head {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-2.4px); }
+}
+@keyframes pup-breathe-wing-l {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(4deg); }
+}
+@keyframes pup-breathe-wing-r {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-4deg); }
+}
+@keyframes pup-wag-soft {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(6deg); }
+}
+
+.pup-anim-comfort .pup-body { animation: pup-comfort-sway 2.8s ease-in-out infinite; }
+.pup-anim-comfort .pup-head { animation: pup-comfort-head 2.8s ease-in-out infinite; }
+.pup-anim-comfort .pup-ear-l { animation: pup-comfort-ear-l 2.8s ease-in-out infinite; }
+.pup-anim-comfort .pup-ear-r { animation: pup-comfort-ear-r 2.8s ease-in-out infinite; }
+.pup-anim-comfort .pup-prop { animation: pup-comfort-prop 2.8s ease-in-out infinite; }
+.pup-anim-comfort .pup-wing-l { animation: pup-breathe-wing-l 2.8s ease-in-out infinite; }
+.pup-anim-comfort .pup-wing-r { animation: pup-breathe-wing-r 2.8s ease-in-out infinite; }
+
+@keyframes pup-comfort-sway {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50%      { transform: rotate(2.2deg); }
+}
+@keyframes pup-comfort-head {
+  0%, 100% { transform: rotate(-4.5deg) translateY(0px); }
+  50%      { transform: rotate(4.5deg) translateY(-1.5px); }
+}
+@keyframes pup-comfort-ear-l {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+@keyframes pup-comfort-ear-r {
+  0%, 100% { transform: rotate(4deg); }
+  50%      { transform: rotate(-4deg); }
+}
+@keyframes pup-comfort-prop {
+  0%, 100% { transform: rotate(-2.5deg) translateY(0px); }
+  50%      { transform: rotate(2.5deg) translateY(-1.5px); }
+}
+
+.pup-anim-cheer .pup-body { animation: pup-cheer-bounce 0.72s ease-in-out infinite; }
+.pup-anim-cheer .pup-head { animation: pup-cheer-head 0.72s ease-in-out infinite; }
+.pup-anim-cheer .pup-ear-l { animation: pup-cheer-ear-l 0.72s ease-in-out infinite; }
+.pup-anim-cheer .pup-ear-r { animation: pup-cheer-ear-r 0.72s ease-in-out infinite; }
+.pup-anim-cheer .pup-wing-l { animation: pup-flap-l 0.42s ease-in-out infinite; }
+.pup-anim-cheer .pup-wing-r { animation: pup-flap-r 0.42s ease-in-out infinite; }
+.pup-anim-cheer .pup-tail { animation: pup-wag-fast 0.28s ease-in-out infinite; }
+.pup-anim-cheer .pup-prop { animation: pup-cheer-prop 0.72s ease-in-out infinite; }
+
+@keyframes pup-cheer-bounce {
+  0%, 100% { transform: translateY(0px) scaleY(1); }
+  45%      { transform: translateY(-5px) scaleY(1.03); }
+}
+@keyframes pup-cheer-head {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  45%      { transform: translateY(-7px) rotate(2deg); }
+}
+@keyframes pup-cheer-ear-l {
+  0%, 100% { transform: rotate(0deg); }
+  45%      { transform: rotate(8deg); }
+}
+@keyframes pup-cheer-ear-r {
+  0%, 100% { transform: rotate(0deg); }
+  45%      { transform: rotate(-8deg); }
+}
+@keyframes pup-flap-l {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(16deg); }
+}
+@keyframes pup-flap-r {
+  0%, 100% { transform: rotate(6deg); }
+  50%      { transform: rotate(-16deg); }
+}
+@keyframes pup-wag-fast {
+  0%, 100% { transform: rotate(-14deg); }
+  50%      { transform: rotate(16deg); }
+}
+@keyframes pup-cheer-prop {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(4deg) translateY(-2px); }
+}
+
+.pup-anim-wag .pup-tail { animation: pup-wag-only 0.46s ease-in-out infinite; }
+@keyframes pup-wag-only {
+  0%, 100% { transform: rotate(-11deg); }
+  50%      { transform: rotate(13deg); }
+}
+
+/* 모션 줄임: 시스템 설정과 화면의 "모션 줄임" 버튼 모두 모든 캐릭터 모션을 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  .svg-char,
+  .svg-char * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-reduced-motion="true"] .svg-char,
+html[data-reduced-motion="true"] .svg-char * {
+  animation: none !important;
+  transition: none !important;
+}
