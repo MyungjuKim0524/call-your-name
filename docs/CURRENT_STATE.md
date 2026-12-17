@@ -23,6 +23,7 @@
 - 운영 규칙 보강: 검증 수준 L0~L3·독립 검수·push 전 비밀값 검사·문서 상태 표기 도입 ([D-007](DECISIONS.md), AGENTS R13·R31·R32)
 - CI `secret-scan`(gitleaks) 추가 및 main 브랜치 보호 적용, 자동 머지는 보류 ([D-008](DECISIONS.md), [SECURITY](SECURITY.md))
 - AGENTS.md 경량화: 생명주기 표·작업 지시 형식을 [PROCESS.md](PROCESS.md)로 분리. 규칙(R01~R32)과 번호는 변경 없음
+- V2-P0-12 운영 방명록 백업: v1 운영 중 사용자가 이미 수행(사용자 확인). 별도 작업 없음
 - V2-P0-01 `index.html` 현재 구조 정리 ([ARCHITECTURE.md v1 현황](ARCHITECTURE.md#v1-현황))
 - V2-P0-02 A/B/C 장면 흐름·대사 목록화 및 `storyboard.md` 대조 ([SCENARIO.md](design/SCENARIO.md))
 - 서비스 재정의 ([D-009](DECISIONS.md)): 대상 축소, 3분 루틴 설계, 국내 통계·연구 문헌·유사 서비스 조사([PLANNING_V2 부록](planning/PLANNING_V2.md#부록-근거-자료)), V2·V3 기획·PRD 교체(구체 상황 장면, 덜어내기, 응원 원칙, 편지·배웅), Phase 0 작업 목록 재작성. D-005·D-006 대체
@@ -33,10 +34,8 @@
 
 ## 다음 작업
 
-Phase 1 착수 전 항목:
-- [V2-P0-03](tasks/active.md) 기준선 수동 테스트
-- [V2-P0-12](tasks/active.md) 운영 방명록 백업 `[사용자]` 실행 승인
-- [V2-P0-22](tasks/active.md) P0 범위 최종 승인 `[사용자]`
+Phase 1 착수 전 남은 항목:
+- [V2-P0-22](tasks/active.md) P0 범위 최종 승인 `[사용자]` (PLANNING_V2·PRD_V2 DRAFT 해제)
 - [V2-P0-23](tasks/active.md) Phase 0 인계
 
 ## 차단 요소
