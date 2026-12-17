@@ -4,7 +4,7 @@
 
 - 기간: 2026-12-17 ~ 진행 중
 - 목표: `frontend/` 모듈화, 데이터 주도 장면 엔진, 새 캐릭터 적용, 오두막(S02)·첫 방문(S01), E2E 기본·CI 연결, V2용 Vercel 프로젝트 생성
-- 상태: **진행 중** (V2-P1-01·V2-P1-03·V2-P1-04, Phase 0에서 이관된 V2-P0-08·11·16 완료)
+- 상태: **진행 중** (V2-P1-01·V2-P1-03·V2-P1-04, Phase 0에서 이관된 V2-P0-08·11·16·18 완료)
 
 ## 작업
 
@@ -16,8 +16,11 @@
 | V2-P0-11 | (Phase 0에서 이관) 캐릭터 그래픽 완료. 3차 초안 검수에서 날개(천사 날개)와 별 소품 중복을 지적해 구름 날개(0.7배)·포근이 소품 변경(별 쿠션 → 하트 → 흰 베개 → 버터색 머그컵)·cheer 포즈 수정 후 확정. Gemini 앱 Canvas로 생성(v1과 달리 사용자는 컨셉만 제시, 이름·외형·소품은 Gemini 추천을 선택·승인). 이용 조건 확인 후 사용자 승인(2026-12-18)으로 `docs/assets/characters/`에 반입 | `docs/assets/characters/characters.js`, `preview.html`, [CHARACTERS](../../design/CHARACTERS.md) §5·§6 | [D-012](../../DECISIONS.md), [D-004](../../DECISIONS.md) | 계약 48조합·단독 Canvas 변환 3/3 PASS, 부위 모션·Safari·실기기 NOT RUN ([TEST_REPORT](../../testing/TEST_REPORT.md)) |
 | V2-P0-16 | (Phase 0에서 이관) 자산 출처·이용 조건 목록 완료. 그래픽·음원·폰트·라이브러리 표, v1 폐기 목록, v1·V2 제작 경위 비교, Gemini 이용 조건(Google 서비스 약관·금지된 사용 정책 2판·개인정보 보호 허브) 대조 기록, 수용 항목(§6 항목 1·2·10)·재확인 조건 | [RIGHTS](../../assets/RIGHTS.md) | [D-004](../../DECISIONS.md) | 해당 없음(문서 작업). 링크·앵커 30개 문서 검사 통과 |
 | V2-P1-04 | 확정 캐릭터 SVG를 `frontend/`에 통합. `characterSvg.js`(원본과 출력 동일 + `extraClass` 고정 목록·공용 defs 상수·단독 SVG 함수), `svgDom.js`(`createElementNS`만 쓰는 안전 SVG 변환기), `characters.js`(메타데이터·카드 DOM·포즈 변환·이미지 변환 함수, 임시 자리표시자 교체), `assets/characters.css`(부위 모션·모션 끄기), `index.html`(공용 defs). 오두막(S02)·장면 플레이어에서 3마리가 렌더되고 포즈 이름을 그림 포즈로 연결. v1 `index.html`은 미수정 | `frontend/src/content/characterSvg.js`, `svgDom.js`, `characters.js`, `frontend/assets/characters.css`, `frontend/index.html`, `frontend/tests/characterSvg.test.mjs`, `svgDom.test.mjs`, `characters.test.mjs`, `tests/manual/character-check.html` | [D-012](../../DECISIONS.md), 삽입 방식 근거는 [ARCHITECTURE](../../ARCHITECTURE.md) "캐릭터 SVG 삽입" | Node `node:test` 29/29 PASS, 실제 Chrome 수동 확인 PASS, 좁은 화면 3/3 PASS. Safari·실기기·시스템 reduced-motion·스크린리더·Playwright NOT RUN ([TEST_REPORT](../../testing/TEST_REPORT.md)) |
+| V2-P0-18 | (Phase 0에서 이관) S01~S11 화면 목록과 이동 경로. 화면별 목적·진입·나가는 곳·관련 요구·구현 Phase, S02 메뉴별 진입·복귀, 루틴 경로, S09 진입 경로별 돌아가기 규칙(전역 바는 직전 화면, 위기 선택지는 S02·당일 응원 없음), 결정 필요 항목 | [SCREEN_DESIGN](../../design/SCREEN_DESIGN.md) | PRD_V2 §3·§8, SAFE-03(모든 화면으로 확장) | 해당 없음(문서 작업, L1). 수용 기준 대조는 SCREEN_DESIGN §3.1·§4 |
 
 ## 잔여 위험
+
+- 화면 설계(SCREEN_DESIGN)는 현재 구현과 차이가 있다: 전역 바 "안전 안내" 없음, S01 없음, S02 메뉴 미연결(V2-P1-05에서 반영). Phase 2의 S05 자리와 중단한 루틴의 기록 여부는 미정
 
 - 실브라우저(데스크톱·모바일 Safari/Chrome)에서의 화면 렌더링·터치·Web Audio 재생 확인은 아직 NOT RUN (Playwright 의존성 승인 후 V2-P1-06 및 수동 확인 필요)
 - 캐릭터 SVG는 두 곳에서 관리한다: 확정 원본 `docs/assets/characters/characters.js`와 `frontend/src/content/characterSvg.js`(출력 동일을 테스트가 검사). 그림을 바꿀 때 두 파일과 `index.html` 공용 defs를 함께 고쳐야 한다(`SHARED_SVG_DEFS` 동기화도 테스트가 검사)
