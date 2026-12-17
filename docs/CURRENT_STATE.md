@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 0** (Phase 1 착수 준비, P0 범위 확정): 진행 중 (V2-P0-01·02 완료). 완료 기준은 "Phase 1 착수 전" 항목으로 축소([D-010](DECISIONS.md))
+- **V2 Phase 0** (P0 범위 확정, 인계 문서 작성 완료, 독립 검수 대기). 다음은 **V2 Phase 1**([active.md](tasks/active.md)): 진행 중 (V2-P0-01·02 완료). 완료 기준은 "Phase 1 착수 전" 항목으로 축소([D-010](DECISIONS.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,7 +13,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | P0 범위 확정(2026-12-17), Phase 0 진행 중(인계 남음) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | P0 범위 확정(2026-12-17), Phase 0 인계 완료·독립 검수 대기 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료
@@ -36,14 +36,16 @@
 
 ## 다음 작업
 
-Phase 1 착수 전 남은 항목:
-- [V2-P0-23](tasks/active.md) Phase 0 인계 (`archive/v2/phase-00.md`, 남은 Phase 0 항목 이관, Phase 종료 독립 검수 R32, Antigravity 인계 문서)
+1. **Phase 0 독립 검수(R32)**: 새 세션에서 수행하고 결과를 [TEST_REPORT](testing/TEST_REPORT.md)에 기록. PASS 후 [V2-P0-23](tasks/active.md) 완료
+2. [V2-P1-01](tasks/active.md) v1 보존·V2 배포 구조 결정 `[사용자]` — Phase 1 구현 착수 조건
+3. [V2-P1-02](tasks/active.md) 실행 환경·배포 문서 (배포 부분 제외하고 먼저 시작 가능)
+4. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션)
 
-병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 검수(Gemini 결과물 수령, 수정 필요 사항 있음)
+Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-00.md](archive/v2/phase-00.md).
 
 ## 차단 요소
 
-- 없음 (사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조)
+- Phase 1 구현 착수는 V2-P1-01(배포 구조 결정) 대기. 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
 
 ## 미해결 위험
 
