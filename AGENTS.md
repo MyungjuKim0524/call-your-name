@@ -53,7 +53,7 @@
 | L3 인터랙션 | `docs/design/INTERACTION_DESIGN.md` | 상태 전환, 사용자 상호작용, 피드백 |
 | L3 시나리오 | `docs/design/SCENARIO.md` | 사용자 흐름 및 예외 시나리오 |
 | L3 캐릭터·세계관 | `docs/design/CHARACTERS.md` | 서비스 제목, 세계관, 캐릭터 구성·성격·관계·역할, 실제 아티스트·기존 IP 연상 금지 점검 |
-| L3 자산 권리 | `docs/assets/RIGHTS.md` (V2 Phase 0에서 작성) | 음원·효과음·그래픽·폰트·라이브러리별 출처, 이용 조건, 권리 상태 |
+| L3 자산 권리 | `docs/assets/RIGHTS.md` (V2-P0-16, Phase 1 완료 전 작성) | 음원·효과음·그래픽·폰트·라이브러리별 출처, 이용 조건, 권리 상태 |
 | L4 예정 작업 | `docs/tasks/backlog.md` | 미착수·보류 작업 및 향후 개선 후보 |
 | L4 검증 계획 | `docs/testing/TEST_PLAN.md` | 테스트 범위, 방법, 수용 기준 및 검증 전략 |
 | L4 검증 결과 | `docs/testing/TEST_REPORT.md` | 실제 실행 결과, 환경, 실패·미실행 항목 및 근거 |

@@ -14,7 +14,7 @@
 ## 2. V2 Phase 1: 모듈화·장면 엔진·새 캐릭터·오두막
 
 - 근거: [PRD_V2 §8](../planning/PRD_V2.md#8-phase별-구현-및-산출물), [PLANNING_V2 §7](../planning/PLANNING_V2.md#7-로드맵), [D-002](../DECISIONS.md)·[D-004](../DECISIONS.md)·[D-009](../DECISIONS.md)·[D-014](../DECISIONS.md)
-- 완료 기준: 새 캐릭터로 오두막·첫 방문이 동작하고 장면 엔진이 스킵·중단·허브 복귀를 지원한다. 아키텍처 초안, QA01 통과, 자원 해제(QA11) 확인. Phase 종료 독립 검수(R32).
+- 완료 기준: 새 캐릭터로 오두막·첫 방문이 동작하고 장면 엔진이 스킵·중단·오두막(S02) 복귀를 지원한다. 아키텍처 초안, QA01 통과, 자원 해제(QA12) 확인. Phase 종료 독립 검수(R32).
 - 착수 순서: V2-P1-01 결정 → 나머지. V2-P1-02는 결정과 무관한 부분부터 먼저 시작할 수 있다.
 - 구현 도구: Antigravity (Phase 1부터). 인계는 이 문서, [CURRENT_STATE](../CURRENT_STATE.md), AGENTS.md 읽기 순서(3.3)를 따른다.
 
@@ -22,10 +22,10 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | V2-P1-01 | v1 보존·V2 배포 구조 결정 `[사용자]` | 선택지: (A) V2용 새 Vercel 프로젝트가 `frontend/`를 루트로 배포하고 루트 `index.html`·기존 프로젝트는 그대로 둔다 / (B) D-002 원안대로 기존 프로젝트의 Root Directory를 `frontend`로 바꾸고 v1을 별도 위치로 보존한다. 에이전트 권장은 A(v1 위험 0, 파일 이동 없음)이며 미확정. 수용: 결정과 D-002 개정 기록, v1 URL 접근 유지(R18), 롤백 절차 | `docs/DECISIONS.md` | — | L3 | TODO |
 | V2-P1-02 | 실행 환경·배포·롤백 절차 문서 | 공통 환경(OS·Git·도구), 설치·실행·빌드·테스트 명령, 환경변수 이름, 포트, 배포 후 smoke test, 실패 시 롤백 절차. 배포 부분은 V2-P1-01 이후. 신규 문서는 AGENTS 3.2 계층 등록 승인 필요 | 신규 문서 | 배포 부분: V2-P1-01 | L1 | TODO |
-| V2-P1-03 | `frontend/` 골격과 장면 엔진 | PRD §5.1 구조(`src/core·content·features·storage·audio`, `tests/`, `assets/`). v1 `SCENARIO_GRAPH`·`renderFSMNode` 방식을 데이터 주도 장면 엔진으로 이식(전면 재작성 아님). 노드 `type`·`next`·`onSkip` 참조 유효성 검증. 이름은 `textContent`로만 렌더(v1 L1258의 `innerHTML` 결함을 이월하지 않음). 샘플 경로 1개(v1 A 경로 대사 재사용)로 장면 전환·스킵·중단·허브 복귀 확인. 화면 이동 시 타이머·리스너·오디오 해제(RTN-05) | `frontend/`, `docs/ARCHITECTURE.md` | V2-P1-01 | L2 | TODO |
+| V2-P1-03 | `frontend/` 골격과 장면 엔진 | PRD §5.1 구조(`src/core·content·features·storage·audio`, `tests/`, `assets/`). v1 `SCENARIO_GRAPH`·`renderFSMNode` 방식을 데이터 주도 장면 엔진으로 이식(전면 재작성 아님). 노드 `type`·`next`·`onSkip` 참조 유효성 검증. 이름은 `textContent`로만 렌더(v1 L1258의 `innerHTML` 결함을 이월하지 않음). 샘플 경로 1개(v1 A 경로 대사 재사용)로 장면 전환·스킵·중단·오두막(S02) 복귀 확인. 화면 이동 시 타이머·리스너·오디오 해제(RTN-05) | `frontend/`, `docs/ARCHITECTURE.md` | V2-P1-01 | L2 | TODO |
 | V2-P1-04 | 새 캐릭터 적용 | 확정된 `characters.js`·`characters.css` 통합(공용 defs, `prefers-reduced-motion`, 접근성 레이블). 같은 캐릭터를 한 화면에 여러 번 그려도 `id` 중복 없음. 단독 이미지 변환(Blob → Image → Canvas) 동작(IP-03) | `frontend/src/content/`, `docs/assets/RIGHTS.md` | V2-P0-08, V2-P0-11, V2-P1-03 | L2 | TODO |
 | V2-P1-05 | 오두막(S02)·첫 방문(S01) | ONB-01~04: 이름 치환, 이름 저장 없이도 진행, 오두막·친구 소개 건너뛰기, 서비스 성격 안내. S02는 메뉴 자리(이야기하러 왔어·그냥 쉬러 왔어·친구들의 이야기·우편함·설정·안전 안내)를 두되 기능은 후속 Phase. 이름 기억 선택·삭제(`storage/` 최소 래퍼). 재방문 시 S02에서 시작 | `frontend/`, `docs/design/SCREEN_DESIGN.md` | V2-P1-03, V2-P1-04, V2-P0-18 | L2 | TODO |
-| V2-P1-06 | E2E 기본과 CI 연결 | QA01(첫 방문·이름 치환·새 캐릭터 렌더링)과 QA11 일부를 Playwright로 자동화하고 GitHub Actions에 연결. **Playwright는 새 의존성이라 승인 필요.** 테스트가 필수 검사가 되면 자동 머지 재검토 조건(D-008, backlog) 확인 | `frontend/tests/`, `.github/workflows/`, `docs/testing/` | V2-P1-05 | L2 | TODO |
+| V2-P1-06 | E2E 기본과 CI 연결 | QA01(첫 방문·이름 치환·새 캐릭터 렌더링)과 QA12 중 자원 해제 부분을 Playwright로 자동화하고 GitHub Actions에 연결. **Playwright는 새 의존성이라 승인 필요.** 테스트가 필수 검사가 되면 자동 머지 재검토 조건(D-008, backlog) 확인 | `frontend/tests/`, `.github/workflows/`, `docs/testing/` | V2-P1-05 | L2 | TODO |
 
 ## 3. Phase 0에서 이관된 항목
 
@@ -43,9 +43,9 @@
 | V2-P0-15 | 기기 내 데이터 정책 | 기기에 저장하는 항목 목록(이름·선택·편지·[해냈어]·설정), 보존·전체 삭제 방식, 서버로 나가는 데이터(알림 구독만) 목록, 네트워크 미전송 검증 방법 | `docs/SECURITY.md` "개인정보 처리" | — | Phase 2 착수 전 | L2 | TODO |
 | V2-P0-16 | 자산 출처·이용 조건 목록 | 음원·효과음·그래픽·폰트·라이브러리별 출처와 권리 상태(확인 / 미확인), v1 자산 중 V2에서 폐기할 항목 표시 | `docs/assets/RIGHTS.md` (신규) | V2-P0-01 | Phase 1 완료 전 | L1 | TODO |
 | V2-P0-17 | 환경음·벽난로·호흡 사운드 후보 | 자체 제작 또는 권리 확인 후보의 제작 방식과 권리 상태 | `docs/assets/RIGHTS.md` | V2-P0-16 | Phase 2 착수 전 | L1 | TODO |
-| V2-P0-18 | S01~S10 화면 목록·이동 경로 | 오두막(S02)에서 루틴·그냥 쉬러 왔어·우편함·설정 진입·복귀, 모든 화면에서 안전 안내(S09) 진입 경로 | `docs/design/SCREEN_DESIGN.md` | — | Phase 1 완료 전 | L1 | TODO |
+| V2-P0-18 | S01~S11 화면 목록·이동 경로 | 오두막(S02)에서 루틴·그냥 쉬러 왔어·친구들의 이야기(S11)·우편함·설정 진입·복귀, 모든 화면에서 안전 안내(S09) 진입 경로 | `docs/design/SCREEN_DESIGN.md` | — | Phase 1 완료 전 | L1 | TODO |
 | V2-P0-19 | Web Push 지원 범위 확인 | iOS·Android·데스크톱 브라우저별 지원 조건(홈 화면 추가 등)을 공식 문서 기준으로 기록, 미지원 환경 안내 방안 | `docs/ARCHITECTURE.md` | — | Phase 3 착수 전 | L1 | TODO |
-| V2-P0-20 | 무료 백엔드 호스팅 선택 | 예약 발송(상시 실행 또는 무료 스케줄러) 가능 여부 포함. 조사: 에이전트(최신 공식 요금표 기준), 선택: `[사용자]`. 불가 시 F16 범위 재검토 | `docs/DECISIONS.md` | — | Phase 3 착수 전 | L2 | TODO |
+| V2-P0-20 | 무료 백엔드 호스팅 선택 | 예약 발송(상시 실행 또는 무료 스케줄러) 가능 여부와 발송 허용 오차(PRD_V2 NTF-02) 확정 포함. 조사: 에이전트(최신 공식 요금표 기준), 선택: `[사용자]`. 불가 시 F16 범위 재검토 | `docs/DECISIONS.md` | — | Phase 3 착수 전 | L2 | TODO |
 | V2-P0-21 | 지인 테스트 측정 방식 `[사용자]` | 기본안: 서버 수집 없이 참여자 자기 보고·짧은 인터뷰(R19 충돌 없음). 익명 방문 신호 수집은 R19 영향·동의·보존 검토가 필요해 별도 결정, 참여 동의, D1·D7 산출 방법 | `docs/DECISIONS.md` | — | Phase 5 착수 전 | L2 | TODO |
 | V2-P0-25 | 친구들의 이야기 초안 | 10~14편(편당 1분 이내), 편별 열림 순서, 응원 부탁 장면과 응원 문장 후보. PLANNING_V2 §4.4·§4.6 준수. 확정은 `[사용자]` | `docs/design/SCENARIO.md` "친구들의 이야기" | V2-P0-08 | Phase 4 착수 전 | L2 | TODO |
 | V2-P0-26 | 발송 엔진 부하 측정 계획 `[사용자]` 도구 승인 | 합성 데이터 분포 가정(예: 21~23시 집중) 문서화, 가짜 푸시 서버·부하 생성 도구(k6 등) 선택안과 비용 0원 확인, 기준선 측정 절차. 새 의존성이므로 승인 필요 | `docs/DECISIONS.md` | — | Phase 3 착수 전 | L2 | TODO |
