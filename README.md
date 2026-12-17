@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/75c161bf-de0d-47e9-bf40-914ae8d8ed19
 
 [Live Demo](https://call-your-name.vercel.app/) · [기획서](docs/archive/v1/planning.md) · [스토리보드](docs/archive/v1/storyboard.md) · [캐릭터 정의서](docs/archive/v1/characters.md) · [AI 협업 기록](docs/archive/v1/ai-collaboration.md) · [트러블슈팅](docs/archive/v1/troubleshooting.md)
 
-> **버전 안내:** 이 README는 현재 운영 중인 v1(비공식 팬메이드)을 설명합니다. V2부터는 실제 아티스트를 참조하지 않는 독립 IP로 전환하며, 서비스 제목과 캐릭터를 새로 정의합니다. 계획은 [V2 기획서](docs/planning/PLANNING_V2.md)·[V3 기획서](docs/planning/PLANNING_V3.md)와 [결정 기록 D-004~D-006](docs/DECISIONS.md)을 참고하세요.
+> **버전 안내:** 이 README는 현재 운영 중인 v1(비공식 팬메이드)을 설명합니다. V2부터는 실제 아티스트를 참조하지 않는 독립 IP로 전환하고, 대학 ~ 첫 취업 전환기 청년을 위한 매일 3분 마음 루틴 서비스로 다시 정의합니다. 계획은 [V2 기획서](docs/planning/PLANNING_V2.md)·[V3 기획서](docs/planning/PLANNING_V3.md)와 [결정 기록 D-004·D-009](docs/DECISIONS.md)를 참고하세요.
 
 ## 1. 프로젝트 소개
 
@@ -182,7 +182,7 @@ call-your-name/
 ├── docker-compose.yml      # 로컬 개발 환경 (v2·v3)
 ├── backend/                # v2 백엔드
 ├── frontend/               # v2 프론트엔드
-├── ai/                     # v3 AI 연출 서비스 (FastAPI)
+├── ai/                     # v3 AI 개인화 서비스 (FastAPI)
 ├── .github/workflows/      # CI
 └── docs/
     ├── CURRENT_STATE.md    # 현재 상태
