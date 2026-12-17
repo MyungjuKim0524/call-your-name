@@ -250,7 +250,7 @@ Spring Boot, Spring Data JPA, PostgreSQL, Flyway. DB 공급자는 기존 Supabas
 
 | Phase | 작업 | 선행 조건 | 산출물/완료 기준 |
 |---|---|---|---|
-| 0 | Phase 1 착수 필수 항목(기준선, 백업, 제목·캐릭터 콘셉트, P0 승인). 나머지는 해당 Phase 직전까지 병행([D-010](../DECISIONS.md)) | 없음 | active.md "Phase 1 전" 항목 완료 |
+| 0 | Phase 1 착수 필수 항목(제목·캐릭터 콘셉트(완료), P0 승인, 인계). 나머지는 해당 Phase 직전까지 병행([D-010](../DECISIONS.md)) | 없음 | active.md "Phase 1 전" 항목 완료 |
 | 1 | 모듈화, FSM, 새 캐릭터, 오두막·첫 방문 | 0 | 아키텍처 초안, QA01, QA12 일부 |
 | 2 | 루틴·상황 장면·편지·답장·배웅 기본·안전 경로·기기 저장 | 1, 콘텐츠·안전 문구 승인 | 콘텐츠 데이터, QA02~04, QA06~08, QA14 |
 | 3 | 알림 서버·서비스 워커 | 1, 호스팅 선택 | ERD, OpenAPI, Flyway, QA09~11 |
