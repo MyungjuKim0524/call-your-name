@@ -1,6 +1,6 @@
 # 현재 상태
 
-> 마지막 갱신: 2026-12-17
+> 마지막 갱신: 2026-12-18
 
 ## 대상 버전·Phase
 
@@ -37,14 +37,17 @@
 - 백엔드 심화: F16 알림을 정시 발송 엔진과 로컬 부하 측정으로 확장 ([D-013](DECISIONS.md), PRD_V2 NTF-08~12)
 - V2-P0-07 서비스 제목 「구름에 기대」·캐릭터 콘셉트 확정 ([D-012](DECISIONS.md), [CHARACTERS](design/CHARACTERS.md))
 - V2-P1-03 `frontend/` 골격과 데이터 주도 장면 엔진, 그래프 유효성 검증, 자원 해제(`ResourceScope`·`NavigationController`·`AudioManager`), `textContent` 전용 렌더러, 샘플 경로 A 구현 및 아키텍처 초안 기록 ([ARCHITECTURE](ARCHITECTURE.md), [TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
+- V2-P0-08 캐릭터 신규 정의 완료(2026-12-18): 연상 요소 점검 통과(실존 아티스트는 사용자 확인, 기존 IP는 작성자 판단). 성격·관계·말투는 V2-P0-10으로 이관 ([CHARACTERS §5](design/CHARACTERS.md#5-연상-요소-점검-v2-p0-08-통과-조건-2026-12-18-완료))
+- V2-P0-11 캐릭터 그래픽 완료(2026-12-18): 외형·소품·포즈 확정(구름 날개, 포근이 버터색 머그컵), Gemini 이용 조건 확인 후 사용자 승인으로 `docs/assets/characters/`에 반입 ([CHARACTERS §6](design/CHARACTERS.md#6-그래픽-자산-상태), [TEST_REPORT](testing/TEST_REPORT.md))
+- V2-P0-16 자산 출처·이용 조건 목록 완료(2026-12-18): [RIGHTS](assets/RIGHTS.md)에 그래픽·음원·폰트·라이브러리와 v1 폐기 목록, Gemini 이용 조건·금지된 사용 정책 대조, 수용 항목·재확인 조건 기록
 - 재정의 후 문서 정리: AGENTS R19를 현재 데이터 항목 기준으로 갱신(폐기 기능 용어 제거, 보호 범위 축소 없음), 기획·PRD 절 순서 정리
 
 ## 다음 작업
 
 1. [V2-P1-02](tasks/active.md) 실행 환경·배포·롤백 절차 문서 (신규 문서 AGENTS 3.2 계층 등록 승인 후 작성) 및 [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]`
-2. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션), [V2-P0-16](tasks/active.md) 자산 권리 목록, [V2-P0-18](tasks/active.md) S01~S11 화면 목록
-3. 캐릭터 확정 후 [V2-P1-04](tasks/active.md) 새 캐릭터 적용 → [V2-P1-05](tasks/active.md) 오두막(S02)·첫 방문(S01) → [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 승인 필요)
-4. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록, V2-P0-09·10·15·17
+2. 병행: [V2-P0-18](tasks/active.md) S01~S11 화면 목록
+3. [V2-P1-04](tasks/active.md) 새 캐릭터 적용(착수 가능, 확정 원본 `docs/assets/characters/`, 통합 주의: [CHARACTERS §6](design/CHARACTERS.md#6-그래픽-자산-상태)) → [V2-P1-05](tasks/active.md) 오두막(S02)·첫 방문(S01) → [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 승인 필요)
+4. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록, V2-P0-09·10(성격·관계·말투 확정 포함)·15·17
 5. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
 
 Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-01.md](archive/v2/phase-01.md)(Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)).
@@ -67,5 +70,6 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - 3분 루틴 형식 자체의 효과 근거는 없음. 효과를 주장하지 않고 지인 테스트로 재방문만 검증 (PLANNING_V2 §8)
 - V3 AI 개인화(태그 전송)는 R19 "고민 선택·감정 정보는 클라이언트에서만 처리"와 충돌. V3 착수 전 R19 개정 승인 필요 (PLANNING_V3 §3)
 - 재방문 장치(답장·이야기 포함)의 효과는 미검증. 지인 테스트에서 다시 온 이유를 함께 확인 (PLANNING_V2 §8)
-- 서비스 제목 「구름에 기대」의 상표(KIPRIS) 확인 NOT RUN. 유사 영역 앱 "구름모드 - 감정 기록 일기"와의 혼동 여부 출시 전 재검토 ([CHARACTERS](design/CHARACTERS.md))
+- 캐릭터 그래픽은 Gemini로 생성했고 권리 상태는 `확인(조건)`: 상업 이용 명시 문구·유사 결과 안내·이용 책임 조항은 확인하지 못했고 AI 생성물 보호 범위는 미확인이며 독점 권리를 전제하지 않는다. 수익·상업 배포 시 재확인, 캐릭터를 AI 생성물로 표기해야 한다([RIGHTS](assets/RIGHTS.md) §8)
+- 서비스 제목 「구름에 기대」의 상표(KIPRIS) 확인 NOT RUN. 캐릭터 이름 3종(반짝이·포근이·토닥이)이 기존 캐릭터·상표와 겹치는지도 NOT RUN([RIGHTS](assets/RIGHTS.md) §6 항목 10). 유사 영역 앱 "구름모드 - 감정 기록 일기"와의 혼동 여부 출시 전 재검토 ([CHARACTERS](design/CHARACTERS.md))
 - V2 일정 추정이 아직 없음. Phase 1의 실제 소요를 본 뒤 추정
