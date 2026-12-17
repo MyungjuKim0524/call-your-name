@@ -22,6 +22,7 @@
 - V2 배포 구조 결정: 별도 Vercel 프로젝트, v1 무변경 ([D-015](DECISIONS.md), V2-P1-01)
 - Phase 0 독립 검수 1차(REVISE) 지적 반영: 표현 금지 원칙을 PRD_V2 NFR-10·QA21로 연결 ([D-016](DECISIONS.md))
 - V2 Phase 0 종료: 독립 검수 재검수 PASS, V2-P0-23 완료 ([archive/v2/phase-00.md](archive/v2/phase-00.md))
+- 개발 작업 폴더 `D:\dev\call-your-name` 새 clone 생성, 개발 환경 저장 위치 정책 수립 ([D-017](DECISIONS.md), AGENTS R33)
 - 독립 IP 전환 결정 ([D-004](DECISIONS.md))
 - 운영 규칙 보강: 검증 수준 L0~L3·독립 검수·push 전 비밀값 검사·문서 상태 표기 도입 ([D-007](DECISIONS.md), AGENTS R13·R31·R32)
 - CI `secret-scan`(gitleaks) 추가 및 main 브랜치 보호 적용, 자동 머지는 보류 ([D-008](DECISIONS.md), [SECURITY](SECURITY.md))
@@ -44,6 +45,7 @@
 2. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션), [V2-P0-16](tasks/active.md) 자산 권리 목록, [V2-P0-18](tasks/active.md) S01~S11 화면 목록
 3. 캐릭터 확정 후 [V2-P1-04](tasks/active.md) 새 캐릭터 적용 → [V2-P1-05](tasks/active.md) 오두막(S02)·첫 방문(S01) → [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 승인 필요)
 4. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록, V2-P0-09·10·15·17
+5. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
 
 Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-01.md](archive/v2/phase-01.md)(Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)).
 
@@ -58,6 +60,8 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - v1 캐릭터·제목이 실제 아티스트를 참조함. V2 화면·자산에 연상 요소가 남지 않도록 Phase 0 점검 필요 (D-004)
 - 부하 측정 결과는 로컬 합성 데이터 기준이며 운영 규모 성과가 아님. 측정 전이라 목표 수치 없음 (NFR-09)
 - 표현 금지 자동 검사(QA21)는 실제 콘텐츠가 생기는 Phase 2·4 전까지 NOT RUN (독립 검수 기록)
+- 현재 D 드라이브는 USB 이동식 exFAT 디스크(238GB, 여유 약 15GB)라 Docker/WSL 데이터를 둘 수 없고 연결이 끊기면 저장소가 사라진다. NTFS 내장 SSD로 교체된 뒤 Docker·PostgreSQL·Gradle을 D로 설정 ([D-017](DECISIONS.md))
+- `FNM_DIR`이 `C:\dev\fnm`을 가리키고 `D:\dev\fnm`도 있어 불일치 (V2-P1-08)
 - 알림(F16)은 예약 발송이 가능한 무료 백엔드가 필요하며, iOS Web Push는 홈 화면 추가 등 플랫폼 제약이 있음. 확인 전 (V2-P0-19·20)
 - PLANNING_V2 부록 A의 수치는 언론 보도 기준이며 원문 대조 전 (V2-P0-04)
 - 3분 루틴 형식 자체의 효과 근거는 없음. 효과를 주장하지 않고 지인 테스트로 재방문만 검증 (PLANNING_V2 §8)
