@@ -1,6 +1,6 @@
 # 시나리오
 
-v1 스토리보드(원본 대사 기준): [archive/v1/storyboard.md](../archive/v1/storyboard.md) · V2 캐릭터: [CHARACTERS.md](CHARACTERS.md) (V2 Phase 0 작성 예정, v1 캐릭터는 [archive 기록](../archive/v1/characters.md)으로만 참조, D-004)
+v1 스토리보드(원본 대사 기준): [archive/v1/storyboard.md](../archive/v1/storyboard.md) · V2 캐릭터: [CHARACTERS.md](CHARACTERS.md) (v1 캐릭터는 [archive 기록](../archive/v1/characters.md)으로만 참조, D-004)
 
 > 아래 v1 기준선은 루트 [`index.html`](../../index.html) 코드를 근거로 정리했습니다(V2-P0-02). `storyboard.md`와의 차이는 어느 쪽이 맞다고 단정하지 않고 차이만 기록합니다.
 
