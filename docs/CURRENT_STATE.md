@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 0** (Phase 1 착수 준비): 진행 중 (V2-P0-01·02 완료). 완료 기준은 "Phase 1 착수 전" 항목으로 축소([D-010](DECISIONS.md))
+- **V2 Phase 0** (Phase 1 착수 준비, P0 범위 확정): 진행 중 (V2-P0-01·02 완료). 완료 기준은 "Phase 1 착수 전" 항목으로 축소([D-010](DECISIONS.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,7 +13,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | 서비스 재정의 완료(2026-12-17, DRAFT), 독립 IP 전환 예정, Phase 0 진행 중 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | P0 범위 확정(2026-12-17), Phase 0 진행 중(인계 남음) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료
@@ -29,6 +29,7 @@
 - 서비스 재정의 ([D-009](DECISIONS.md)): 대상 축소, 3분 루틴 설계, 국내 통계·연구 문헌·유사 서비스 조사([PLANNING_V2 부록](planning/PLANNING_V2.md#부록-근거-자료)), V2·V3 기획·PRD 교체(구체 상황 장면, 덜어내기, 응원 원칙, 편지·배웅), Phase 0 작업 목록 재작성. D-005·D-006 대체
 - Phase 0 완료 기준 축소 ([D-010](DECISIONS.md))
 - 재방문 장치 보강: 다음 날 답장, 친구들의 이야기 ([D-011](DECISIONS.md), V2-P0-24)
+- V2 P0 범위 승인과 점검선 2개 ([D-014](DECISIONS.md), V2-P0-22)
 - 백엔드 심화: F16 알림을 정시 발송 엔진과 로컬 부하 측정으로 확장 ([D-013](DECISIONS.md), PRD_V2 NTF-08~12)
 - V2-P0-07 서비스 제목 「구름에 기대」·캐릭터 콘셉트 확정 ([D-012](DECISIONS.md), [CHARACTERS](design/CHARACTERS.md))
 - 재정의 후 문서 정리: AGENTS R19를 현재 데이터 항목 기준으로 갱신(폐기 기능 용어 제거, 보호 범위 축소 없음), 기획·PRD 절 순서 정리
@@ -36,8 +37,9 @@
 ## 다음 작업
 
 Phase 1 착수 전 남은 항목:
-- [V2-P0-22](tasks/active.md) P0 범위 최종 승인 `[사용자]` (PLANNING_V2·PRD_V2 DRAFT 해제)
-- [V2-P0-23](tasks/active.md) Phase 0 인계
+- [V2-P0-23](tasks/active.md) Phase 0 인계 (`archive/v2/phase-00.md`, 남은 Phase 0 항목 이관, Phase 종료 독립 검수 R32, Antigravity 인계 문서)
+
+병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 검수(Gemini 결과물 수령, 수정 필요 사항 있음)
 
 ## 차단 요소
 
