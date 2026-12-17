@@ -20,8 +20,8 @@
 
 | 경로 | 역할 |
 | --- | --- |
-| `index.html` | v1 서비스 진입점(현재 Vercel 배포 대상). 승인된 전환 계획(D-002: V2 Phase 1 착수 시 Vercel Root Directory를 `frontend`로 변경하면서 `frontend/`로 이동, `docs/tasks/backlog.md` 등록) 외에는 이동·삭제하지 않는다. |
-| `frontend/` | v2 프론트엔드 및 승인된 후속 구현 영역. `index.html`, `src/`, `assets/`(런타임 자산), `tests/`(Playwright). D-002 참조. |
+| `index.html` | v1 서비스 진입점(현재 Vercel 배포 대상). V2는 별도 Vercel 프로젝트가 `frontend/`를 배포하며(D-015) 이 파일과 기존 프로젝트 설정은 이동·삭제·수정하지 않는다. |
+| `frontend/` | v2 프론트엔드 및 승인된 후속 구현 영역. `index.html`, `src/`, `assets/`(런타임 자산), `tests/`(Playwright). D-002·D-015 참조. |
 | `backend/` | v2 Spring Boot 백엔드 및 승인된 후속 구현 영역. Gradle, JUnit, Flyway 마이그레이션. |
 | `ai/` | v3 FastAPI AI 서비스 영역. pytest·평가셋 포함. Spring Boot의 인증된 내부 API로만 호출되며 LLM API 키는 이 서비스에만 둔다. D-003 참조. |
 | `supabase/schema.sql` | v1 방명록 스키마. 신규 버전의 DB 설계와 혼동하지 않는다. |

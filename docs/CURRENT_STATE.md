@@ -19,6 +19,7 @@
 ## 완료
 
 - 저장소 폴더·문서 구조 세팅 ([D-001](DECISIONS.md), [D-002](DECISIONS.md), [D-003](DECISIONS.md))
+- V2 배포 구조 결정: 별도 Vercel 프로젝트, v1 무변경 ([D-015](DECISIONS.md), V2-P1-01)
 - 독립 IP 전환 결정 ([D-004](DECISIONS.md))
 - 운영 규칙 보강: 검증 수준 L0~L3·독립 검수·push 전 비밀값 검사·문서 상태 표기 도입 ([D-007](DECISIONS.md), AGENTS R13·R31·R32)
 - CI `secret-scan`(gitleaks) 추가 및 main 브랜치 보호 적용, 자동 머지는 보류 ([D-008](DECISIONS.md), [SECURITY](SECURITY.md))
@@ -37,19 +38,19 @@
 ## 다음 작업
 
 1. **Phase 0 독립 검수(R32)**: 새 세션에서 수행하고 결과를 [TEST_REPORT](testing/TEST_REPORT.md)에 기록. PASS 후 [V2-P0-23](tasks/active.md) 완료
-2. [V2-P1-01](tasks/active.md) v1 보존·V2 배포 구조 결정 `[사용자]` — Phase 1 구현 착수 조건
-3. [V2-P1-02](tasks/active.md) 실행 환경·배포 문서 (배포 부분 제외하고 먼저 시작 가능)
-4. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션)
+2. [V2-P1-02](tasks/active.md) 실행 환경 문서, [V2-P1-03](tasks/active.md) `frontend/` 골격과 장면 엔진부터 구현 시작
+3. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션)
+4. [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]` (V2-P1-03 이후)
 
 Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-00.md](archive/v2/phase-00.md).
 
 ## 차단 요소
 
-- Phase 1 구현 착수는 V2-P1-01(배포 구조 결정) 대기. 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
+- 없음 (V2-P1-01 배포 구조는 D-015로 결정됨). 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
 
 ## 미해결 위험
 
-- `index.html`을 `frontend/`로 옮길 때 Vercel Root Directory를 함께 바꾸지 않으면 v1 운영 서비스가 중단됨 (D-002, [backlog](tasks/backlog.md))
+- 해소: `index.html` 이동·Vercel Root Directory 변경으로 v1이 중단될 위험은 D-015(별도 Vercel 프로젝트)로 해소됨. 남은 점: v1 프로젝트가 저장소 루트를 공개로 서비스하므로 `frontend/`가 v1 주소 아래에서도 보임(수용), push마다 두 프로젝트가 빌드되어 일일 배포 한도(Hobby 100회)에 영향이 있는지는 측정 전
 - v1의 클라이언트 → Supabase 직접 공개 쓰기가 v1에 그대로 남아 있음. V2는 방명록을 쓰지 않으며 v1은 보존 대상이라 별도 작업을 두지 않음. 운영 스키마와 `supabase/schema.sql`의 일치 여부는 검증하지 않음(NOT RUN)
 - v1 캐릭터·제목이 실제 아티스트를 참조함. V2 화면·자산에 연상 요소가 남지 않도록 Phase 0 점검 필요 (D-004)
 - 부하 측정 결과는 로컬 합성 데이터 기준이며 운영 규모 성과가 아님. 측정 전이라 목표 수치 없음 (NFR-09)

@@ -191,7 +191,7 @@ frontend/           # Vercel 배포 (Root Directory: frontend)
 backend/            # Spring Boot API (Gradle, JUnit, Flyway 마이그레이션)
 ```
 
-- 루트 `index.html`은 Phase 1 착수 시 `frontend/`로 옮기고 Vercel Root Directory를 함께 변경한다([D-002](../DECISIONS.md)). v1 배포본은 별도로 보존 방안을 정한다.
+- V2는 별도 Vercel 프로젝트(Root Directory `frontend`)로 배포하고, 루트 `index.html`과 기존 v1 프로젝트는 이동·수정하지 않는다([D-015](../DECISIONS.md)).
 - 콘텐츠 식별자: `characterId`, `axisId`, `sceneId`, `emotionId`, `reliefId`, `stepId`, `letterPieceId`, `episodeId`.
 - 모듈은 초기화·시작·중단·정리 생명주기를 가지며, 화면 이동 시 리스너·애니메이션 프레임·오디오·타이머를 해제한다.
 - 이름, 고른 상황·감정, 편지, 기록은 클라이언트에서만 처리한다(AGENTS R19).
