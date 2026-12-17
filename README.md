@@ -188,7 +188,7 @@ call-your-name/
     ├── CURRENT_STATE.md    # 현재 상태
     ├── ARCHITECTURE.md · SECURITY.md · DECISIONS.md · ERD.md · API.md
     ├── planning/           # PLANNING_V2.md, PRD_V2.md, PLANNING_V3.md, PRD_V3.md
-    ├── design/             # SCREEN_DESIGN.md, SCENARIO.md, INTERACTION_DESIGN.md
+    ├── design/             # CHARACTERS.md, SCREEN_DESIGN.md, SCENARIO.md, INTERACTION_DESIGN.md
     ├── tasks/              # active.md, backlog.md
     ├── testing/            # TEST_PLAN.md, TEST_REPORT.md
     ├── archive/
