@@ -4,7 +4,7 @@
 
 - 기간: 2026-12-17 ~ 진행 중
 - 목표: `frontend/` 모듈화, 데이터 주도 장면 엔진, 새 캐릭터 적용, 오두막(S02)·첫 방문(S01), E2E 기본·CI 연결, V2용 Vercel 프로젝트 생성
-- 상태: **진행 중** (V2-P1-01·V2-P1-03·V2-P1-04, Phase 0에서 이관된 V2-P0-08·11·16·18 완료)
+- 상태: **진행 중** (V2-P1-01·V2-P1-03·V2-P1-04·V2-P1-05, Phase 0에서 이관된 V2-P0-08·11·16·18 완료)
 
 ## 작업
 
@@ -17,10 +17,11 @@
 | V2-P0-16 | (Phase 0에서 이관) 자산 출처·이용 조건 목록 완료. 그래픽·음원·폰트·라이브러리 표, v1 폐기 목록, v1·V2 제작 경위 비교, Gemini 이용 조건(Google 서비스 약관·금지된 사용 정책 2판·개인정보 보호 허브) 대조 기록, 수용 항목(§6 항목 1·2·10)·재확인 조건 | [RIGHTS](../../assets/RIGHTS.md) | [D-004](../../DECISIONS.md) | 해당 없음(문서 작업). 링크·앵커 30개 문서 검사 통과 |
 | V2-P1-04 | 확정 캐릭터 SVG를 `frontend/`에 통합. `characterSvg.js`(원본과 출력 동일 + `extraClass` 고정 목록·공용 defs 상수·단독 SVG 함수), `svgDom.js`(`createElementNS`만 쓰는 안전 SVG 변환기), `characters.js`(메타데이터·카드 DOM·포즈 변환·이미지 변환 함수, 임시 자리표시자 교체), `assets/characters.css`(부위 모션·모션 끄기), `index.html`(공용 defs). 오두막(S02)·장면 플레이어에서 3마리가 렌더되고 포즈 이름을 그림 포즈로 연결. v1 `index.html`은 미수정 | `frontend/src/content/characterSvg.js`, `svgDom.js`, `characters.js`, `frontend/assets/characters.css`, `frontend/index.html`, `frontend/tests/characterSvg.test.mjs`, `svgDom.test.mjs`, `characters.test.mjs`, `tests/manual/character-check.html` | [D-012](../../DECISIONS.md), 삽입 방식 근거는 [ARCHITECTURE](../../ARCHITECTURE.md) "캐릭터 SVG 삽입" | Node `node:test` 29/29 PASS, 실제 Chrome 수동 확인 PASS, 좁은 화면 3/3 PASS. Safari·실기기·시스템 reduced-motion·스크린리더·Playwright NOT RUN ([TEST_REPORT](../../testing/TEST_REPORT.md)) |
 | V2-P0-18 | (Phase 0에서 이관) S01~S11 화면 목록과 이동 경로. 화면별 목적·진입·나가는 곳·관련 요구·구현 Phase, S02 메뉴별 진입·복귀, 루틴 경로, S09 진입 경로별 돌아가기 규칙(전역 바는 직전 화면, 위기 선택지는 S02·당일 응원 없음), 결정 필요 항목 | [SCREEN_DESIGN](../../design/SCREEN_DESIGN.md) | PRD_V2 §3·§8, SAFE-03(모든 화면으로 확장) | 해당 없음(문서 작업, L1). 수용 기준 대조는 SCREEN_DESIGN §3.1·§4 |
+| V2-P1-05 | 첫 방문(S01)·오두막(S02)·안전 안내 임시 화면(S09)·후속 메뉴 자리(S05·S08·S10·S11) 구현. S01(오프닝·이름 입력·기억 선택·오두막/친구 소개·서비스 성격 안내·안전 안내 링크·첫 루틴 연결·건너뛰기), 재방문 시 S02 시작, S02 6개 메뉴 및 이름 기억/삭제, 전역 바 `#safety-guide-btn`(S09 진입·직전 단계 복귀), S02 외 전 화면 `오두막으로`·`Escape` 복귀, 화면 전환 포커스 이동 및 코드 포인트 기준 20자 이름 제한. `gureum_v2_` 저장은 `userName`(선택)·`firstVisitDone` 2종만 허용하고 [SECURITY](../../SECURITY.md)에 기록. v1 무변경 | `frontend/src/features/{firstVisit,cabinHome,safetyGuide,placeholderScreen,scenePlayer}.js`, `frontend/src/main.js`, `frontend/src/core/{navigation,state}.js`, `frontend/src/storage/localStore.js`, `frontend/index.html`, `frontend/assets/styles.css`, `frontend/tests/firstVisitAndCabin.test.mjs`, `frontend/tests/manual/onboarding-cabin-check.html`, [SECURITY](../../SECURITY.md), [ARCHITECTURE](../../ARCHITECTURE.md), [SCREEN_DESIGN](../../design/SCREEN_DESIGN.md) | [SCREEN_DESIGN](../../design/SCREEN_DESIGN.md) §1·§3·§4, [D-015](../../DECISIONS.md), R19 | Node `node:test` 35/35 PASS, 실제 Chrome 수동 확인 28/28·좁은 화면 3/3 PASS. 구현 후 재검증에서 결함 1건 수정과 기존 수동 페이지 3개 회귀 복구(아래 잔여 위험). Safari·실기기·스크린리더·Playwright NOT RUN ([TEST_REPORT](../../testing/TEST_REPORT.md)) |
 
 ## 잔여 위험
 
-- 화면 설계(SCREEN_DESIGN)는 현재 구현과 차이가 있다: 전역 바 "안전 안내" 없음, S01 없음, S02 메뉴 미연결(V2-P1-05에서 반영). Phase 2의 S05 자리와 중단한 루틴의 기록 여부는 미정
+- 해소(V2-P1-05): 전역 바 "안전 안내", S01, S02 메뉴 6개 연결, 화면 전환 시 포커스 이동(`NavigationController`), 이모지 깨짐 방지(코드 포인트 기준 20자 제한)는 V2-P1-05에서 반영 및 테스트로 확인했다. 남은 점: S09 본문·연락처는 V2-P0-06 확정 전 임시 화면이며, Phase 2의 S05 자리와 중단한 루틴의 기록 여부(V2-P0-15)는 미정. 기존 수동 확인 페이지(`browser-check.html`·`character-check.html`·`narrow-check.html`)는 S01 도입 직후 S02 시작을 전제로 한 확인이 실패(실제 Chrome 재실행에서 FAIL 확인)했으나, 시작 전 `firstVisitDone`을 심도록 고쳐 24/37/3건 PASS로 복구했다. V2-P1-06 Playwright E2E로 통합·제거 예정
 
 - 실브라우저(데스크톱·모바일 Safari/Chrome)에서의 화면 렌더링·터치·Web Audio 재생 확인은 아직 NOT RUN (Playwright 의존성 승인 후 V2-P1-06 및 수동 확인 필요)
 - 캐릭터 SVG는 두 곳에서 관리한다: 확정 원본 `docs/assets/characters/characters.js`와 `frontend/src/content/characterSvg.js`(출력 동일을 테스트가 검사). 그림을 바꿀 때 두 파일과 `index.html` 공용 defs를 함께 고쳐야 한다(`SHARED_SVG_DEFS` 동기화도 테스트가 검사)
@@ -29,6 +30,6 @@
 - 캐릭터 그래픽 권리 `확인(조건)`: 상업 이용 명시 문구·유사 결과·이용 책임 조항 미확인, AI 생성물 보호 범위 미확인, 캐릭터 이름·소품 중복 점검 NOT RUN, 웹폰트·환경음 제작 방식 미정([RIGHTS](../../assets/RIGHTS.md) §6·§8)
 - `frontend/src/content/sampleScenario.js`는 v1 A 경로 대사를 검증용으로 임시 재사용한 상태이며, 최종 대사 점검·화자 재배정(V2-P0-09·10) 완료 전 출시용으로 사용하지 않음
 - V2-P1-02(실행 환경·배포·롤백 문서)는 신규 문서의 AGENTS 3.2 계층 등록 승인과 V2-P1-07(Vercel 프로젝트 생성)이 필요함
-- 화면 전환 시 포커스를 옮기지 않아 키보드·스크린 리더 사용자에게 불편할 수 있음. V2-P1-05에서 COMMON-03과 함께 점검
-- 이름 상한 20자는 UTF-16 코드 단위 기준이라 이모지가 반으로 잘릴 수 있고, v1(10자)보다 큼. 이름 입력 규칙을 V2-P1-05에서 정리
+- 해소(V2-P1-05): 화면 전환 시 새 화면 루트에 `tabindex="-1"`·`focus()` 이동을 추가했다(`NavigationController`, `firstVisitAndCabin.test.mjs` 검증). 실제 스크린리더 확인은 NOT RUN
+- 해소(V2-P1-05): `normalizeUserName`을 `Array.from()` 코드 포인트 기준 20자 제한으로 변경해 이모지 깨짐을 방지했다(`firstVisitAndCabin.test.mjs` 검증)
 - 실제 브라우저 확인용 `frontend/tests/manual/*.html`은 Playwright E2E(V2-P1-06)로 대체되면 제거

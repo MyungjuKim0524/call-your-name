@@ -1,0 +1,166 @@
+<!doctype html>
+<!--
+  V2-P1-05 실제 브라우저 수동 확인 페이지 (의존성 없음).
+  첫 방문(S01), 오두막(S02) 6개 메뉴, 이름 기억/삭제, 재방문 S02 시작, 전역 바 안전 안내(S09) 복귀,
+  좁은 화면(390·360·320px) 가로 넘침 없음을 실제 브라우저에서 확인한다.
+  V2-P1-06에서 Playwright E2E(QA01)로 대체될 때까지 쓰는 임시 도구다.
+
+  실행 (저장소 루트에서):
+    python -I -m http.server 18082 --bind 127.0.0.1 --directory frontend
+    chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:18082/tests/manual/onboarding-cabin-check.html
+  결과: 출력 DOM의 <pre id="out"> 안에 항목별 PASS/FAIL과 마지막 RESULT 줄이 있다.
+-->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>running</title>
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/characters.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="global-bar">
+    <span class="brand-mark">구름에 기대</span>
+    <div class="global-controls">
+      <button id="sound-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">소리 꺼짐</button>
+      <button id="motion-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">모션 보통</button>
+      <button id="safety-guide-btn" type="button" class="btn btn-ghost">안전 안내</button>
+    </div>
+  </header>
+  <main id="check-root" aria-live="polite"></main>
+</div>
+<pre id="out" style="font-size:11px;white-space:pre-wrap">running...</pre>
+<script type="module">
+import { bootstrapApp } from '../../src/main.js';
+
+const rows = [];
+let failed = 0;
+const check = (name, actual, expected) => {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  if (!ok) failed += 1;
+  rows.push((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  actual=' + JSON.stringify(actual) + ' expected=' + JSON.stringify(expected)));
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const pageErrors = [];
+window.addEventListener('error', (e) => pageErrors.push('error: ' + e.message));
+window.addEventListener('unhandledrejection', (e) => pageErrors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
+
+try {
+  // 실제 index.html의 공용 defs와 전역 바 안전 안내 버튼 존재 확인
+  const indexText = await (await fetch('../../index.html')).text();
+  const indexDoc = new DOMParser().parseFromString(indexText, 'text/html');
+  const defsSvg = indexDoc.getElementById('shared-defs-svg');
+  check('index.html에 공용 defs 있음', Boolean(defsSvg), true);
+  check('index.html 전역 바에 안전 안내 버튼 있음', Boolean(indexDoc.getElementById('safety-guide-btn')), true);
+  document.body.prepend(document.importNode(defsSvg, true));
+
+  // 테스트 전 V2 키만 초기화
+  localStorage.removeItem('gureum_v2_userName');
+  localStorage.removeItem('gureum_v2_firstVisitDone');
+
+  const root = document.getElementById('check-root');
+  const q = (sel) => root.querySelector(sel);
+  const screenId = () => ((q('section[data-screen-id]') || {}).dataset || {}).screenId || 'none';
+  const click = (sel) => { const el = q(sel); if (!el) throw new Error('missing: ' + sel); el.click(); };
+  const press = (key) => document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+
+  // 1) 첫 방문 S01 시작, 이름 저장 없이 진행
+  let app = bootstrapApp({ root, env: window });
+  check('첫 방문 시작 화면 S01', screenId(), 'S01');
+
+  q('#s01-name-input').value = '민지';
+  q('#s01-name-input').dispatchEvent(new Event('input'));
+  q('form').dispatchEvent(new Event('submit', { cancelable: true }));
+  await wait(20);
+
+  check('S01 2단계 이름 치환', q('[data-role="intro-greeting"]').textContent, '민지, 오두막에 잘 왔어.');
+  check('S01 2단계 캐릭터 SVG 3개', root.querySelectorAll('.character-stage svg.svg-char').length, 3);
+  check('S01 서비스 성격 안내 존재', q('[data-role="service-notice"]').textContent.includes('상담이나 치료가 아닙니다'), true);
+
+  // S01 성격 안내의 안전 안내 링크 → S09 → 돌아가기 → S01 2단계 복원
+  click('[data-action="open-safety"]'); await wait(20);
+  check('S01 성격 안내 → S09 진입', screenId(), 'S09');
+  click('[data-action="return"]'); await wait(20);
+  check('S09 돌아가기 → S01 2단계 복원', screenId() + '/' + q('section').dataset.step, 'S01/intro');
+
+  // 첫 이야기 시작 → S04-sample, 전역 바 안전 안내 → 복귀 시 같은 노드 유지
+  click('[data-action="start-first-routine"]'); await wait(20);
+  check('S01 첫 이야기 → S04-sample', screenId(), 'S04-sample');
+  click('[data-action="next"]'); await wait(20);
+  check('장면 진행(ask)', q('section').dataset.nodeId, 'ask');
+
+  document.getElementById('safety-guide-btn').click(); await wait(20);
+  check('전역 바 → S09 진입', screenId(), 'S09');
+  click('[data-action="return"]'); await wait(20);
+  check('S09 돌아가기 → 진행 중 노드(ask) 유지', screenId() + '/' + q('section').dataset.nodeId, 'S04-sample/ask');
+
+  // 저장소: firstVisitDone만 저장되고 userName은 미저장
+  check('저장소 firstVisitDone=true', localStorage.getItem('gureum_v2_firstVisitDone'), 'true');
+  check('이름 기억 미선택 시 userName 미저장', localStorage.getItem('gureum_v2_userName'), null);
+
+  app.destroy();
+
+  // 2) 재방문 시 S02 시작 + 메뉴 6개 + 이름 기억/삭제
+  app = bootstrapApp({ root, env: window });
+  check('재방문 시작 화면 S02', screenId(), 'S02');
+  check('S02 메뉴 6개', [...root.querySelectorAll('[data-menu]')].map((e) => e.dataset.menu), ['routine', 'relief', 'stories', 'mailbox', 'settings', 'safety']);
+
+  q('#v2-name-input').value = '지민';
+  q('#v2-remember-name').checked = true;
+  q('#v2-remember-name').dispatchEvent(new Event('change'));
+  check('이름 기억 체크 시 localStorage 저장', localStorage.getItem('gureum_v2_userName'), JSON.stringify('지민'));
+
+  click('[data-action="clear-name"]');
+  check('저장된 이름 지우기 후 localStorage 삭제', localStorage.getItem('gureum_v2_userName'), null);
+  check('지우기 후 기본 호칭 복원', q('[data-role="greeting"]').textContent, '친구, 오두막에 잘 왔어.');
+
+  // S02 → 각 메뉴 → Escape로 S02 복귀
+  for (const [act, target] of [['menu-relief', 'S05'], ['menu-stories', 'S11'], ['menu-mailbox', 'S08'], ['menu-settings', 'S10'], ['menu-safety', 'S09']]) {
+    click('[data-action="' + act + '"]'); await wait(15);
+    const entered = screenId();
+    press('Escape'); await wait(15);
+    check(act + ' → ' + target + ' → Escape 복귀', entered + '>' + screenId(), target + '>S02');
+  }
+  app.destroy();
+
+  // 3) 좁은 화면(390·360·320px) S01·S02 가로 넘침 확인
+  const overflowing = (win) => [...win.document.querySelectorAll('*')]
+    .filter((e) => e.getBoundingClientRect().right > win.innerWidth + 1)
+    .slice(0, 5)
+    .map((e) => e.tagName.toLowerCase() + '.' + String(e.className || '').split(' ')[0]);
+
+  for (const width of [390, 360, 320]) {
+    localStorage.removeItem('gureum_v2_firstVisitDone');
+    localStorage.removeItem('gureum_v2_userName');
+    const f = document.createElement('iframe');
+    f.width = width; f.height = 900; f.style.border = '0';
+    f.src = '../../index.html';
+    document.body.appendChild(f);
+    await new Promise((r) => { f.onload = r; });
+    await wait(250);
+    const win = f.contentWindow, d = win.document;
+    const s01Over = overflowing(win);
+    const s01Scroll = d.documentElement.scrollWidth;
+    d.querySelector('[data-action="skip-intro"]').click();
+    await wait(80);
+    const s02Over = overflowing(win);
+    const s02Scroll = d.documentElement.scrollWidth;
+    f.remove();
+    check('좁은 화면 ' + width + 'px S01·S02 가로 넘침 없음', s01Scroll <= width && s01Over.length === 0 && s02Scroll <= width && s02Over.length === 0, true);
+  }
+
+  // 테스트 후 정리
+  localStorage.removeItem('gureum_v2_userName');
+  localStorage.removeItem('gureum_v2_firstVisitDone');
+  check('페이지 오류 0건', pageErrors.length, 0);
+} catch (err) {
+  failed += 1;
+  rows.push('FAIL 예외: ' + (err && err.stack ? err.stack : String(err)));
+}
+rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
+document.getElementById('out').textContent = rows.join('\n');
+document.title = 'DONE';
+</script>
+</body>
+</html>

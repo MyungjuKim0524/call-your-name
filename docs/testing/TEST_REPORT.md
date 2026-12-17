@@ -7,6 +7,7 @@
 | 2026-12-18 | V2-P1-03 구현 세션 외부 확인(실제 Chrome, 수동 페이지) | PASS (24/24, 좁은 화면 3/3) | R32 독립 검수가 아님. Safari·실기기·Playwright E2E는 NOT RUN |
 | 2026-12-18 | V2-P0-11 캐릭터 그래픽 확정본 검수 (L2) | PASS(계약·렌더링), 일부 NOT RUN | 모듈 계약 48조합·단독 Canvas 변환 3/3·Chrome 렌더링. 부위 모션 재생·Safari·실기기 NOT RUN. 아래 절 참조 |
 | 2026-12-18 | V2-P1-04 새 캐릭터 적용 (L2) | PASS (단위·통합 29/29, 실제 Chrome 수동 확인, 좁은 화면 3/3), 일부 NOT RUN | 구현 세션과 같은 세션의 확인이며 R32 독립 검수가 아님. Safari·실기기·시스템 reduced-motion·스크린리더·Playwright NOT RUN. 아래 절 참조 |
+| 2026-12-18 | V2-P1-05 오두막(S02)·첫 방문(S01) (L2) | PASS (단위·통합 35/35, 실제 Chrome 수동 확인 4페이지 PASS), 일부 NOT RUN | 구현 세션 확인 + 구현 후 분리 재검증(결함 1건 수정, 기존 수동 페이지 3개 회귀 복구). 둘 다 R32 독립 검수가 아님. Safari·실기기·스크린리더·Playwright NOT RUN. 아래 절 참조 |
 
 ## V2 Phase 0 독립 검수 (R32)
 
@@ -125,4 +126,21 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 | Safari·실기기 | — | NOT RUN | V2-P1-06 및 수동 확인 |
 | 시스템 `prefers-reduced-motion` 실제 설정 | — | NOT RUN | 화면 "모션 줄임" 토글(`data-reduced-motion`)만 실제 Chrome에서 확인. 시스템 설정용 CSS 규칙은 같은 선언이나 실행하지 않음 |
 | 스크린리더 | — | NOT RUN | 카드 `aria-label`만 DOM 수준에서 확인 |
+| Playwright E2E(QA01) | — | NOT RUN | V2-P1-06, 의존성 승인 필요 |
+
+## V2-P1-05 오두막(S02)·첫 방문(S01) (L2)
+
+- 일자: 2026-12-18. 구현 세션과 같은 세션에서 구현·검증했으며 **R32 독립 검수가 아니다**(L2 작업은 필수 아님).
+- 실행 환경: Windows, Node.js `v24.22.3`(내장 `node:test`, 추가 npm 의존성 0개), Chrome `159.0.8154.108`(`--headless=new`), Python `3.12.10`(`http.server`)
+- 대상: `frontend/index.html`, `frontend/assets/styles.css`, `frontend/src/main.js`, `frontend/src/core/{navigation,state}.js`, `frontend/src/storage/localStore.js`, `frontend/src/features/{firstVisit,cabinHome,safetyGuide,placeholderScreen,scenePlayer}.js`, `frontend/tests/firstVisitAndCabin.test.mjs`, `frontend/tests/manual/onboarding-cabin-check.html`
+
+| 항목 | 실행 명령 | 결과 | 상세 |
+| --- | --- | --- | --- |
+| 기존 + 신규 단위·통합·정적 보안 | `node --test frontend/tests/*.test.mjs` | PASS (35/35) | 기존 29개 무변경 통과 + 신규 6개(`firstVisitAndCabin.test.mjs`, 6번째는 재검증에서 추가한 이름 미저장 회귀 테스트): 첫 방문 S01 → 이름 미저장 진행·첫 루틴 연결·재방문 S02 시작, 이름 기억 선택·XSS `textContent`·이모지 20자 코드 포인트 제한, S02 메뉴 6개 및 전 비-S02 화면 `오두막으로`·`Escape` 복귀·리스너 누수 0, 전역 바·S01 성격 안내 → S09 임시 화면 복귀(직전 단계 유지) 및 위기 진입 시 S02 복귀, `gureum_v2_` 허용 키 2종 외 미저장, `index.html` 전역 바 `#safety-guide-btn` 확인. 정적 보안 검사 `innerHTML` 계열 0건 |
+| 실제 Chrome 수동 확인 + 좁은 화면 | `python -I -m http.server 18082 --bind 127.0.0.1 --directory frontend` + `chrome --headless=new --disable-gpu --virtual-time-budget=20000 --dump-dom http://127.0.0.1:18082/tests/manual/onboarding-cabin-check.html` | PASS (28/28, 실패 0건) | 첫 방문 S01 1·2단계 이름 치환·캐릭터 SVG 3개·서비스 성격 안내, S01/전역 바 → S09 → 돌아가기 시 직전 단계(`intro`·`ask`) 복원, 재방문 S02 시작, S02 메뉴 6개 및 `Escape` 복귀, 이름 기억/삭제 `localStorage` 반영, 390·360·320px S01·S02 가로 넘침 0, 페이지 오류 0건 |
+| 기존 수동 페이지 회귀(V2-P1-03·04) | 같은 서버·Chrome으로 `browser-check`·`character-check`·`narrow-check` 실행 | FAIL → 수정 후 PASS | **재검증에서 발견:** S01 도입으로 앱이 S01에서 시작해 `시작 화면은 S02`(actual `S01`)·S02 캐릭터 SVG 0개·`start-sample` 버튼 없음 예외 등이 실제 Chrome에서 실패했다(구현 쪽 기록은 "예정"으로만 적음). 시작 전 `gureum_v2_firstVisitDone`을 심고 종료 시 정리하도록 수정. `browser-check`는 "저장소에 키가 남지 않음" 확인을 심은 `firstVisitDone`만 허용하도록 조정(이름 미저장 확인 유지). 수정 후 PASS: browser 24, character 37, narrow 3 |
+| 결함 수정 | `node --test frontend/tests/*.test.mjs` | PASS (35/35) | **재검증에서 발견:** S01·S02에서 이름을 비운 채 "이름 기억"을 체크하면 기본 호칭 `"친구"`가 `gureum_v2_userName`에 저장됨(SECURITY 정책 위반). 두 곳의 저장 조건에 기본 호칭 제외를 추가하고 신규 테스트 1개 추가. 수정 전 로직으로 되돌린 임시 복사본에서 이 테스트가 `actual '"친구"' expected null`로 실패함을 확인 |
+| 서버 미전송 정적 검색 | `grep` (`fetch`·`XMLHttpRequest`·`sendBeacon`·`WebSocket`·`EventSource`·쿠키·`sessionStorage`·IndexedDB·`innerHTML` 계열) | PASS | `frontend/src` 코드 0건(주석 언급만), `localStorage`는 `LocalStore`에서만 사용 |
+| Safari·실기기·Firefox | — | NOT RUN | V2-P1-06 및 수동 확인 |
+| 스크린리더·실제 키보드 탐색 | — | NOT RUN | 화면 전환 시 루트 포커스 이동(`tabindex="-1"`, `focus()`)은 DOM 테스트로만 확인 |
 | Playwright E2E(QA01) | — | NOT RUN | V2-P1-06, 의존성 승인 필요 |

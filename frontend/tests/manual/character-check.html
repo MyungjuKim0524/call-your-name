@@ -81,6 +81,7 @@ try {
 
   // 1) 오두막(S02)과 장면 플레이어에서 새 캐릭터가 렌더된다
   const root = document.getElementById('check-root');
+  localStorage.setItem('gureum_v2_firstVisitDone', 'true'); // V2-P1-05 이후 앱은 첫 방문 시 S01에서 시작하므로 재방문 상태로 맞춘다
   const app = bootstrapApp({ root, env: window });
   const q = (sel) => root.querySelector(sel);
   const click = (sel) => { const el = q(sel); if (!el) throw new Error('missing element: ' + sel); el.click(); };
@@ -167,6 +168,8 @@ try {
   rows.push('FAIL 확인 중 예외: ' + e.message);
 }
 
+localStorage.removeItem('gureum_v2_userName');
+localStorage.removeItem('gureum_v2_firstVisitDone');
 rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
 document.getElementById('out').textContent = rows.join('\n');
 document.title = 'DONE';

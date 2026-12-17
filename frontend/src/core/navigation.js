@@ -13,8 +13,10 @@ export class NavigationController {
     this._env = env;
 
     this._currentScreenId = null;
+    this._currentParams = {};
     this._currentScope = null;
     this._currentCleanup = null;
+    this._snapshotProvider = null;
     this._onNavigate = null;
   }
 
@@ -24,6 +26,18 @@ export class NavigationController {
 
   get currentScope() {
     return this._currentScope;
+  }
+
+  getCurrentSnapshot() {
+    if (!this._currentScreenId) return null;
+    const params =
+      typeof this._snapshotProvider === "function"
+        ? this._snapshotProvider()
+        : { ...this._currentParams };
+    return {
+      screenId: this._currentScreenId,
+      params: params && typeof params === "object" ? params : {},
+    };
   }
 
   register(screenId, screenModule) {
@@ -44,13 +58,17 @@ export class NavigationController {
 
     const scope = new ResourceScope(`screen:${screenId}`, this._env);
     this._currentScreenId = screenId;
+    this._currentParams = params && typeof params === "object" ? { ...params } : {};
     this._currentScope = scope;
 
     const cleanup = screenModule.mount({
       container: this._container,
-      params,
+      params: this._currentParams,
       scope,
       navigate: (nextId, nextParams) => this.navigate(nextId, nextParams),
+      setSnapshotProvider: (fn) => {
+        this._snapshotProvider = typeof fn === "function" ? fn : null;
+      },
       ...this._context,
     });
 
@@ -58,8 +76,26 @@ export class NavigationController {
       this._currentCleanup = cleanup;
     }
 
+    // 키보드·스크린리더 접근성(COMMON-03): 화면 전환 시 새 화면 루트로 포커스 이동
+    const mountedEl =
+      this._container &&
+      (this._container.firstElementChild ||
+        (Array.isArray(this._container.children) ? this._container.children[0] : null));
+    if (mountedEl && typeof mountedEl.setAttribute === "function") {
+      if (!mountedEl.getAttribute("tabindex")) {
+        mountedEl.setAttribute("tabindex", "-1");
+      }
+      if (typeof mountedEl.focus === "function") {
+        try {
+          mountedEl.focus({ preventScroll: false });
+        } catch {
+          // 일부 구형 환경 무시
+        }
+      }
+    }
+
     if (this._onNavigate) {
-      this._onNavigate({ screenId, params });
+      this._onNavigate({ screenId, params: this._currentParams });
     }
 
     return scope;
@@ -70,6 +106,7 @@ export class NavigationController {
   }
 
   _unmountCurrent() {
+    this._snapshotProvider = null;
     if (this._currentCleanup) {
       try {
         this._currentCleanup();
@@ -89,5 +126,6 @@ export class NavigationController {
     }
 
     this._currentScreenId = null;
+    this._currentParams = {};
   }
 }
