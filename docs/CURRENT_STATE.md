@@ -40,16 +40,16 @@
 - V2-P0-08 캐릭터 신규 정의 완료(2026-12-18): 연상 요소 점검 통과(실존 아티스트는 사용자 확인, 기존 IP는 작성자 판단). 성격·관계·말투는 V2-P0-10으로 이관 ([CHARACTERS §5](design/CHARACTERS.md#5-연상-요소-점검-v2-p0-08-통과-조건-2026-12-18-완료))
 - V2-P0-11 캐릭터 그래픽 완료(2026-12-18): 외형·소품·포즈 확정(구름 날개, 포근이 버터색 머그컵), Gemini 이용 조건 확인 후 사용자 승인으로 `docs/assets/characters/`에 반입 ([CHARACTERS §6](design/CHARACTERS.md#6-그래픽-자산-상태), [TEST_REPORT](testing/TEST_REPORT.md))
 - V2-P1-04 새 캐릭터 적용 완료(2026-12-18): 확정 SVG를 `frontend/`에 통합(`characterSvg.js`·안전 변환기 `svgDom.js`·`characters.css`·`index.html` 공용 defs), 오두막(S02)·장면 플레이어에서 렌더, 이미지 변환(IP-03) 함수. 단위·통합 29/29, 실제 Chrome 수동 확인·좁은 화면 PASS ([ARCHITECTURE](ARCHITECTURE.md), [TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
+- V2-P0-18 S01~S11 화면 목록·이동 경로 완료(2026-12-18): 화면별 진입·나가는 곳, S02 메뉴 진입·복귀, 모든 화면 전역 바의 안전 안내(S09) 진입과 돌아가기 규칙, 결정이 필요한 항목 ([SCREEN_DESIGN](design/SCREEN_DESIGN.md))
 - V2-P0-16 자산 출처·이용 조건 목록 완료(2026-12-18): [RIGHTS](assets/RIGHTS.md)에 그래픽·음원·폰트·라이브러리와 v1 폐기 목록, Gemini 이용 조건·금지된 사용 정책 대조, 수용 항목·재확인 조건 기록
 - 재정의 후 문서 정리: AGENTS R19를 현재 데이터 항목 기준으로 갱신(폐기 기능 용어 제거, 보호 범위 축소 없음), 기획·PRD 절 순서 정리
 
 ## 다음 작업
 
 1. [V2-P1-02](tasks/active.md) 실행 환경·배포·롤백 절차 문서 (신규 문서 AGENTS 3.2 계층 등록 승인 후 작성) 및 [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]`
-2. 병행: [V2-P0-18](tasks/active.md) S01~S11 화면 목록
-3. [V2-P1-05](tasks/active.md) 오두막(S02)·첫 방문(S01) (선행: V2-P0-18 화면 목록) → [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 승인 필요)
-4. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록, V2-P0-09·10(성격·관계·말투 확정 포함)·15·17
-5. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
+2. [V2-P1-05](tasks/active.md) 오두막(S02)·첫 방문(S01) (화면 이동 규칙: [SCREEN_DESIGN](design/SCREEN_DESIGN.md)) → [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 승인 필요)
+3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록, V2-P0-09·10(성격·관계·말투 확정 포함)·15·17
+4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
 
 Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-01.md](archive/v2/phase-01.md)(Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)).
 
