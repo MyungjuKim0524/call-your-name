@@ -1,42 +1,63 @@
 # 현재 상태
 
-> 마지막 갱신: 2026-12-13
+> 마지막 갱신: 2026-12-17
 
 ## 대상 버전·Phase
 
-- **V2 Phase 0** (기준선·독립 IP·자산 권리·DB 정책): 진행 중 (V2-P0-01·02 완료)
-- V3는 V2 이후 착수
+- **V2 Phase 0** (P0 범위 확정, 인계 문서 작성 완료, 독립 검수 대기). 다음은 **V2 Phase 1**([active.md](tasks/active.md)): 진행 중 (V2-P0-01·02 완료). 완료 기준은 "Phase 1 착수 전" 항목으로 축소([D-010](DECISIONS.md))
+- 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
+- V3는 V2 지인 테스트 이후 범위 확정
 
 ## 버전별 상태
 
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | 범위 재확정 완료(2026-12-13), 독립 IP 전환 예정, Phase 0 착수 전 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
-| v3 | 범위 재확정 완료(2026-12-13), 개발 전 요구사항 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
+| v2 | P0 범위 확정(2026-12-17), Phase 0 인계 완료·독립 검수 대기 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료
 
 - 저장소 폴더·문서 구조 세팅 ([D-001](DECISIONS.md), [D-002](DECISIONS.md), [D-003](DECISIONS.md))
-- V2·V3 범위 재확정 및 독립 IP 전환 결정 ([D-004](DECISIONS.md), [D-005](DECISIONS.md), [D-006](DECISIONS.md)). 세계관을 "무대 밖·무대 위"로 정리, 보류 기능은 [backlog](tasks/backlog.md)로 이동. 주요 선택의 이유와 기각한 대안은 [DECISIONS 결정 근거 상세](DECISIONS.md#결정-근거-상세-d-004--d-006)에 기록
+- V2 배포 구조 결정: 별도 Vercel 프로젝트, v1 무변경 ([D-015](DECISIONS.md), V2-P1-01)
+- 독립 IP 전환 결정 ([D-004](DECISIONS.md))
 - 운영 규칙 보강: 검증 수준 L0~L3·독립 검수·push 전 비밀값 검사·문서 상태 표기 도입 ([D-007](DECISIONS.md), AGENTS R13·R31·R32)
 - CI `secret-scan`(gitleaks) 추가 및 main 브랜치 보호 적용, 자동 머지는 보류 ([D-008](DECISIONS.md), [SECURITY](SECURITY.md))
-- AGENTS.md 경량화: 생명주기 표·작업 지시 형식을 [PROCESS.md](PROCESS.md)로 분리, 역할·목표·최종 제약 절 압축. 규칙(R01~R32)과 번호는 변경 없음
+- AGENTS.md 경량화: 생명주기 표·작업 지시 형식을 [PROCESS.md](PROCESS.md)로 분리. 규칙(R01~R32)과 번호는 변경 없음
+- V2-P0-12 운영 방명록 백업: 2026-11-23 백업 완료(CSV 5행, 사용자 로컬·저장소 밖 보관, 파일 존재만 확인). 별도 작업 없음
 - V2-P0-01 `index.html` 현재 구조 정리 ([ARCHITECTURE.md v1 현황](ARCHITECTURE.md#v1-현황))
 - V2-P0-02 A/B/C 장면 흐름·대사 목록화 및 `storyboard.md` 대조 ([SCENARIO.md](design/SCENARIO.md))
+- 서비스 재정의 ([D-009](DECISIONS.md)): 대상 축소, 3분 루틴 설계, 국내 통계·연구 문헌·유사 서비스 조사([PLANNING_V2 부록](planning/PLANNING_V2.md#부록-근거-자료)), V2·V3 기획·PRD 교체(구체 상황 장면, 덜어내기, 응원 원칙, 편지·배웅), Phase 0 작업 목록 재작성. D-005·D-006 대체
+- Phase 0 완료 기준 축소 ([D-010](DECISIONS.md))
+- 재방문 장치 보강: 다음 날 답장, 친구들의 이야기 ([D-011](DECISIONS.md), V2-P0-24)
+- V2 P0 범위 승인과 점검선 2개 ([D-014](DECISIONS.md), V2-P0-22)
+- 백엔드 심화: F16 알림을 정시 발송 엔진과 로컬 부하 측정으로 확장 ([D-013](DECISIONS.md), PRD_V2 NTF-08~12)
+- V2-P0-07 서비스 제목 「구름에 기대」·캐릭터 콘셉트 확정 ([D-012](DECISIONS.md), [CHARACTERS](design/CHARACTERS.md))
+- 재정의 후 문서 정리: AGENTS R19를 현재 데이터 항목 기준으로 갱신(폐기 기능 용어 제거, 보호 범위 축소 없음), 기획·PRD 절 순서 정리
 
 ## 다음 작업
 
-- [V2-P0-03](tasks/active.md) 기준선 수동 테스트
-- [V2-P0-04](tasks/active.md) 서비스 제목·그룹 콘셉트 확정 `[사용자]` (V2-P0-03과 병행 가능)
+1. **Phase 0 독립 검수(R32)**: 새 세션에서 수행하고 결과를 [TEST_REPORT](testing/TEST_REPORT.md)에 기록. PASS 후 [V2-P0-23](tasks/active.md) 완료
+2. [V2-P1-02](tasks/active.md) 실행 환경 문서, [V2-P1-03](tasks/active.md) `frontend/` 골격과 장면 엔진부터 구현 시작
+3. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션)
+4. [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]` (V2-P1-03 이후)
+
+Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-00.md](archive/v2/phase-00.md).
 
 ## 차단 요소
 
-- 없음 (사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조)
+- 없음 (V2-P1-01 배포 구조는 D-015로 결정됨). 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
 
 ## 미해결 위험
 
-- `index.html`을 `frontend/`로 옮길 때 Vercel Root Directory를 함께 바꾸지 않으면 v1 운영 서비스가 중단됨 (D-002, [backlog](tasks/backlog.md))
-- 기존 클라이언트의 Supabase 직접 공개 쓰기는 V2 서버 전환 후 제거 대상 (PLANNING_V2 §5)
+- 해소: `index.html` 이동·Vercel Root Directory 변경으로 v1이 중단될 위험은 D-015(별도 Vercel 프로젝트)로 해소됨. 남은 점: v1 프로젝트가 저장소 루트를 공개로 서비스하므로 `frontend/`가 v1 주소 아래에서도 보임(수용), push마다 두 프로젝트가 빌드되어 일일 배포 한도(Hobby 100회)에 영향이 있는지는 측정 전
+- v1의 클라이언트 → Supabase 직접 공개 쓰기가 v1에 그대로 남아 있음. V2는 방명록을 쓰지 않으며 v1은 보존 대상이라 별도 작업을 두지 않음. 운영 스키마와 `supabase/schema.sql`의 일치 여부는 검증하지 않음(NOT RUN)
 - v1 캐릭터·제목이 실제 아티스트를 참조함. V2 화면·자산에 연상 요소가 남지 않도록 Phase 0 점검 필요 (D-004)
-- 범위 재확정에 따라 V2·V3 일정 추정이 아직 없음. Phase 0에서 재추정
+- 부하 측정 결과는 로컬 합성 데이터 기준이며 운영 규모 성과가 아님. 측정 전이라 목표 수치 없음 (NFR-09)
+- 알림(F16)은 예약 발송이 가능한 무료 백엔드가 필요하며, iOS Web Push는 홈 화면 추가 등 플랫폼 제약이 있음. 확인 전 (V2-P0-19·20)
+- PLANNING_V2 부록 A의 수치는 언론 보도 기준이며 원문 대조 전 (V2-P0-04)
+- 3분 루틴 형식 자체의 효과 근거는 없음. 효과를 주장하지 않고 지인 테스트로 재방문만 검증 (PLANNING_V2 §8)
+- V3 AI 개인화(태그 전송)는 R19 "고민 선택·감정 정보는 클라이언트에서만 처리"와 충돌. V3 착수 전 R19 개정 승인 필요 (PLANNING_V3 §3)
+- 재방문 장치(답장·이야기 포함)의 효과는 미검증. 지인 테스트에서 다시 온 이유를 함께 확인 (PLANNING_V2 §8)
+- 서비스 제목 「구름에 기대」의 상표(KIPRIS) 확인 NOT RUN. 유사 영역 앱 "구름모드 - 감정 기록 일기"와의 혼동 여부 출시 전 재검토 ([CHARACTERS](design/CHARACTERS.md))
+- V2 일정 추정이 아직 없음. Phase 1의 실제 소요를 본 뒤 추정
