@@ -5,8 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>구름에 기대</title>
   <link rel="stylesheet" href="./assets/styles.css" />
+  <link rel="stylesheet" href="./assets/characters.css" />
 </head>
 <body>
+  <!-- 캐릭터 공용 defs(크레용 필터·볼터치). src/content/characterSvg.js의 SHARED_SVG_DEFS와 같아야 하며 테스트가 검사한다. -->
+  <svg id="shared-defs-svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <defs id="shared-defs">
+      <filter id="crayonBrush" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.15" numOctaves="3" seed="11" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <radialGradient id="blushPink" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ff8fb3" stop-opacity="0.72" />
+        <stop offset="65%" stop-color="#ffb3ca" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#ffb3ca" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="blushPeach" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ff9494" stop-opacity="0.65" />
+        <stop offset="68%" stop-color="#ffb8ad" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#ffb8ad" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+  </svg>
+
   <div class="app-shell">
     <header class="global-bar">
       <span class="brand-mark">구름에 기대</span>
