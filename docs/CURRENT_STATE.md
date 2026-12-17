@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 0** (P0 범위 확정, 인계 문서 작성 완료, 독립 검수 1차 REVISE 반영 후 재검수 대기). 다음은 **V2 Phase 1**([active.md](tasks/active.md)): 진행 중 (V2-P0-01·02 완료). 완료 기준은 "Phase 1 착수 전" 항목으로 축소([D-010](DECISIONS.md))
+- **V2 Phase 1** (착수 가능, [active.md](tasks/active.md)). V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,7 +13,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | P0 범위 확정(2026-12-17), Phase 0 인계 완료, 독립 검수 1차 REVISE(D-016 반영) 후 재검수 대기 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | P0 범위 확정(2026-12-17), Phase 0 종료(독립 검수 PASS), Phase 1 착수 가능 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료
@@ -21,6 +21,7 @@
 - 저장소 폴더·문서 구조 세팅 ([D-001](DECISIONS.md), [D-002](DECISIONS.md), [D-003](DECISIONS.md))
 - V2 배포 구조 결정: 별도 Vercel 프로젝트, v1 무변경 ([D-015](DECISIONS.md), V2-P1-01)
 - Phase 0 독립 검수 1차(REVISE) 지적 반영: 표현 금지 원칙을 PRD_V2 NFR-10·QA21로 연결 ([D-016](DECISIONS.md))
+- V2 Phase 0 종료: 독립 검수 재검수 PASS, V2-P0-23 완료 ([archive/v2/phase-00.md](archive/v2/phase-00.md))
 - 독립 IP 전환 결정 ([D-004](DECISIONS.md))
 - 운영 규칙 보강: 검증 수준 L0~L3·독립 검수·push 전 비밀값 검사·문서 상태 표기 도입 ([D-007](DECISIONS.md), AGENTS R13·R31·R32)
 - CI `secret-scan`(gitleaks) 추가 및 main 브랜치 보호 적용, 자동 머지는 보류 ([D-008](DECISIONS.md), [SECURITY](SECURITY.md))
@@ -38,10 +39,10 @@
 
 ## 다음 작업
 
-1. **Phase 0 독립 검수(R32) 재검수**: 1차 판정 REVISE(2026-12-17, 대상 `ffeef8f`) — 표현 금지 원칙의 PRD 추적 누락. [D-016](DECISIONS.md)으로 PRD_V2 NFR-10·QA21을 추가했고, 수정 PR 머지 후 해당 diff만 재검수한다. 결과는 [TEST_REPORT](testing/TEST_REPORT.md)에 기록하며 PASS 후 [V2-P0-23](tasks/active.md) 완료
-2. [V2-P1-02](tasks/active.md) 실행 환경 문서, [V2-P1-03](tasks/active.md) `frontend/` 골격과 장면 엔진부터 구현 시작
-3. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션)
-4. [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]` (V2-P1-03 이후)
+1. [V2-P1-03](tasks/active.md) `frontend/` 골격과 장면 엔진, [V2-P1-02](tasks/active.md) 실행 환경 문서부터 구현 시작 (Antigravity)
+2. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션)
+3. [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]` (V2-P1-03 이후)
+4. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록, V2-P0-09·10·15·17
 
 Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-00.md](archive/v2/phase-00.md).
 
@@ -55,6 +56,7 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - v1의 클라이언트 → Supabase 직접 공개 쓰기가 v1에 그대로 남아 있음. V2는 방명록을 쓰지 않으며 v1은 보존 대상이라 별도 작업을 두지 않음. 운영 스키마와 `supabase/schema.sql`의 일치 여부는 검증하지 않음(NOT RUN)
 - v1 캐릭터·제목이 실제 아티스트를 참조함. V2 화면·자산에 연상 요소가 남지 않도록 Phase 0 점검 필요 (D-004)
 - 부하 측정 결과는 로컬 합성 데이터 기준이며 운영 규모 성과가 아님. 측정 전이라 목표 수치 없음 (NFR-09)
+- 표현 금지 자동 검사(QA21)는 실제 콘텐츠가 생기는 Phase 2·4 전까지 NOT RUN (독립 검수 기록)
 - 알림(F16)은 예약 발송이 가능한 무료 백엔드가 필요하며, iOS Web Push는 홈 화면 추가 등 플랫폼 제약이 있음. 확인 전 (V2-P0-19·20)
 - PLANNING_V2 부록 A의 수치는 언론 보도 기준이며 원문 대조 전 (V2-P0-04)
 - 3분 루틴 형식 자체의 효과 근거는 없음. 효과를 주장하지 않고 지인 테스트로 재방문만 검증 (PLANNING_V2 §8)

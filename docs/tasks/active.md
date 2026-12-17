@@ -4,14 +4,9 @@
 - 검증 수준: L0~L3 (AGENTS.md R31). L3와 Phase 종료는 새 세션 독립 검수 필수(R32)
 - `[사용자]`: 사용자가 결정·승인해야 하는 항목. 에이전트는 임의로 확정하지 않습니다.
 - 작업 ID는 재사용하지 않습니다. 삭제된 V2-P0-03·13·14는 [phase-00 기록](../archive/v2/phase-00.md)에 사유가 있습니다.
+- V2 Phase 0은 2026-12-17 종료했습니다(독립 검수 1차 REVISE → 2차 PASS, [TEST_REPORT](../testing/TEST_REPORT.md), 상세 [phase-00 기록](../archive/v2/phase-00.md)). V2-P0-23은 완료되어 이 목록에서 정리했습니다.
 
-## 1. V2 Phase 0 마무리
-
-| ID | 작업 | 수용 기준 | 검증 수준 | 상태 |
-| --- | --- | --- | --- | --- |
-| V2-P0-23 | Phase 0 인계 | 인계 문서 작성 완료(`archive/v2/phase-00.md`, 이 목록, CURRENT_STATE). **새 세션 독립 검수(R32) 결과가 TEST_REPORT에 PASS로 기록되면 DONE** | L1 + Phase 종료 독립 검수(R32) | IN_PROGRESS (1차 검수 REVISE, D-016 반영 후 재검수 대기) |
-
-## 2. V2 Phase 1: 모듈화·장면 엔진·새 캐릭터·오두막
+## 1. V2 Phase 1: 모듈화·장면 엔진·새 캐릭터·오두막
 
 - 근거: [PRD_V2 §8](../planning/PRD_V2.md#8-phase별-구현-및-산출물), [PLANNING_V2 §7](../planning/PLANNING_V2.md#7-로드맵), [D-002](../DECISIONS.md)·[D-004](../DECISIONS.md)·[D-009](../DECISIONS.md)·[D-014](../DECISIONS.md)
 - 완료 기준: 새 캐릭터로 오두막·첫 방문이 동작하고 장면 엔진이 스킵·중단·오두막(S02) 복귀를 지원한다. 아키텍처 초안, QA01 통과, 자원 해제(QA12) 확인. Phase 종료 독립 검수(R32).
@@ -28,7 +23,7 @@
 | V2-P1-06 | E2E 기본과 CI 연결 | QA01(첫 방문·이름 치환·새 캐릭터 렌더링)과 QA12 중 자원 해제 부분을 Playwright로 자동화하고 GitHub Actions에 연결. **Playwright는 새 의존성이라 승인 필요.** 테스트가 필수 검사가 되면 자동 머지 재검토 조건(D-008, backlog) 확인 | `frontend/tests/`, `.github/workflows/`, `docs/testing/` | V2-P1-05 | L2 | TODO |
 | V2-P1-07 | V2용 Vercel 프로젝트 생성 `[사용자]` | 새 프로젝트에 저장소를 연결하고 Root Directory를 `frontend`로 설정한다. 기존 v1 프로젝트의 설정은 변경하지 않으며 생성 전후로 v1 주소 응답(`/`)이 같은지 확인한다. 환경변수는 이름만 문서에 기록하고 값은 저장소에 두지 않는다(R13). 롤백은 새 프로젝트 삭제·비활성화. 생성은 사용자가 수행하고 에이전트는 절차와 확인 항목을 제공한다. 실행 후 독립 검수(R32) | 배포·롤백 절차 문서(V2-P1-02) | V2-P1-03 | L3 | TODO |
 
-## 3. Phase 0에서 이관된 항목
+## 2. Phase 0에서 이관된 항목
 
 각자의 "필요 시점" 전에 끝낸다. 형식은 이전과 같다.
 
