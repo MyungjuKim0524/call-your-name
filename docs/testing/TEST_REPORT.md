@@ -6,6 +6,7 @@
 | 2026-12-17 | V2-P1-03 `frontend/` 골격·장면 엔진·자원 해제 | PASS (단위·통합 15/15, 정적 HTTP 서빙 5/5) | 실브라우저 Playwright E2E는 V2-P1-06 의존성 승인 전 NOT RUN |
 | 2026-12-18 | V2-P1-03 구현 세션 외부 확인(실제 Chrome, 수동 페이지) | PASS (24/24, 좁은 화면 3/3) | R32 독립 검수가 아님. Safari·실기기·Playwright E2E는 NOT RUN |
 | 2026-12-18 | V2-P0-11 캐릭터 그래픽 확정본 검수 (L2) | PASS(계약·렌더링), 일부 NOT RUN | 모듈 계약 48조합·단독 Canvas 변환 3/3·Chrome 렌더링. 부위 모션 재생·Safari·실기기 NOT RUN. 아래 절 참조 |
+| 2026-12-18 | V2-P1-04 새 캐릭터 적용 (L2) | PASS (단위·통합 29/29, 실제 Chrome 수동 확인, 좁은 화면 3/3), 일부 NOT RUN | 구현 세션과 같은 세션의 확인이며 R32 독립 검수가 아님. Safari·실기기·시스템 reduced-motion·스크린리더·Playwright NOT RUN. 아래 절 참조 |
 
 ## V2 Phase 0 독립 검수 (R32)
 
@@ -104,3 +105,24 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 | 부위 모션 실제 재생·`prefers-reduced-motion` 동작 | NOT RUN | 이 환경에서 확인하지 않았고, 사용자가 모션 버튼까지 눌러 봤는지도 확인하지 않음 |
 | Safari·실기기·접근성(스크린리더) | NOT RUN | V2-P1-04·V2-P1-06에서 수행 |
 | 알려진 한계 | — | `extraClass`가 이스케이프 없이 속성에 들어감(내부 상수만 전달할 때만 안전, V2-P1-04에서 고정 목록으로 제한) |
+
+## V2-P1-04 새 캐릭터 적용 (L2)
+
+- 일자: 2026-12-18. 구현 세션과 같은 세션에서 구현·검증했으며 **R32 독립 검수가 아니다**(L2 작업은 필수 아님).
+- 실행 환경: Windows, Node.js `v24.22.3`(내장 `node:test`, 추가 npm 의존성 0개), Chrome(`--headless=new`), Python `3.12.10`(`http.server`)
+- 대상: `frontend/src/content/{characterSvg,svgDom,characters}.js`, `frontend/assets/characters.css`, `frontend/index.html`, `frontend/tests/{characterSvg,svgDom,characters}.test.mjs`, `frontend/tests/manual/character-check.html`
+
+| 항목 | 실행 명령 | 결과 | 상세 |
+| --- | --- | --- | --- |
+| 기존 + 신규 단위·통합·정적 보안 | `node --test frontend/tests/validator.test.mjs frontend/tests/sceneEngine.test.mjs frontend/tests/lifecycleAndRenderer.test.mjs frontend/tests/characterSvg.test.mjs frontend/tests/svgDom.test.mjs frontend/tests/characters.test.mjs` | PASS (29/29) | 기존 15개는 단언 변경 없이 통과(가짜 DOM에 `createElementNS`만 추가). 정적 검사는 `frontend/src`의 `innerHTML`·`outerHTML`·`insertAdjacentHTML`·`document.write` 미사용 확인 |
+| 그림 출력이 확정 원본과 같음 | `characterSvg.test.mjs` | PASS | 3마리 × 4포즈 × flip × smile × showProp × `extraClass` 4종 = 384조합과 알 수 없는 캐릭터·포즈가 `docs/assets/characters/characters.js` 출력과 문자열까지 동일 |
+| SVG 계약·id 없음·`extraClass` 주입 차단 | `characterSvg.test.mjs` | PASS | 내부 `id` 없음, `"><script>` 등 주입 문자열과 목록 밖 클래스는 버려짐 |
+| 공용 defs 동기화 | `characterSvg.test.mjs` | PASS | `index.html`의 defs와 `SHARED_SVG_DEFS`가 공백 정규화 후 동일, `index.html` 안 id 중복 없음 |
+| 안전 SVG 변환기 | `svgDom.test.mjs` | PASS | 전 조합이 변환되고 태그 수가 문자열과 같음. `<script>`·`on*`·`href`·엔티티·짝이 안 맞는 태그·루트 둘·`<title>` 밖 텍스트 등 15개 입력 거부 |
+| 카드 렌더·접근성·포즈 변환 | `characters.test.mjs` | PASS | `role="img"`·`aria-label`, 같은 캐릭터 12번 그려도 `id` 0개, 장면 데이터의 모든 포즈가 그림 포즈로 연결, `animate:false`, 알 수 없는 id와 `__proto__` 처리 |
+| 실제 브라우저 렌더·이미지 변환 | `python -I -m http.server 18081 --bind 127.0.0.1 --directory frontend` + `chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:18081/tests/manual/character-check.html` | PASS (실패 0건) | S02에 SVG 3개(118px), 장면별 SVG 수(첫 노드 1·마무리 3), 문서 전체 `id` 중복 0, 크레용 필터 적용, 모션 보통/줄임 전환(`pup-cheer-bounce` ↔ `none`, `char-idle-float` ↔ `none`), 12개 이미지 변환 모두 그려짐(불투명 약 2.2만 픽셀), defs를 넣은 변환과 뺀 변환의 색 값이 달라 defs가 실제 적용됨, flip 변화 확인 |
+| 좁은 화면 | `…/tests/manual/narrow-check.html` (같은 서버) | PASS (390·360·320px) | 가로 스크롤·넘침 요소 0 |
+| Safari·실기기 | — | NOT RUN | V2-P1-06 및 수동 확인 |
+| 시스템 `prefers-reduced-motion` 실제 설정 | — | NOT RUN | 화면 "모션 줄임" 토글(`data-reduced-motion`)만 실제 Chrome에서 확인. 시스템 설정용 CSS 규칙은 같은 선언이나 실행하지 않음 |
+| 스크린리더 | — | NOT RUN | 카드 `aria-label`만 DOM 수준에서 확인 |
+| Playwright E2E(QA01) | — | NOT RUN | V2-P1-06, 의존성 승인 필요 |

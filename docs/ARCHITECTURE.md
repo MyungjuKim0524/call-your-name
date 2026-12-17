@@ -81,7 +81,7 @@
 
 | 경로 | 책임 |
 | --- | --- |
-| `frontend/index.html` | V2 진입점. 전역 소리·모션 감소 토글, `#app-root` 마운트 영역, 서비스 성격 안내 문구 |
+| `frontend/index.html` | V2 진입점. 전역 소리·모션 감소 토글, `#app-root` 마운트 영역, 서비스 성격 안내 문구, 캐릭터 공용 defs(`#crayonBrush`·`#blushPink`·`#blushPeach`, `SHARED_SVG_DEFS`와 같아야 하며 테스트가 검사) |
 | `frontend/sw.js` | 서비스 워커 최소 스텁 (Phase 3 Web Push 수신 구현 자리) |
 | `frontend/assets/styles.css` | 크림·베이지·브라운 팔레트 스타일, 모바일·PC 반응형, `prefers-reduced-motion` 및 수동 모션 감소 지원 |
 | `frontend/src/main.js` | 앱 부트스트랩(`bootstrapApp`), 전역 컨트롤과 `NavigationController` 초기화 |
@@ -90,13 +90,16 @@
 | `frontend/src/core/sceneEngine.js` | `SceneEngine`: v1 `SCENARIO_GRAPH`·`renderFSMNode` 방식 계승. 생성 시 그래프 검증, `start`/`next`/`selectChoice`/`skip`/`abort`/`dispose` 전이, 순수 문자열 `{name}` 치환 및 `resolveJosa()` |
 | `frontend/src/core/navigation.js` | `NavigationController`: 화면 전환 시 이전 화면 cleanup 및 `ResourceScope.dispose()`를 먼저 실행해 자원 누수 방지 |
 | `frontend/src/core/state.js` | `AppState`: 기기 메모리 내 상태(이름, 소리, 모션 감소, 최근 복귀 사유). 이름 정규화(빈 값 → `"친구"`, 최대 20자) |
-| `frontend/src/content/characters.js` | V2 캐릭터 3총사(`banjjak`·`pogeun`·`todak`, D-012) 메타데이터 및 임시 DOM 자리표시자. V2-P1-04에서 확정 SVG로 교체 |
+| `frontend/src/content/characters.js` | V2 캐릭터 3총사(`banjjak`·`pogeun`·`todak`, D-012) 메타데이터와 `createCharacterElement(doc, id, options)`(그림 + 이름·역할 카드, `role="img"`·`aria-label`), 장면 포즈 이름 → 그림 포즈 변환(`resolveCharacterPose`), 이미지 변환용 `createStandaloneCharacterSvg` |
+| `frontend/src/content/characterSvg.js` | 확정 캐릭터 SVG 문자열 생성기(원본 `docs/assets/characters/characters.js`와 출력 동일, 테스트로 검사). 더한 것: `extraClass` 고정 목록 필터, 공용 defs 마크업 `SHARED_SVG_DEFS`, 단독 SVG 생성 `buildStandaloneCharacterSvg` |
+| `frontend/src/content/svgDom.js` | 자체 생성 SVG 문자열 → DOM 노드 변환기(`createElementNS` + `setAttribute`만 사용, 허용 태그·속성 목록 밖과 `on*`·엔티티·짝이 안 맞는 태그는 오류) |
+| `frontend/assets/characters.css` | 캐릭터 SVG 스타일: `svg-char`·`char-idle`, 부위 모션 `pup-anim-*` 키프레임, 시스템 설정과 "모션 줄임" 버튼 모두 반영하는 모션 끄기 |
 | `frontend/src/content/sampleScenario.js` | Phase 1 검증용 샘플 경로 1개(v1 A 경로 대사 재사용, V2 캐릭터 역할 임시 연결) |
 | `frontend/src/features/cabinHome.js` | S02 오두막 홈 뼈대 (이름 입력, 샘플 이야기 진입, 복귀 사유 안내, 후속 메뉴 자리) |
 | `frontend/src/features/scenePlayer.js` | 데이터 주도 장면 플레이어 (`textContent` 전용 렌더링, 다음/선택지 이벤트 위임/스킵/중단·`Escape` S02 복귀) |
 | `frontend/src/storage/localStore.js` | `LocalStore`: `gureum_v2_` 접두사로 v1 키와 격리된 `localStorage` 래퍼 및 메모리 폴백 |
 | `frontend/src/audio/audioManager.js` | `AudioManager`: 브라우저 내장 Web Audio API 기반 효과음·전역 음소거·`stopAll()`/`dispose()` 해제 |
-| `frontend/tests/` | Node 내장 `node:test` 기반 단위·통합·정적 보안 테스트 (`validator.test.mjs`, `sceneEngine.test.mjs`, `lifecycleAndRenderer.test.mjs`) |
+| `frontend/tests/` | Node 내장 `node:test` 기반 단위·통합·정적 보안 테스트 (`validator.test.mjs`, `sceneEngine.test.mjs`, `lifecycleAndRenderer.test.mjs`, `characterSvg.test.mjs`, `svgDom.test.mjs`, `characters.test.mjs`). 실제 브라우저 수동 확인 페이지는 `tests/manual/` |
 
 ### 주요 설계 결정과 트레이드오프 (L2 검토)
 
@@ -104,6 +107,7 @@
 | --- | --- | --- |
 | 모듈·빌드 방식 | Vanilla JS 네이티브 ES Modules + 순수 CSS (의존성 0개) | 현상 유지(단일 HTML)는 자원 해제·테스트 분리 불가. React/Vite 도입은 D-009 결정과 충돌하며 새 의존성 승인·빌드 설정이 필요함. 네이티브 ESM은 빌드 0초·의존성 0개 대신 브라우저 구형 호환성을 포기(현대 모바일·데스크톱 브라우저 기준 수용) |
 | 이름·대사 렌더링 | `document.createElement` + `textContent` 전용 (`innerHTML` 전면 금지, 정적 테스트로 강제) | v1은 L1258에서 `innerHTML`에 사용자 이름을 삽입하는 XSS 결함이 있었음. `escapeHTML` 후 `innerHTML` 조합보다 `textContent` 전용이 실수 여지가 없고 유지보수가 단순함 |
+| 캐릭터 SVG 삽입(V2-P1-04) | 확정 SVG 생성기는 문자열 그대로 두고 `svgDom.js`의 작은 변환기로 `createElementNS`·`setAttribute`만 써서 DOM 노드화. 공용 defs는 `index.html`에 한 번 두고 캐릭터 SVG는 내부 `id`를 만들지 않는다 | **(a) `innerHTML`·`insertAdjacentHTML` 삽입:** 가장 간단하지만 이름·대사에 `innerHTML`을 금지한 규칙과 정적 테스트를 깨고 예외를 만들게 된다. **(b) `DOMParser`:** 브라우저 내장이라 코드가 짧지만 Node 테스트 환경에 없어 그림 변환을 단위 테스트할 수 없고 허용 목록 검사를 붙이기 어렵다. **(c) 그림을 `createElementNS` 호출 코드로 다시 작성:** 안전하지만 확정 그림 약 300줄을 옮기며 그림이 달라질 위험이 있고 이미지 변환에 쓸 문자열도 따로 필요하다. **(d) `<img src="data:…">`:** 삽입은 안전하지만 부위 모션 CSS와 "모션 줄임"이 적용되지 않는다. **선택(자체 변환기):** 문자열 생성기를 원본과 같게 두어 그림 동일성을 테스트로 보장하고, 변환기는 약 100줄이며 허용 목록으로 제한한다. 대신 SVG 문법을 전부 지원하지 않고 우리가 만드는 단순한 형태만 읽는다(새 태그·속성을 쓰면 오류로 알려 줌) |
 | 대사 템플릿 형식 | 순수 문자열 `{name}` 템플릿 (v1 `getText` 함수도 호환) | 함수형만 유지하면 JSON 직렬화 및 Phase 2 금지어 자동 검사(QA21)가 번거로움. 문자열 템플릿은 데이터 검증·정적 스캔에 유리함 |
 | 오디오 기반 | 브라우저 내장 Web Audio API (`AudioManager`) | v1의 Tone.js CDN은 외부 의존성이며([RIGHTS](assets/RIGHTS.md) §5, V2에서 쓰지 않음) 화면별 정리 제어가 번거로움. Web Audio API는 외부 의존성 없이 `stopAll()` 해제를 보장하며, Phase 2·4에서 환경음 요구 시 자산 권리 확인 후 확장 가능 |
 | 자원 해제 구조 | 화면별 `ResourceScope` + `NavigationController` 강제 정리 | 각 화면이 수동으로 `clearTimeout`/`removeEventListener`를 호출하면 누락 위험이 큼. 중앙 스코프로 추적하면 재진입 시 타이머·리스너·rAF·오디오 잔류를 0으로 유지하고 개수를 테스트로 검증 가능 |

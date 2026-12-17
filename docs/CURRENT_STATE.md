@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 1** (진행 중, [active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). V2-P1-01(D-015)·V2-P1-03(`frontend/` 골격·장면 엔진) 완료. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
+- **V2 Phase 1** (진행 중, [active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). V2-P1-01(D-015)·V2-P1-03(`frontend/` 골격·장면 엔진)·V2-P1-04(새 캐릭터 적용) 완료. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,7 +13,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | Phase 1 진행 중 (V2-P1-01·03 완료, Phase 0 독립 검수 PASS) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | Phase 1 진행 중 (V2-P1-01·03·04 완료, Phase 0 독립 검수 PASS) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료
@@ -39,6 +39,7 @@
 - V2-P1-03 `frontend/` 골격과 데이터 주도 장면 엔진, 그래프 유효성 검증, 자원 해제(`ResourceScope`·`NavigationController`·`AudioManager`), `textContent` 전용 렌더러, 샘플 경로 A 구현 및 아키텍처 초안 기록 ([ARCHITECTURE](ARCHITECTURE.md), [TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-08 캐릭터 신규 정의 완료(2026-12-18): 연상 요소 점검 통과(실존 아티스트는 사용자 확인, 기존 IP는 작성자 판단). 성격·관계·말투는 V2-P0-10으로 이관 ([CHARACTERS §5](design/CHARACTERS.md#5-연상-요소-점검-v2-p0-08-통과-조건-2026-12-18-완료))
 - V2-P0-11 캐릭터 그래픽 완료(2026-12-18): 외형·소품·포즈 확정(구름 날개, 포근이 버터색 머그컵), Gemini 이용 조건 확인 후 사용자 승인으로 `docs/assets/characters/`에 반입 ([CHARACTERS §6](design/CHARACTERS.md#6-그래픽-자산-상태), [TEST_REPORT](testing/TEST_REPORT.md))
+- V2-P1-04 새 캐릭터 적용 완료(2026-12-18): 확정 SVG를 `frontend/`에 통합(`characterSvg.js`·안전 변환기 `svgDom.js`·`characters.css`·`index.html` 공용 defs), 오두막(S02)·장면 플레이어에서 렌더, 이미지 변환(IP-03) 함수. 단위·통합 29/29, 실제 Chrome 수동 확인·좁은 화면 PASS ([ARCHITECTURE](ARCHITECTURE.md), [TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-16 자산 출처·이용 조건 목록 완료(2026-12-18): [RIGHTS](assets/RIGHTS.md)에 그래픽·음원·폰트·라이브러리와 v1 폐기 목록, Gemini 이용 조건·금지된 사용 정책 대조, 수용 항목·재확인 조건 기록
 - 재정의 후 문서 정리: AGENTS R19를 현재 데이터 항목 기준으로 갱신(폐기 기능 용어 제거, 보호 범위 축소 없음), 기획·PRD 절 순서 정리
 
@@ -46,7 +47,7 @@
 
 1. [V2-P1-02](tasks/active.md) 실행 환경·배포·롤백 절차 문서 (신규 문서 AGENTS 3.2 계층 등록 승인 후 작성) 및 [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]`
 2. 병행: [V2-P0-18](tasks/active.md) S01~S11 화면 목록
-3. [V2-P1-04](tasks/active.md) 새 캐릭터 적용(착수 가능, 확정 원본 `docs/assets/characters/`, 통합 주의: [CHARACTERS §6](design/CHARACTERS.md#6-그래픽-자산-상태)) → [V2-P1-05](tasks/active.md) 오두막(S02)·첫 방문(S01) → [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 승인 필요)
+3. [V2-P1-05](tasks/active.md) 오두막(S02)·첫 방문(S01) (선행: V2-P0-18 화면 목록) → [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 승인 필요)
 4. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록, V2-P0-09·10(성격·관계·말투 확정 포함)·15·17
 5. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
 

@@ -58,8 +58,4 @@
   - 반짝이 소품: comfort·sleepy에서도 지팡이·깃발이 손에 들린 것으로 읽힘
 - **검증:** 모듈 계약(루트 `<svg>` 형식, 내부 `id` 없음) 48개 조합, 단독 SVG → Blob → Image → Canvas 변환 3/3, Chrome 렌더링. 실행 환경과 NOT RUN 항목은 [TEST_REPORT](../testing/TEST_REPORT.md)에 기록했다.
 - **저장소 반입(2026-12-18 사용자 승인):** [RIGHTS](../assets/RIGHTS.md) §7·§8에 이용 조건 확인과 수용 항목을 기록했다(권리 상태 `확인(조건)`: 상업 이용 시 재확인, 이름·소품 중복 점검 출시 전). 확정 원본은 `docs/assets/characters/`에 보관한다(`characters.js`, `preview.html`). 서비스 통합은 V2-P1-04.
-- **V2-P1-04 통합 시 주의:**
-  - 연동 메모는 v1 `index.html`의 `getCharSVG` 교체를 전제로 하지만 v1은 수정하지 않으므로(D-015) `frontend/`에만 적용한다.
-  - 공용 defs(`#crayonBrush`, `#blushPink`, `#blushPeach`)는 v1에만 있고 `frontend/`에는 없다. 새로 만들되 값은 확정본 검수 HTML 기준이며 v1과 다르다(크레용 필터 강도·볼터치 투명도). 단독 이미지 변환 시 같은 defs를 SVG에 넣어야 한다.
-  - `characters.css`는 별도 파일이 없고 검수 HTML에만 내장돼 있다. 부위 모션 클래스(`pup-anim-*`), `prefers-reduced-motion`, 유틸 클래스(`svg-char`·`char-idle`·`w-full`·`h-full`)와 함께 파일로 분리한다.
-  - `frontend/src/content/characters.js`의 임시 자리표시자(`createCharacterElement(doc, characterId, options)`, DOM 노드 생성)를 교체할 때 이 호출 계약과 렌더러의 `innerHTML` 금지 규칙을 유지한다. SVG 문자열은 파싱해 노드로 넣고, `extraClass`는 이스케이프되지 않으므로 고정 목록의 값만 허용한다.
+- **V2-P1-04 통합 결과(2026-12-18):** 확정 그림은 `frontend/src/content/characterSvg.js`(원본과 출력 동일, 테스트로 검사)로 통합했다. 공용 defs는 `frontend/index.html`에, 모션·`prefers-reduced-motion`은 `frontend/assets/characters.css`에 있다. 장면의 포즈 이름(idle·greet·listen·cheer·fist·wave·smile)은 그림 포즈(default·cheer·comfort·sleepy)로 변환한다. 이미지 변환은 `createStandaloneCharacterSvg`가 맡는다. 결정 근거와 검토한 대안은 [ARCHITECTURE](../ARCHITECTURE.md)의 "캐릭터 SVG 삽입" 행에 있다. v1 `index.html`은 수정하지 않았다(D-015).
