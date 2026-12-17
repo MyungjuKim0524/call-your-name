@@ -9,7 +9,7 @@
 
 | ID | 작업 | 수용 기준 | 검증 수준 | 상태 |
 | --- | --- | --- | --- | --- |
-| V2-P0-23 | Phase 0 인계 | 인계 문서 작성 완료(`archive/v2/phase-00.md`, 이 목록, CURRENT_STATE). **새 세션 독립 검수(R32) 결과가 TEST_REPORT에 PASS로 기록되면 DONE** | L1 + Phase 종료 독립 검수(R32) | IN_PROGRESS (검수 대기) |
+| V2-P0-23 | Phase 0 인계 | 인계 문서 작성 완료(`archive/v2/phase-00.md`, 이 목록, CURRENT_STATE). **새 세션 독립 검수(R32) 결과가 TEST_REPORT에 PASS로 기록되면 DONE** | L1 + Phase 종료 독립 검수(R32) | IN_PROGRESS (1차 검수 REVISE, D-016 반영 후 재검수 대기) |
 
 ## 2. V2 Phase 1: 모듈화·장면 엔진·새 캐릭터·오두막
 

@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 0** (P0 범위 확정, 인계 문서 작성 완료, 독립 검수 대기). 다음은 **V2 Phase 1**([active.md](tasks/active.md)): 진행 중 (V2-P0-01·02 완료). 완료 기준은 "Phase 1 착수 전" 항목으로 축소([D-010](DECISIONS.md))
+- **V2 Phase 0** (P0 범위 확정, 인계 문서 작성 완료, 독립 검수 1차 REVISE 반영 후 재검수 대기). 다음은 **V2 Phase 1**([active.md](tasks/active.md)): 진행 중 (V2-P0-01·02 완료). 완료 기준은 "Phase 1 착수 전" 항목으로 축소([D-010](DECISIONS.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,13 +13,14 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | P0 범위 확정(2026-12-17), Phase 0 인계 완료·독립 검수 대기 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | P0 범위 확정(2026-12-17), Phase 0 인계 완료, 독립 검수 1차 REVISE(D-016 반영) 후 재검수 대기 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료
 
 - 저장소 폴더·문서 구조 세팅 ([D-001](DECISIONS.md), [D-002](DECISIONS.md), [D-003](DECISIONS.md))
 - V2 배포 구조 결정: 별도 Vercel 프로젝트, v1 무변경 ([D-015](DECISIONS.md), V2-P1-01)
+- Phase 0 독립 검수 1차(REVISE) 지적 반영: 표현 금지 원칙을 PRD_V2 NFR-10·QA21로 연결 ([D-016](DECISIONS.md))
 - 독립 IP 전환 결정 ([D-004](DECISIONS.md))
 - 운영 규칙 보강: 검증 수준 L0~L3·독립 검수·push 전 비밀값 검사·문서 상태 표기 도입 ([D-007](DECISIONS.md), AGENTS R13·R31·R32)
 - CI `secret-scan`(gitleaks) 추가 및 main 브랜치 보호 적용, 자동 머지는 보류 ([D-008](DECISIONS.md), [SECURITY](SECURITY.md))
@@ -37,7 +38,7 @@
 
 ## 다음 작업
 
-1. **Phase 0 독립 검수(R32)**: 새 세션에서 수행하고 결과를 [TEST_REPORT](testing/TEST_REPORT.md)에 기록. PASS 후 [V2-P0-23](tasks/active.md) 완료
+1. **Phase 0 독립 검수(R32) 재검수**: 1차 판정 REVISE(2026-12-17, 대상 `ffeef8f`) — 표현 금지 원칙의 PRD 추적 누락. [D-016](DECISIONS.md)으로 PRD_V2 NFR-10·QA21을 추가했고, 수정 PR 머지 후 해당 diff만 재검수한다. 결과는 [TEST_REPORT](testing/TEST_REPORT.md)에 기록하며 PASS 후 [V2-P0-23](tasks/active.md) 완료
 2. [V2-P1-02](tasks/active.md) 실행 환경 문서, [V2-P1-03](tasks/active.md) `frontend/` 골격과 장면 엔진부터 구현 시작
 3. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션)
 4. [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]` (V2-P1-03 이후)
