@@ -45,6 +45,7 @@ window.addEventListener('error', (e) => pageErrors.push('error: ' + e.message));
 window.addEventListener('unhandledrejection', (e) => pageErrors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
 
 const root = document.getElementById('check-root');
+localStorage.setItem('gureum_v2_firstVisitDone', 'true'); // V2-P1-05 이후 앱은 첫 방문 시 S01에서 시작하므로 재방문 상태로 맞춘다
 const app = bootstrapApp({ root, env: window });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (sel) => root.querySelector(sel);
@@ -138,13 +139,15 @@ try {
   check('모션 줄임 토글', document.documentElement.dataset.reducedMotion, 'true');
 
   // 저장소와 오류
-  check('이름·선택이 localStorage에 남지 않음', Object.keys(localStorage), []);
+  check('이름·선택이 localStorage에 남지 않음(심어 둔 firstVisitDone만 존재)', Object.keys(localStorage), ['gureum_v2_firstVisitDone']);
   check('페이지 오류 없음', pageErrors, []);
 } catch (e) {
   failed += 1;
   rows.push('FAIL 확인 중 예외: ' + e.message);
 }
 
+localStorage.removeItem('gureum_v2_userName');
+localStorage.removeItem('gureum_v2_firstVisitDone');
 rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
 document.getElementById('out').textContent = rows.join('\n');
 document.title = 'DONE';

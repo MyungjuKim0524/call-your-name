@@ -43,8 +43,11 @@ async function measure(width) {
 }
 
 (async () => {
+  localStorage.setItem('gureum_v2_firstVisitDone', 'true'); // V2-P1-05 이후 앱은 첫 방문 시 S01에서 시작하므로 재방문 상태로 맞춘다
   try { for (const w of widths) { await measure(w); } }
   catch (e) { failed += 1; rows.push('FAIL 측정 중 예외: ' + e.message); }
+  localStorage.removeItem('gureum_v2_userName');
+  localStorage.removeItem('gureum_v2_firstVisitDone');
   rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
   document.getElementById('out').textContent = rows.join('\n');
   document.title = 'DONE';

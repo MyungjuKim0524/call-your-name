@@ -3,9 +3,15 @@
  *
  * - 모든 키는 전용 접두사(`gureum_v2_`)로 격리해 v1 localStorage 키와 충돌하지 않는다.
  * - 브라우저 저장소가 차단된 환경(사파리 프라이빗 모드 등)에서는 메모리 저장소로 안전하게 폴백한다.
- * - 실제 이름 저장 선택·전체 삭제 UI는 V2-P1-05·Phase 2에서 연결한다.
+ * - Phase 1(V2-P1-05)에서는 이름(사용자가 기억을 선택한 경우)과 첫 방문 완료 표시 두 가지만 저장한다.
+ *   고른 상황·감정·편지 등은 저장하지 않으며, 후속 저장 항목은 V2-P0-15에서 정한다.
  */
 const STORAGE_PREFIX = "gureum_v2_";
+
+export const STORAGE_KEYS = Object.freeze({
+  USER_NAME: "userName",
+  FIRST_VISIT_DONE: "firstVisitDone",
+});
 
 export class LocalStore {
   constructor(storage = null) {

@@ -9,7 +9,7 @@ import { createCharacterElement } from "../content/characters.js";
  */
 export function createScenePlayerScreen(scenario) {
   return {
-    mount({ container, scope, state, audio, navigate }) {
+    mount({ container, scope, state, audio, navigate, params = {}, setSnapshotProvider }) {
       const doc = container.ownerDocument || globalThis.document;
 
       const engine = new SceneEngine(scenario, {
@@ -25,6 +25,12 @@ export function createScenePlayerScreen(scenario) {
           navigate(target, { exitReason: reason });
         },
       });
+
+      if (typeof setSnapshotProvider === "function") {
+        setSnapshotProvider(() => ({
+          resumeNodeId: engine.getSnapshot().nodeId,
+        }));
+      }
 
       scope.addDisposer(() => engine.dispose());
       scope.addDisposer(() => audio.stopAll());
@@ -206,7 +212,10 @@ export function createScenePlayerScreen(scenario) {
         }
       });
 
-      engine.start({ userName: state.get("userName") });
+      engine.start({
+        userName: state.get("userName"),
+        startNodeId: params.resumeNodeId,
+      });
     },
   };
 }
