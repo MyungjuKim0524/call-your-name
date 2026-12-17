@@ -2,6 +2,8 @@
 
 | 날짜 | 범위 | 결과 | 비고 |
 | --- | --- | --- | --- |
+| 2026-12-17 | V2 Phase 0 독립 검수 (R32) | 1차 REVISE → 2차 PASS | 대상 커밋 `ffeef8f` → `cd1ab69`, QA21 실제 콘텐츠 검사는 Phase 2·4 예정(NOT RUN) |
+| 2026-12-17 | V2-P1-03 `frontend/` 골격·장면 엔진·자원 해제 | PASS (단위·통합 15/15, 정적 HTTP 서빙 5/5) | 실브라우저 Playwright E2E는 V2-P1-06 의존성 승인 전 NOT RUN |
 
 ## V2 Phase 0 독립 검수 (R32)
 
@@ -34,3 +36,17 @@
 
 QA21 실제 콘텐츠 검사 — **NOT RUN** (Phase 2·4 실행 예정).
 
+
+## V2-P1-03 `frontend/` 골격과 장면 엔진 (L2)
+
+- 일자: 2026-12-17
+- 실행 환경: Windows, Node.js `v24.22.3` (내장 `node:test`, 추가 npm 의존성 0개), Python `3.12.10` (`http.server`)
+- 대상: `frontend/` (`index.html`, `sw.js`, `assets/styles.css`, `src/core/*`, `src/content/*`, `src/features/*`, `src/storage/*`, `src/audio/*`, `tests/*`)
+
+| 항목 | 실행 명령 | 결과 | 상세 |
+| --- | --- | --- | --- |
+| 그래프 유효성 검증·금지어 초기 검사 | `node --test frontend/tests/validator.test.mjs` | PASS (5/5) | `SAMPLE_SCENARIO_A` 오류·경고 0건; 잘못된 `type`·`next`·`onSkip`·`choice.next`·self-loop·누락 엔트리·도달 불가 노드 탐지; 초기 금지어 6종 미포함 확인 |
+| 장면 엔진 전이·스킵·중단·이름 치환 | `node --test frontend/tests/sceneEngine.test.mjs` | PASS (5/5) | A 경로 완주 후 `S02` 복귀, `choice` 노드 `next()` 가드, `onSkip` 중간·종료 이동, `abort()` 즉시 `S02` 복귀, 빈 이름→`"친구"` 및 20자 상한, `resolveJosa()` |
+| DOM 렌더링 XSS 방지·자원 해제(RTN-05)·저장소 격리 | `node --test frontend/tests/lifecycleAndRenderer.test.mjs` | PASS (5/5) | `innerHTML` 금지 스텁에서 악성 이름(`<b><img src=x></b>`) `textContent` 전용 렌더링 확인; `frontend/src/` 정적 스캔 `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write` 0건; S02↔S04-sample 5회 왕복 및 `Escape` 중단 시 타이머·리스너·rAF·오디오 활성 수 0; `LocalStore` `gureum_v2_` 접두사 격리(v1 키 보존) |
+| 정적 HTTP 서빙 smoke test | `python -m http.server 18080 --directory frontend --bind 127.0.0.1` + `Invoke-WebRequest` | PASS (5/5) | `/`(text/html), `/assets/styles.css`(text/css), `/src/main.js`·`/src/core/sceneEngine.js`·`/sw.js`(application/javascript) 모두 HTTP 200 |
+| 실브라우저 E2E (QA01·QA12) | — | NOT RUN | Playwright 의존성 승인 및 V2-P1-05 완료 후 V2-P1-06에서 수행 예정 |
