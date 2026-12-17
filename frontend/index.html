@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구름에 기대</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="global-bar">
+      <span class="brand-mark">구름에 기대</span>
+      <div class="global-controls">
+        <button id="sound-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">소리 꺼짐</button>
+        <button id="motion-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">모션 보통</button>
+      </div>
+    </header>
+
+    <main id="app-root" aria-live="polite"></main>
+
+    <footer class="app-footer">
+      이 서비스는 일상 쉼터이며 의료·심리 상담을 대체하지 않습니다. 입력한 이름과 선택은 기기 밖으로 보내지 않습니다.
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

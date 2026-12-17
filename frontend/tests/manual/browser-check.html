@@ -1,0 +1,153 @@
+<!doctype html>
+<!--
+  V2-P1-03 실제 브라우저 수동 확인 페이지 (의존성 없음).
+  구현 코드의 가짜 DOM 테스트와 별개로, 실제 브라우저에서 화면 흐름·이름 렌더링·자원 해제를 확인한다.
+  V2-P1-06에서 Playwright E2E로 대체될 때까지 쓰는 임시 도구다.
+
+  실행 (저장소 루트에서):
+    python -I -m http.server 8080 --bind 127.0.0.1 --directory frontend
+    chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8080/tests/manual/browser-check.html
+  결과: 출력 DOM의 <pre id="out"> 안에 항목별 PASS/FAIL과 마지막 RESULT 줄이 있다.
+-->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>running</title>
+  <link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="global-bar">
+    <span class="brand-mark">구름에 기대</span>
+    <div class="global-controls">
+      <button id="sound-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">소리 꺼짐</button>
+      <button id="motion-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">모션 보통</button>
+    </div>
+  </header>
+  <main id="check-root" aria-live="polite"></main>
+</div>
+<pre id="out" style="font-size:11px;white-space:pre-wrap">running...</pre>
+<script type="module">
+import { bootstrapApp } from '../../src/main.js';
+
+const rows = [];
+let failed = 0;
+const check = (name, actual, expected) => {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  if (!ok) failed += 1;
+  rows.push((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  actual=' + JSON.stringify(actual) + ' expected=' + JSON.stringify(expected)));
+};
+const info = (name, value) => rows.push('INFO ' + name + ' = ' + JSON.stringify(value));
+
+const pageErrors = [];
+window.addEventListener('error', (e) => pageErrors.push('error: ' + e.message));
+window.addEventListener('unhandledrejection', (e) => pageErrors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
+
+const root = document.getElementById('check-root');
+const app = bootstrapApp({ root, env: window });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const q = (sel) => root.querySelector(sel);
+const screenId = () => ((q('section[data-screen-id]') || {}).dataset || {}).screenId || 'none';
+const banner = () => ((q('.status-banner') || {}).dataset || {}).exitReason || 'none';
+const click = (sel) => { const el = q(sel); if (!el) throw new Error('missing element: ' + sel); el.click(); };
+const press = (key) => document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+async function startWithName(name) {
+  q('#v2-name-input').value = name;
+  click('[data-action="start-sample"]');
+  await wait(30);
+}
+async function playToEnd() {
+  const seen = [];
+  for (let i = 0; i < 30 && screenId() === 'S04-sample'; i += 1) {
+    const sec = q('section[data-screen-id="S04-sample"]');
+    seen.push(sec.dataset.nodeId);
+    click(sec.dataset.nodeType === 'choice' ? '[data-choice-id="A"]' : '[data-action="next"]');
+    await wait(10);
+  }
+  return seen;
+}
+
+try {
+  const baseline = app.navigation.currentScope.getActiveCounts();
+
+  check('시작 화면은 S02', screenId(), 'S02');
+  check('기본 호칭 인사', q('[data-role="greeting"]').textContent, '친구, 오두막에 잘 왔어.');
+
+  // 악성 이름은 글자로만 보이고 20자로 잘린다
+  window.__xss = 0;
+  await startWithName('<b>민지</b><img src=x onerror="window.__xss=1">');
+  const textEl = q('[data-role="text"]');
+  check('이야기 화면으로 이동', screenId(), 'S04-sample');
+  check('태그 문자가 글자 그대로 표시(20자 상한 뒤 끝 공백 정리)', textEl.textContent.startsWith('<b>민지</b><img src=x,'), true);
+  check('주입된 <b>·<img> 요소 없음', textEl.querySelectorAll('b,img').length + root.querySelectorAll('img').length, 0);
+  check('onerror 실행 안 됨', window.__xss, 0);
+  check('이름 20자 상한(잘린 뒤 onerror 없음)', textEl.textContent.includes('onerror'), false);
+
+  // 경로 A 완주
+  const seen = await playToEnd();
+  check('경로 A 노드 순서', seen.join('>'), 'welcome>ask>worry-choice>a-encourage-1>a-encourage-2>outro');
+  check('완주 후 S02 복귀', screenId(), 'S02');
+  check('완료 안내 표시', banner(), 'complete');
+  check('화면은 항상 1개', root.querySelectorAll('section[data-screen-id]').length, 1);
+
+  // 건너뛰기
+  await startWithName('지민');
+  click('[data-action="skip"]'); await wait(20);
+  check('첫 장면에서 건너뛰기 → 마무리 장면', (q('section[data-screen-id="S04-sample"]') || { dataset: {} }).dataset.nodeId, 'outro');
+  click('[data-action="skip"]'); await wait(20);
+  check('마무리에서 건너뛰기 → S02(skip)', screenId() + '/' + banner(), 'S02/skip');
+
+  // 중단 버튼과 Escape
+  await startWithName('지민');
+  click('[data-action="abort"]'); await wait(20);
+  check('중단 버튼 → S02(abort)', screenId() + '/' + banner(), 'S02/abort');
+  await startWithName('지민');
+  press('Escape'); await wait(20);
+  check('Escape → S02(abort)', screenId() + '/' + banner(), 'S02/abort');
+
+  // 말하기 어려운 날 분기
+  await startWithName('지민');
+  click('[data-action="next"]'); await wait(10);
+  click('[data-action="next"]'); await wait(10);
+  click('[data-choice-id="hard-to-say"]'); await wait(20);
+  check('"오늘은 말하기 어려워" → 마무리 장면', (q('section[data-screen-id="S04-sample"]') || { dataset: {} }).dataset.nodeType, 'ending');
+  click('[data-action="next"]'); await wait(20);
+  check('마무리 후 S02', screenId(), 'S02');
+
+  // 반복 진입 후 자원이 늘지 않는다
+  for (let i = 0; i < 8; i += 1) {
+    await startWithName('지민');
+    click('[data-action="next"]'); await wait(5);
+    if (i % 2 === 0) click('[data-action="abort"]'); else press('Escape');
+    await wait(10);
+  }
+  const after = app.navigation.currentScope.getActiveCounts();
+  check('8회 왕복 후 S02 자원 수가 처음과 같음', after, baseline);
+  check('8회 왕복 후 소리 노드·타이머 0', app.audio.getActiveCounts().total, 0);
+
+  // 소리와 모션
+  document.getElementById('sound-toggle-btn').click(); await wait(20);
+  check('소리 켜기', app.audio.enabled, true);
+  await startWithName('지민');
+  click('[data-action="next"]'); await wait(30);
+  info('효과음 재생 중 활성 노드 수', app.audio.getActiveCounts().nodes);
+  click('[data-action="abort"]'); await wait(30);
+  check('장면을 떠나면 소리 노드 0', app.audio.getActiveCounts().total, 0);
+  document.getElementById('motion-toggle-btn').click(); await wait(10);
+  check('모션 줄임 토글', document.documentElement.dataset.reducedMotion, 'true');
+
+  // 저장소와 오류
+  check('이름·선택이 localStorage에 남지 않음', Object.keys(localStorage), []);
+  check('페이지 오류 없음', pageErrors, []);
+} catch (e) {
+  failed += 1;
+  rows.push('FAIL 확인 중 예외: ' + e.message);
+}
+
+rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
+document.getElementById('out').textContent = rows.join('\n');
+document.title = 'DONE';
+</script>
+</body>
+</html>

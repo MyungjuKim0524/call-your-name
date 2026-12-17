@@ -1,0 +1,88 @@
+/**
+ * 기기 내 저장소 최소 래퍼 (PRD §5.1, AGENTS R19).
+ *
+ * - 모든 키는 전용 접두사(`gureum_v2_`)로 격리해 v1 localStorage 키와 충돌하지 않는다.
+ * - 브라우저 저장소가 차단된 환경(사파리 프라이빗 모드 등)에서는 메모리 저장소로 안전하게 폴백한다.
+ * - 실제 이름 저장 선택·전체 삭제 UI는 V2-P1-05·Phase 2에서 연결한다.
+ */
+const STORAGE_PREFIX = "gureum_v2_";
+
+export class LocalStore {
+  constructor(storage = null) {
+    this._memory = new Map();
+    this._storage = storage ?? LocalStore._detectStorage();
+  }
+
+  static _detectStorage() {
+    try {
+      if (typeof globalThis.localStorage === "undefined") return null;
+      const probeKey = `${STORAGE_PREFIX}__probe__`;
+      globalThis.localStorage.setItem(probeKey, "1");
+      globalThis.localStorage.removeItem(probeKey);
+      return globalThis.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  _key(name) {
+    return `${STORAGE_PREFIX}${name}`;
+  }
+
+  get(name, fallback = null) {
+    const fullKey = this._key(name);
+    if (!this._storage) {
+      return this._memory.has(fullKey) ? this._memory.get(fullKey) : fallback;
+    }
+    try {
+      const raw = this._storage.getItem(fullKey);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
+  set(name, value) {
+    const fullKey = this._key(name);
+    if (!this._storage) {
+      this._memory.set(fullKey, value);
+      return true;
+    }
+    try {
+      this._storage.setItem(fullKey, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  remove(name) {
+    const fullKey = this._key(name);
+    this._memory.delete(fullKey);
+    if (!this._storage) return;
+    try {
+      this._storage.removeItem(fullKey);
+    } catch {
+      // 무시
+    }
+  }
+
+  clearAll() {
+    this._memory.clear();
+    if (!this._storage) return;
+    try {
+      const keysToRemove = [];
+      for (let i = 0; i < this._storage.length; i += 1) {
+        const key = this._storage.key(i);
+        if (key && key.startsWith(STORAGE_PREFIX)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        this._storage.removeItem(key);
+      }
+    } catch {
+      // 무시
+    }
+  }
+}

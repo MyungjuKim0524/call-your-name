@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  V2-P1-03 좁은 화면 가로 넘침 확인 (의존성 없음).
+  headless Chrome은 창 너비에 최소값(약 512px)이 있어서, 실제 390·360·320px 레이아웃은
+  iframe 안에서 측정한다. 홈(S02)과 이야기 화면(선택지) 두 곳을 본다.
+
+  실행 (저장소 루트에서):
+    python -I -m http.server 8080 --bind 127.0.0.1 --directory frontend
+    chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8080/tests/manual/narrow-check.html
+  결과: 출력 DOM의 <pre id="out"> 안에 너비별 결과와 마지막 RESULT 줄이 있다.
+-->
+<html lang="ko">
+<head><meta charset="utf-8"><title>running</title></head>
+<body style="margin:0">
+<pre id="out">running...</pre>
+<script>
+const widths = [390, 360, 320];
+const rows = [];
+let failed = 0;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const overflowing = (win) => [...win.document.querySelectorAll('*')]
+  .filter((e) => e.getBoundingClientRect().right > win.innerWidth + 1)
+  .slice(0, 5)
+  .map((e) => e.tagName.toLowerCase() + '.' + String(e.className || '').split(' ')[0]);
+
+async function measure(width) {
+  const f = document.createElement('iframe');
+  f.width = width; f.height = 900; f.style.border = '0';
+  f.src = '../../index.html';
+  document.body.appendChild(f);
+  await new Promise((r) => { f.onload = r; });
+  await wait(300);
+  const win = f.contentWindow, d = win.document;
+  const home = { inner: win.innerWidth, scroll: d.documentElement.scrollWidth, over: overflowing(win) };
+  d.querySelector('[data-action="start-sample"]').click(); await wait(40);
+  d.querySelector('[data-action="next"]').click(); await wait(40);
+  d.querySelector('[data-action="next"]').click(); await wait(80); // 선택지 화면
+  const scene = { scroll: d.documentElement.scrollWidth, over: overflowing(win) };
+  f.remove();
+  const ok = home.inner === width && home.scroll <= home.inner && home.over.length === 0 && scene.scroll <= home.inner && scene.over.length === 0;
+  if (!ok) failed += 1;
+  rows.push((ok ? 'PASS ' : 'FAIL ') + width + 'px  home(scroll=' + home.scroll + ', overflow=' + JSON.stringify(home.over) + ')  scene(scroll=' + scene.scroll + ', overflow=' + JSON.stringify(scene.over) + ')');
+}
+
+(async () => {
+  try { for (const w of widths) { await measure(w); } }
+  catch (e) { failed += 1; rows.push('FAIL 측정 중 예외: ' + e.message); }
+  rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
+  document.getElementById('out').textContent = rows.join('\n');
+  document.title = 'DONE';
+})();
+</script>
+</body>
+</html>

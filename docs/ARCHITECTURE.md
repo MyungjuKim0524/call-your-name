@@ -69,10 +69,54 @@
 
 ## 시스템 구성
 
+- **버전 경계 ([D-015](DECISIONS.md)):** 운영 중인 v1(루트 `index.html`, `supabase/`)은 그대로 보존한다. V2 프론트엔드는 `frontend/` 아래에 독립 구성하며 별도 Vercel 프로젝트(Root Directory: `frontend`)로 배포한다.
+- **프라이버시 경계 (AGENTS R19):** 사용자 이름, 고른 상황·감정, 편지·기록은 클라이언트(브라우저 메모리 및 기기 내 저장소)에서만 처리하며 서버로 전송하지 않는다. Phase 3에서 도입할 `backend/`(Spring Boot)는 알림 구독 및 발송만 담당한다.
+- **Phase 1 범위 (V2-P1-03):** 외부 빌드 도구·프레임워크·CDN 의존성 없이 브라우저 네이티브 ES Modules와 순수 CSS, 내장 Web Audio API로 정적 실행 가능한 프론트엔드 골격과 데이터 주도 장면 엔진을 구축했다.
+
 ## 프론트엔드
+
+> 기준 경로: `frontend/` (PRD_V2 §5.1 구조 준수, V2-P1-03 초안)
+
+### 디렉터리 구조
+
+| 경로 | 책임 |
+| --- | --- |
+| `frontend/index.html` | V2 진입점. 전역 소리·모션 감소 토글, `#app-root` 마운트 영역, 서비스 성격 안내 문구 |
+| `frontend/sw.js` | 서비스 워커 최소 스텁 (Phase 3 Web Push 수신 구현 자리) |
+| `frontend/assets/styles.css` | 크림·베이지·브라운 팔레트 스타일, 모바일·PC 반응형, `prefers-reduced-motion` 및 수동 모션 감소 지원 |
+| `frontend/src/main.js` | 앱 부트스트랩(`bootstrapApp`), 전역 컨트롤과 `NavigationController` 초기화 |
+| `frontend/src/core/lifecycle.js` | `ResourceScope`: 화면 단위 `setTimeout`·`setInterval`·`requestAnimationFrame`·`EventTarget` 리스너·커스텀 disposer 추적 및 일괄 해제(RTN-05), 활성 리소스 계측(`getActiveCounts`) |
+| `frontend/src/core/validator.js` | `validateScenarioGraph()`: 노드 `id`·`type`(`dialogue`·`choice`·`ending`)·`next`·`onSkip`·`choices[].next` 참조 유효성, self-loop 차단, 도달 불가 노드 경고 검사 |
+| `frontend/src/core/sceneEngine.js` | `SceneEngine`: v1 `SCENARIO_GRAPH`·`renderFSMNode` 방식 계승. 생성 시 그래프 검증, `start`/`next`/`selectChoice`/`skip`/`abort`/`dispose` 전이, 순수 문자열 `{name}` 치환 및 `resolveJosa()` |
+| `frontend/src/core/navigation.js` | `NavigationController`: 화면 전환 시 이전 화면 cleanup 및 `ResourceScope.dispose()`를 먼저 실행해 자원 누수 방지 |
+| `frontend/src/core/state.js` | `AppState`: 기기 메모리 내 상태(이름, 소리, 모션 감소, 최근 복귀 사유). 이름 정규화(빈 값 → `"친구"`, 최대 20자) |
+| `frontend/src/content/characters.js` | V2 캐릭터 3총사(`banjjak`·`pogeun`·`todak`, D-012) 메타데이터 및 임시 DOM 자리표시자. V2-P1-04에서 확정 SVG로 교체 |
+| `frontend/src/content/sampleScenario.js` | Phase 1 검증용 샘플 경로 1개(v1 A 경로 대사 재사용, V2 캐릭터 역할 임시 연결) |
+| `frontend/src/features/cabinHome.js` | S02 오두막 홈 뼈대 (이름 입력, 샘플 이야기 진입, 복귀 사유 안내, 후속 메뉴 자리) |
+| `frontend/src/features/scenePlayer.js` | 데이터 주도 장면 플레이어 (`textContent` 전용 렌더링, 다음/선택지 이벤트 위임/스킵/중단·`Escape` S02 복귀) |
+| `frontend/src/storage/localStore.js` | `LocalStore`: `gureum_v2_` 접두사로 v1 키와 격리된 `localStorage` 래퍼 및 메모리 폴백 |
+| `frontend/src/audio/audioManager.js` | `AudioManager`: 브라우저 내장 Web Audio API 기반 효과음·전역 음소거·`stopAll()`/`dispose()` 해제 |
+| `frontend/tests/` | Node 내장 `node:test` 기반 단위·통합·정적 보안 테스트 (`validator.test.mjs`, `sceneEngine.test.mjs`, `lifecycleAndRenderer.test.mjs`) |
+
+### 주요 설계 결정과 트레이드오프 (L2 검토)
+
+| 주제 | 선택 | 검토한 대안 및 트레이드오프 |
+| --- | --- | --- |
+| 모듈·빌드 방식 | Vanilla JS 네이티브 ES Modules + 순수 CSS (의존성 0개) | 현상 유지(단일 HTML)는 자원 해제·테스트 분리 불가. React/Vite 도입은 D-009 결정과 충돌하며 새 의존성 승인·빌드 설정이 필요함. 네이티브 ESM은 빌드 0초·의존성 0개 대신 브라우저 구형 호환성을 포기(현대 모바일·데스크톱 브라우저 기준 수용) |
+| 이름·대사 렌더링 | `document.createElement` + `textContent` 전용 (`innerHTML` 전면 금지, 정적 테스트로 강제) | v1은 L1258에서 `innerHTML`에 사용자 이름을 삽입하는 XSS 결함이 있었음. `escapeHTML` 후 `innerHTML` 조합보다 `textContent` 전용이 실수 여지가 없고 유지보수가 단순함 |
+| 대사 템플릿 형식 | 순수 문자열 `{name}` 템플릿 (v1 `getText` 함수도 호환) | 함수형만 유지하면 JSON 직렬화 및 Phase 2 금지어 자동 검사(QA21)가 번거로움. 문자열 템플릿은 데이터 검증·정적 스캔에 유리함 |
+| 오디오 기반 | 브라우저 내장 Web Audio API (`AudioManager`) | v1의 Tone.js CDN은 `docs/assets/RIGHTS.md` 정리 전 외부 의존성이며 화면별 정리 제어가 번거로움. Web Audio API는 외부 의존성 없이 `stopAll()` 해제를 보장하며, Phase 2·4에서 환경음 요구 시 자산 권리 확인 후 확장 가능 |
+| 자원 해제 구조 | 화면별 `ResourceScope` + `NavigationController` 강제 정리 | 각 화면이 수동으로 `clearTimeout`/`removeEventListener`를 호출하면 누락 위험이 큼. 중앙 스코프로 추적하면 재진입 시 타이머·리스너·rAF·오디오 잔류를 0으로 유지하고 개수를 테스트로 검증 가능 |
 
 ## 백엔드
 
+- Phase 3(F16 알림) 착수 시 Spring Boot + PostgreSQL + Flyway 구조를 채운다.
+
 ## 데이터 저장소
 
+- 클라이언트: `frontend/src/storage/localStore.js`가 `gureum_v2_` 접두사로 기기 내 데이터를 격리해 v1 `call_your_name_guestbook_v1` 키와 충돌하지 않는다. Phase 1(V2-P1-03)에서는 이름 저장을 강제하지 않으며 메모리 상태로 동작하고, 이름 기억 선택·삭제 UI는 V2-P1-05에서 연결한다.
+- 서버 DB: Phase 3에서 V2 알림 전용 테이블을 분리 구성한다(v1 `guestbook` 무변경).
+
 ## 배포
+
+- V2 프론트엔드는 별도 Vercel 프로젝트(Root Directory: `frontend`)로 정적 배포한다([D-015](DECISIONS.md)). 실제 프로젝트 생성은 V2-P1-07(`[사용자]`)에서 수행한다.

@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 1** (착수 가능, [active.md](tasks/active.md)). V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
+- **V2 Phase 1** (진행 중, [active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). V2-P1-01(D-015)·V2-P1-03(`frontend/` 골격·장면 엔진) 완료. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,7 +13,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | P0 범위 확정(2026-12-17), Phase 0 종료(독립 검수 PASS), Phase 1 착수 가능 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | Phase 1 진행 중 (V2-P1-01·03 완료, Phase 0 독립 검수 PASS) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료
@@ -36,17 +36,18 @@
 - V2 P0 범위 승인과 점검선 2개 ([D-014](DECISIONS.md), V2-P0-22)
 - 백엔드 심화: F16 알림을 정시 발송 엔진과 로컬 부하 측정으로 확장 ([D-013](DECISIONS.md), PRD_V2 NTF-08~12)
 - V2-P0-07 서비스 제목 「구름에 기대」·캐릭터 콘셉트 확정 ([D-012](DECISIONS.md), [CHARACTERS](design/CHARACTERS.md))
+- V2-P1-03 `frontend/` 골격과 데이터 주도 장면 엔진, 그래프 유효성 검증, 자원 해제(`ResourceScope`·`NavigationController`·`AudioManager`), `textContent` 전용 렌더러, 샘플 경로 A 구현 및 아키텍처 초안 기록 ([ARCHITECTURE](ARCHITECTURE.md), [TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - 재정의 후 문서 정리: AGENTS R19를 현재 데이터 항목 기준으로 갱신(폐기 기능 용어 제거, 보호 범위 축소 없음), 기획·PRD 절 순서 정리
 
 ## 다음 작업
 
-1. [V2-P1-03](tasks/active.md) `frontend/` 골격과 장면 엔진, [V2-P1-02](tasks/active.md) 실행 환경 문서부터 구현 시작 (Antigravity)
-2. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션)
-3. [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]` (V2-P1-03 이후)
+1. [V2-P1-02](tasks/active.md) 실행 환경·배포·롤백 절차 문서 (신규 문서 AGENTS 3.2 계층 등록 승인 후 작성) 및 [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]`
+2. 병행: [V2-P0-08·11](tasks/active.md) 캐릭터 그래픽 수정(날개·반짝이 소품·별 쿠션), [V2-P0-16](tasks/active.md) 자산 권리 목록, [V2-P0-18](tasks/active.md) S01~S11 화면 목록
+3. 캐릭터 확정 후 [V2-P1-04](tasks/active.md) 새 캐릭터 적용 → [V2-P1-05](tasks/active.md) 오두막(S02)·첫 방문(S01) → [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 승인 필요)
 4. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록, V2-P0-09·10·15·17
 5. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
 
-Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-00.md](archive/v2/phase-00.md).
+Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-01.md](archive/v2/phase-01.md)(Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)).
 
 ## 차단 요소
 

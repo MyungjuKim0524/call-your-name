@@ -1,0 +1,358 @@
+:root {
+  --bg-cream: #fbf5eb;
+  --bg-card: #fffdf9;
+  --bg-soft: #f2e5d3;
+  --ink-brown: #3f332c;
+  --ink-muted: #6e5c52;
+  --border-warm: #d9c5ae;
+  --accent-amber: #d89b52;
+  --accent-amber-dark: #b97d35;
+  --focus-ring: #5a7fb8;
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --shadow-soft: 0 8px 24px rgba(63, 51, 44, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  background: linear-gradient(180deg, #f6efe2 0%, var(--bg-cream) 100%);
+  color: var(--ink-brown);
+  line-height: 1.6;
+}
+
+.app-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 16px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.global-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand-mark {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink-brown);
+}
+
+.global-controls {
+  display: flex;
+  gap: 8px;
+}
+
+#app-root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen {
+  background: var(--bg-card);
+  border: 2px solid var(--border-warm);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.scene-badge {
+  margin: 0;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cabin-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.cabin-title {
+  margin: 4px 0 0;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.cabin-greeting {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--ink-muted);
+}
+
+.status-banner {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: #f6eedc;
+  border: 1px solid var(--border-warm);
+  font-size: 0.95rem;
+}
+
+.character-stage {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: #f9f2e6;
+}
+
+.character-card {
+  flex: 0 1 140px;
+  min-width: 112px;
+  padding: 12px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-warm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.character-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-brown);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.character-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.character-role {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.name-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.name-input-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.name-input-row input {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  color: var(--ink-brown);
+  background: #ffffff;
+}
+
+.cabin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.upcoming-menu {
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-warm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upcoming-title {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.upcoming-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.upcoming-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.scene-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.scene-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.dialogue-card {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--ink-brown);
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.dialogue-card.is-entering {
+  opacity: 0.85;
+  transform: translateY(3px);
+}
+
+.dialogue-speaker {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.dialogue-text {
+  margin: 0;
+  font-size: 1.1rem;
+  white-space: pre-line;
+}
+
+.dialogue-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--ink-brown);
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink-brown);
+  background: var(--bg-card);
+  text-align: center;
+}
+
+.btn:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--accent-amber);
+  color: #ffffff;
+  border-color: var(--accent-amber-dark);
+}
+
+.btn-primary:hover {
+  background: var(--accent-amber-dark);
+}
+
+.btn-secondary {
+  background: var(--bg-soft);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-warm);
+  font-size: 0.88rem;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+
+.btn-choice {
+  text-align: left;
+  background: #fffaf2;
+  border-color: var(--border-warm);
+  line-height: 1.45;
+}
+
+.btn-choice:hover {
+  background: var(--bg-soft);
+  border-color: var(--ink-brown);
+}
+
+.dialogue-next {
+  align-self: flex-end;
+  min-width: 140px;
+}
+
+.app-footer {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogue-card {
+    transition: none;
+  }
+  .dialogue-card.is-entering {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html[data-reduced-motion="true"] .dialogue-card {
+  transition: none;
+}
+
+html[data-reduced-motion="true"] .dialogue-card.is-entering {
+  opacity: 1;
+  transform: none;
+}
