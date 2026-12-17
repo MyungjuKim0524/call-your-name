@@ -105,7 +105,7 @@
 | 모듈·빌드 방식 | Vanilla JS 네이티브 ES Modules + 순수 CSS (의존성 0개) | 현상 유지(단일 HTML)는 자원 해제·테스트 분리 불가. React/Vite 도입은 D-009 결정과 충돌하며 새 의존성 승인·빌드 설정이 필요함. 네이티브 ESM은 빌드 0초·의존성 0개 대신 브라우저 구형 호환성을 포기(현대 모바일·데스크톱 브라우저 기준 수용) |
 | 이름·대사 렌더링 | `document.createElement` + `textContent` 전용 (`innerHTML` 전면 금지, 정적 테스트로 강제) | v1은 L1258에서 `innerHTML`에 사용자 이름을 삽입하는 XSS 결함이 있었음. `escapeHTML` 후 `innerHTML` 조합보다 `textContent` 전용이 실수 여지가 없고 유지보수가 단순함 |
 | 대사 템플릿 형식 | 순수 문자열 `{name}` 템플릿 (v1 `getText` 함수도 호환) | 함수형만 유지하면 JSON 직렬화 및 Phase 2 금지어 자동 검사(QA21)가 번거로움. 문자열 템플릿은 데이터 검증·정적 스캔에 유리함 |
-| 오디오 기반 | 브라우저 내장 Web Audio API (`AudioManager`) | v1의 Tone.js CDN은 `docs/assets/RIGHTS.md` 정리 전 외부 의존성이며 화면별 정리 제어가 번거로움. Web Audio API는 외부 의존성 없이 `stopAll()` 해제를 보장하며, Phase 2·4에서 환경음 요구 시 자산 권리 확인 후 확장 가능 |
+| 오디오 기반 | 브라우저 내장 Web Audio API (`AudioManager`) | v1의 Tone.js CDN은 외부 의존성이며([RIGHTS](assets/RIGHTS.md) §5, V2에서 쓰지 않음) 화면별 정리 제어가 번거로움. Web Audio API는 외부 의존성 없이 `stopAll()` 해제를 보장하며, Phase 2·4에서 환경음 요구 시 자산 권리 확인 후 확장 가능 |
 | 자원 해제 구조 | 화면별 `ResourceScope` + `NavigationController` 강제 정리 | 각 화면이 수동으로 `clearTimeout`/`removeEventListener`를 호출하면 누락 위험이 큼. 중앙 스코프로 추적하면 재진입 시 타이머·리스너·rAF·오디오 잔류를 0으로 유지하고 개수를 테스트로 검증 가능 |
 
 ## 백엔드

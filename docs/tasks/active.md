@@ -4,13 +4,13 @@
 - 검증 수준: L0~L3 (AGENTS.md R31). L3와 Phase 종료는 새 세션 독립 검수 필수(R32)
 - `[사용자]`: 사용자가 결정·승인해야 하는 항목. 에이전트는 임의로 확정하지 않습니다.
 - 작업 ID는 재사용하지 않습니다. 삭제된 V2-P0-03·13·14는 [phase-00 기록](../archive/v2/phase-00.md)에 사유가 있습니다.
-- V2 Phase 0은 2026-12-17 종료했습니다(독립 검수 1차 REVISE → 2차 PASS, [TEST_REPORT](../testing/TEST_REPORT.md), 상세 [phase-00 기록](../archive/v2/phase-00.md)). V2-P0-23은 완료되어 이 목록에서 정리했습니다.
+- V2 Phase 0은 2026-12-17 종료했습니다(독립 검수 1차 REVISE → 2차 PASS, [TEST_REPORT](../testing/TEST_REPORT.md), 상세 [phase-00 기록](../archive/v2/phase-00.md)). V2-P0-23은 완료되어 이 목록에서 정리했습니다. V2-P0-08(캐릭터 신규 정의)도 2026-12-18 완료되어 정리했습니다([phase-01 기록](../archive/v2/phase-01.md), [CHARACTERS](../design/CHARACTERS.md) §5·§6). 성격·관계·말투 확정은 V2-P0-10으로 이관했습니다. V2-P0-11(캐릭터 그래픽)과 V2-P0-16(자산 권리 목록)도 2026-12-18 완료되어 정리했습니다([phase-01 기록](../archive/v2/phase-01.md), [RIGHTS](../assets/RIGHTS.md)).
 
 ## 1. V2 Phase 1: 모듈화·장면 엔진·새 캐릭터·오두막
 
 - 근거: [PRD_V2 §8](../planning/PRD_V2.md#8-phase별-구현-및-산출물), [PLANNING_V2 §7](../planning/PLANNING_V2.md#7-로드맵), [D-002](../DECISIONS.md)·[D-004](../DECISIONS.md)·[D-009](../DECISIONS.md)·[D-014](../DECISIONS.md)
 - 완료 기준: 새 캐릭터로 오두막·첫 방문이 동작하고 장면 엔진이 스킵·중단·오두막(S02) 복귀를 지원한다. 아키텍처 초안, QA01 통과, 자원 해제(QA12) 확인. Phase 종료 독립 검수(R32).
-- 착수 순서: V2-P1-01(D-015)과 V2-P1-03(`frontend/` 골격·장면 엔진) 완료([phase-01 기록](../archive/v2/phase-01.md)). 다음은 V2-P1-02(신규 문서 계층 등록 승인 후 작성)·V2-P1-07(V2용 Vercel 프로젝트 생성 `[사용자]`), 그리고 캐릭터 확정(V2-P0-08·11) 후 V2-P1-04 순으로 진행한다.
+- 착수 순서: V2-P1-01(D-015)과 V2-P1-03(`frontend/` 골격·장면 엔진) 완료([phase-01 기록](../archive/v2/phase-01.md)). 다음은 V2-P1-02(신규 문서 계층 등록 승인 후 작성)·V2-P1-07(V2용 Vercel 프로젝트 생성 `[사용자]`), 그리고 캐릭터 확정(V2-P0-08·11, 2026-12-18 완료)에 따라 착수 가능한 V2-P1-04 순으로 진행한다.
 - 구현 도구: Antigravity (Phase 1부터). 인계는 이 문서, [CURRENT_STATE](../CURRENT_STATE.md), AGENTS.md 읽기 순서(3.3)를 따른다.
 
 | ID | 작업 | 수용 기준 | 기록 위치 | 의존성 | 검증 수준 | 상태 |
@@ -18,7 +18,7 @@
 | V2-P1-01 | v1 보존·V2 배포 구조 결정 `[사용자]` | 2026-12-17 결정: (A) V2용 새 Vercel 프로젝트가 `frontend/`를 배포하고 루트 `index.html`·기존 프로젝트는 그대로 둔다([D-015](../DECISIONS.md), D-002 일부 대체). 이 작업은 결정만 하며 운영 배포 변경이 없어 검증 수준을 L2로 조정했다. 운영 배포 영향이 있는 실행은 V2-P1-07(L3)로 분리 | `docs/DECISIONS.md` | — | L2 | DONE |
 | V2-P1-02 | 실행 환경·배포·롤백 절차 문서 | 공통 환경(OS·Git·도구), 설치·실행·빌드·테스트 명령, 환경변수 이름, 포트, 배포 후 smoke test, 실패 시 롤백 절차. 저장 위치 정책(D-017): 도구별 D 위치와 설정 명령, C 사용량 점검 방법, Docker/WSL 디스크 이미지·PostgreSQL named volume 설정(D가 NTFS가 된 뒤). 환경 변수 변경은 사용자 승인 후 적용. 배포·롤백 절차는 D-015(A안) 기준으로 V2-P1-07과 함께 작성. 신규 문서는 AGENTS 3.2 계층 등록 승인 필요 | 신규 문서, 저장 위치는 D-017 | 배포 부분: V2-P1-07 | L1 | TODO |
 | V2-P1-03 | `frontend/` 골격과 장면 엔진 | PRD §5.1 구조(`src/core·content·features·storage·audio`, `tests/`, `assets/`). v1 `SCENARIO_GRAPH`·`renderFSMNode` 방식을 데이터 주도 장면 엔진으로 이식(전면 재작성 아님). 노드 `type`·`next`·`onSkip` 참조 유효성 검증. 이름은 `textContent`로만 렌더(v1 L1258의 `innerHTML` 결함을 이월하지 않음). 샘플 경로 1개(v1 A 경로 대사 재사용)로 장면 전환·스킵·중단·오두막(S02) 복귀 확인. 화면 이동 시 타이머·리스너·오디오 해제(RTN-05). **검증(2026-12-17):** Node `node:test` 15/15 PASS, 정적 HTTP 서빙 5/5 PASS([TEST_REPORT](../testing/TEST_REPORT.md), [phase-01](../archive/v2/phase-01.md)); 실제 Chrome 수동 확인(`frontend/tests/manual/`, 구현 세션 외부) 24/24·좁은 화면 3/3 PASS, Safari·실기기·Playwright E2E는 NOT RUN(V2-P1-06 예정) | `frontend/`, `docs/ARCHITECTURE.md` | — | L2 | DONE |
-| V2-P1-04 | 새 캐릭터 적용 | 확정된 `characters.js`·`characters.css` 통합(공용 defs, `prefers-reduced-motion`, 접근성 레이블). 같은 캐릭터를 한 화면에 여러 번 그려도 `id` 중복 없음. 단독 이미지 변환(Blob → Image → Canvas) 동작(IP-03) | `frontend/src/content/`, `docs/assets/RIGHTS.md` | V2-P0-08, V2-P0-11, V2-P1-03 | L2 | TODO |
+| V2-P1-04 | 새 캐릭터 적용 | 확정된 `characters.js` 통합과 `characters.css` 분리(공용 defs, `prefers-reduced-motion`, 접근성 레이블). 같은 캐릭터를 한 화면에 여러 번 그려도 `id` 중복 없음. 단독 이미지 변환(Blob → Image → Canvas) 동작(IP-03). 통합 주의(공용 defs 신규 생성·`characters.css` 분리·기존 `createCharacterElement` 계약과 `innerHTML` 금지·`extraClass` 고정 목록)는 [CHARACTERS §6](../design/CHARACTERS.md#6-그래픽-자산-상태) | `frontend/src/content/`, `docs/assets/RIGHTS.md` | V2-P0-08·11(완료), V2-P1-03(완료). **확정 원본:** `docs/assets/characters/`(`characters.js`, `preview.html`) | L2 | TODO |
 | V2-P1-05 | 오두막(S02)·첫 방문(S01) | ONB-01~04: 이름 치환, 이름 저장 없이도 진행, 오두막·친구 소개 건너뛰기, 서비스 성격 안내. S02는 메뉴 자리(이야기하러 왔어·그냥 쉬러 왔어·친구들의 이야기·우편함·설정·안전 안내)를 두되 기능은 후속 Phase. 이름 기억 선택·삭제(`storage/` 최소 래퍼). 재방문 시 S02에서 시작 | `frontend/`, `docs/design/SCREEN_DESIGN.md` | V2-P1-03, V2-P1-04, V2-P0-18 | L2 | TODO |
 | V2-P1-06 | E2E 기본과 CI 연결 | QA01(첫 방문·이름 치환·새 캐릭터 렌더링)과 QA12 중 자원 해제 부분을 Playwright로 자동화하고 GitHub Actions에 연결. **Playwright는 새 의존성이라 승인 필요.** 테스트가 필수 검사가 되면 자동 머지 재검토 조건(D-008, backlog) 확인 | `frontend/tests/`, `.github/workflows/`, `docs/testing/` | V2-P1-05 | L2 | TODO |
 | V2-P1-07 | V2용 Vercel 프로젝트 생성 `[사용자]` | 새 프로젝트에 저장소를 연결하고 Root Directory를 `frontend`로 설정한다. 기존 v1 프로젝트의 설정은 변경하지 않으며 생성 전후로 v1 주소 응답(`/`)이 같은지 확인한다. 환경변수는 이름만 문서에 기록하고 값은 저장소에 두지 않는다(R13). 롤백은 새 프로젝트 삭제·비활성화. 생성은 사용자가 수행하고 에이전트는 절차와 확인 항목을 제공한다. 실행 후 독립 검수(R32) | 배포·롤백 절차 문서(V2-P1-02) | V2-P1-03 | L3 | TODO |
@@ -33,12 +33,9 @@
 | V2-P0-04 | 근거 수치 원문 대조 | PLANNING_V2 부록 A의 언론 보도 수치를 원문 보고서와 대조, 불일치(예: 우울 유병률 8.8%/8.9%) 수정, 확인 일자 기록 | `docs/planning/PLANNING_V2.md` 부록 | — | 병행 | L1 | TODO |
 | V2-P0-05 | 루틴 콘텐츠 초안 | 고민 축 6개의 상황 문장과 장면 약 10개(v1 A/B/C 포함), 장면별 감정 단어 3개 이상, 감정 단어 → 덜어내기 매핑, 한 걸음 후보, 편지·답장 조각(인사·상황·감정·응원·맺음), 무게별 응원 문구. PLANNING_V2 §4.4 점검표와 NFR-10(표현 금지) 통과. 확정은 `[사용자]` | `docs/design/SCENARIO.md` "V2 루틴 콘텐츠" | V2-P0-02 | Phase 2 착수 전 | L2 | TODO |
 | V2-P0-06 | 안전 경로 설계 | 위기 선택지 문구, 기기 내 판별 규칙 도입 여부, 고정 안내 문구, 109·1577-0199·무료 공공 상담을 공식 출처로 재확인한 일자, 금지 표현 점검표(하늘나라·떠나다·올라가다·영원히·저 위에서 기다릴게 등 죽음·이별 연상 표현, PLANNING_V2 §4.8)과 어간 기준 금지어 목록·예외 규칙을 확정해 SCENARIO에 기록하고 QA21 자동 검사의 입력으로 쓴다. 확정은 `[사용자]` | `docs/design/SCENARIO.md` "안전 경로", `docs/SECURITY.md` | — | Phase 2 착수 전 | L2 | TODO |
-| V2-P0-08 | 캐릭터 신규 정의 `[사용자]` | 인원·종·외형·성격·관계·말투 승인, 실제 아티스트 연상 요소 점검 체크리스트 통과. v1 캐릭터(특히 아기 리트리버)·기존 IP(시나모롤 등)와 구분, 3마리가 색 없이 실루엣만으로 구분됨 | `docs/design/CHARACTERS.md` | V2-P0-07 | Phase 1 완료 전 | L2 | TODO |
 | V2-P0-09 | 위로 대사 점검 | 곡 가사 인용·변형 문장 목록과 수정안. 수정 확정은 `[사용자]` | `docs/design/SCENARIO.md` | V2-P0-02 | Phase 2 착수 전 | L1 | TODO |
-| V2-P0-10 | v1 장면 화자 재배정·축 연결 | v1 A/B/C 대사의 새 화자 매핑, 각 장면의 고민 축 연결(A 진로, B 일·돈, C 지침), 스킵 경로. 확정은 `[사용자]` | `docs/design/SCENARIO.md`, `docs/design/INTERACTION_DESIGN.md` | V2-P0-08, V2-P0-09 | Phase 2 착수 전 | L2 | TODO |
-| V2-P0-11 | 캐릭터 그래픽 생성·검수(2차 초안 검수: 계약 통과, 날개·포즈·별 소품 수정 요청 중) | 새 SVG 초안(사용자 작성 초안 있음, 저장소 밖), 원본 일러스트 출처와 생성 도구 이용 조건 확인. 원본 일러스트·SVG 코드는 Gemini로 생성(2026-12-17 사용자 확인): Google 약관상 생성물 소유권 주장 없음·유사 결과가 타인에게도 생성될 수 있음·이용 책임은 사용자. 소비자용 Gemini 앱에 적용되는 현행 약관 원문 확인 필요 | `docs/assets/RIGHTS.md` | V2-P0-08 | Phase 1 완료 전 | L2 | IN_PROGRESS |
+| V2-P0-10 | v1 장면 화자 재배정·축 연결 | v1 A/B/C 대사의 새 화자 매핑, 각 장면의 고민 축 연결(A 진로, B 일·돈, C 지침), 스킵 경로, 캐릭터별 성격·관계·말투 확정(V2-P0-08에서 이관, 2026-12-18 사용자 결정; 실제 대사를 쓰면서 정해 일관성을 확보), 확정은 `[사용자]` | `docs/design/SCENARIO.md`, `docs/design/INTERACTION_DESIGN.md` | V2-P0-08, V2-P0-09 | Phase 2 착수 전 | L2 | TODO |
 | V2-P0-15 | 기기 내 데이터 정책 | 기기에 저장하는 항목 목록(이름·선택·편지·[해냈어]·설정), 보존·전체 삭제 방식, 서버로 나가는 데이터(알림 구독만) 목록, 네트워크 미전송 검증 방법 | `docs/SECURITY.md` "개인정보 처리" | — | Phase 2 착수 전 | L2 | TODO |
-| V2-P0-16 | 자산 출처·이용 조건 목록 | 음원·효과음·그래픽·폰트·라이브러리별 출처와 권리 상태(확인 / 미확인), v1 자산 중 V2에서 폐기할 항목 표시 | `docs/assets/RIGHTS.md` (신규) | V2-P0-01 | Phase 1 완료 전 | L1 | TODO |
 | V2-P0-17 | 환경음·벽난로·호흡 사운드 후보 | 자체 제작 또는 권리 확인 후보의 제작 방식과 권리 상태 | `docs/assets/RIGHTS.md` | V2-P0-16 | Phase 2 착수 전 | L1 | TODO |
 | V2-P0-18 | S01~S11 화면 목록·이동 경로 | 오두막(S02)에서 루틴·그냥 쉬러 왔어·친구들의 이야기(S11)·우편함·설정 진입·복귀, 모든 화면에서 안전 안내(S09) 진입 경로 | `docs/design/SCREEN_DESIGN.md` | — | Phase 1 완료 전 | L1 | TODO |
 | V2-P0-19 | Web Push 지원 범위 확인 | iOS·Android·데스크톱 브라우저별 지원 조건(홈 화면 추가 등)을 공식 문서 기준으로 기록, 미지원 환경 안내 방안 | `docs/ARCHITECTURE.md` | — | Phase 3 착수 전 | L1 | TODO |
