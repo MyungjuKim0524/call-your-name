@@ -43,7 +43,7 @@
 - V2-P1-05 오두막(S02)·첫 방문(S01) 완료(2026-12-18): S01(오프닝·이름 입력·기억 선택·오두막/친구 소개·서비스 성격 안내·안전 안내 링크·첫 루틴 연결·건너뛰기), S02 메뉴 6개 및 이름 기억/삭제, 전역 바 "안전 안내"(S09 임시 화면·직전 단계 복귀), S02 외 화면 "오두막으로"·Escape, `gureum_v2_` 저장 키 2종([SECURITY](SECURITY.md)). 구현 후 분리 재검증에서 결함 1건(이름을 비운 채 기억 체크 시 기본 호칭 저장)과 기존 수동 확인 페이지 3개 회귀를 찾아 수정. 단위·통합 35/35, 실제 Chrome 수동 확인 4페이지 PASS(28·24·37·3건) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-15 기기 내 데이터 정책 일부 확정(2026-12-18, 작업은 진행 중): 이름·첫 방문 완료 표시 두 항목의 저장·삭제·서버 미전송을 [SECURITY](SECURITY.md#v2-기기-내-데이터-정책-v2-p0-15-부분-확정)에 기록하고 V2-P1-05 구현과 대조. 나머지 항목은 Phase 2 전 확정
 - V2-P1-02 운영 문서 작성(2026-12-18, 작업은 진행 중): [OPERATIONS](OPERATIONS.md) 신설·AGENTS 3.2 계층 등록(L3 운영, 사용자 승인). 생성 전 v1 기준값 측정(응답 SHA-256이 저장소 `index.html`과 일치)
-- V2-P1-07 V2 Vercel 프로젝트 생성(2026-12-18, 작업은 진행 중): 프로젝트 `gureume-gidae`(https://gureume-gidae.vercel.app), v1 응답 불변·루트 파일 404·배포 주소 브라우저 흐름 자동 PASS. 사용자 확인 3건·독립 검수 대기
+- V2-P1-07 V2 Vercel 프로젝트 생성(2026-12-18, 작업은 진행 중): 프로젝트 `gureume-gidae`(https://gureume-gidae.vercel.app), v1 응답 불변·루트 파일 404·배포 주소 브라우저 흐름 PASS, 사용자 확인 3건 완료. 독립 검수 대기
 - V2-P1-06 E2E·CI 완료(2026-12-18, PR #20 머지 대기): Playwright 도입 승인([D-018](DECISIONS.md)), `frontend/tests/e2e/`에 QA01·QA12 자원 해제 자동화. 데스크톱·모바일 에뮬레이션 38/38 PASS(전체 연속 2회), 결함 주입 2종으로 테스트가 실제로 실패함을 확인, `node --test` 35/35 유지. `ci.yml`에 `frontend-tests` job 추가, **GitHub Actions에서 단위·통합 35/35·E2E 38/38 PASS**(러너 Chrome 158, 1회 실행) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-18 S01~S11 화면 목록·이동 경로 완료(2026-12-18): 화면별 진입·나가는 곳, S02 메뉴 진입·복귀, 모든 화면 전역 바의 안전 안내(S09) 진입과 돌아가기 규칙, 결정이 필요한 항목 ([SCREEN_DESIGN](design/SCREEN_DESIGN.md))
 - V2-P0-16 자산 출처·이용 조건 목록 완료(2026-12-18): [RIGHTS](assets/RIGHTS.md)에 그래픽·음원·폰트·라이브러리와 v1 폐기 목록, Gemini 이용 조건·금지된 사용 정책 대조, 수용 항목·재확인 조건 기록
@@ -51,7 +51,7 @@
 
 ## 다음 작업
 
-1. [V2-P1-07](tasks/active.md) 마무리: V2 프로젝트 `gureume-gidae`는 생성됨(https://gureume-gidae.vercel.app). 사용자 직접 확인 3건(v1 설정 불변·환경변수 0·브라우저 육안)과 R32 독립 검수가 남음 ([OPERATIONS §5.4](OPERATIONS.md))
+1. [V2-P1-07](tasks/active.md) 마무리: V2 프로젝트 `gureume-gidae` 생성·확인 완료(https://gureume-gidae.vercel.app, 사용자 확인 포함). R32 독립 검수만 남음 ([OPERATIONS §5.4](OPERATIONS.md))
 2. [V2-P1-09](tasks/active.md) 오두막 배경 → Phase 1 종료 독립 검수(R32, V2-P1-07 포함) → V2 일정 첫 추정. `frontend-tests` 필수 검사 지정은 CI를 몇 번 더 본 뒤 결정 `[사용자]`
    - 진행 방식: [D-019](DECISIONS.md)(Phase 2는 임시 콘텐츠로 흐름 먼저, Phase 3 선행 조사 V2-P0-19·20·26 지금 착수·구현은 점검선 1 이후)
 3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록(초안 2차, 방향 승인·요금 확인 후 확정), V2-P0-09·10(성격·관계·말투 확정 포함)·15(나머지 항목)·17
