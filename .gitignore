@@ -13,3 +13,7 @@ Thumbs.db
 
 # 패키지 설치 폴더
 node_modules/
+
+# Playwright E2E 산출물(V2-P1-06)
+test-results/
+playwright-report/
