@@ -49,9 +49,9 @@ V2 `frontend/`에는 오디오 파일이 없다. 현재 소리는 `AudioManager`
 
 | 라이브러리 | 용도 | 라이선스 | 권리 상태 | 비고 |
 | --- | --- | --- | --- | --- |
-| (없음) | V2 `frontend/`는 외부 런타임 라이브러리를 쓰지 않는다. `package.json`·`node_modules`가 없고 `index.html`은 자체 CSS·JS만 불러온다(2026-12-18 확인) | — | 해당 없음 | 라이브러리를 추가하면 AGENTS 4.5(새 의존성 승인) 후 이 표에 기록 |
+| (없음) | V2 `frontend/`는 외부 런타임 라이브러리를 쓰지 않는다. `frontend/` 루트에 `package.json`·`node_modules`가 없고 `index.html`은 자체 CSS·JS만 불러온다(2026-12-18 확인). 개발용 E2E 패키지는 `frontend/tests/e2e/`에만 있다(아래 Playwright 행) | — | 해당 없음 | 라이브러리를 추가하면 AGENTS 4.5(새 의존성 승인) 후 이 표에 기록 |
 | Node.js 내장 `node:test` | 개발용 단위·통합 테스트 | 배포물에 포함되지 않음 | 해당 없음 | — |
-| Playwright | V2-P1-06 E2E(도입 승인 대기) | 미확인 | 미확인 | 승인 시 라이선스 확인 후 기록 |
+| Playwright(`@playwright/test` 1.65.2, 전이 의존성 `playwright`·`playwright-core` 동일 버전) | V2-P1-06 개발용 E2E, `frontend/tests/e2e/package.json`·lock 고정. 런타임 코드가 아니며 `node_modules`는 저장소에 없다(테스트 소스 파일은 `frontend/` 안이라 정적 배포에 파일로 포함될 수 있으나 페이지가 불러오지 않음) | Apache-2.0(npm 레지스트리 `license` 필드, 2026-12-18 확인. 저장소의 LICENSE 원문은 확인하지 않음) | 확인(개발 도구) | 도입 승인 2026-12-18([D-018](../DECISIONS.md)). 번들 브라우저는 내려받지 않고 설치된 Google Chrome 사용 |
 
 ## 5. V2에서 폐기하는 v1 자산
 

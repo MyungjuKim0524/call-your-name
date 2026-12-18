@@ -48,7 +48,7 @@
 | 이름을 비운 채 "기억" 체크 시 `'친구'` 미저장 | 같은 테스트 파일의 해당 항목(수정 전 코드에서 실패 확인 후 수정) | PASS |
 | `frontend/src`에 `fetch`·`XMLHttpRequest`·`sendBeacon`·`WebSocket`·`EventSource`·쿠키·`sessionStorage`·IndexedDB 없음, `localStorage`는 `LocalStore`만 사용 | 정적 검색(`grep`), 코드 주석 외 0건 | PASS |
 | S01 이름 입력·완료, 전체 삭제 중 외부 요청 없음 | 개발자 도구 Network 탭 수동 확인 | NOT RUN |
-| Playwright 요청 감시 | V2-P1-06 범위에 포함할지 검토 | NOT RUN |
+| Playwright 요청 감시(첫 방문 → 이름 입력·기억 → 첫 이야기 → 오두막) | `frontend/tests/e2e/first-visit.spec.mjs`(2026-12-18, 데스크톱·모바일 에뮬레이션): 같은 출처 외 요청 0, GET 이외·본문 있는 요청 0, URL에 이름 없음 | PASS (S10 전체 삭제·후속 화면은 범위 밖, 로컬 서버 기준이며 배포 환경 미확인) |
 
 ## 안전 안내 연락처 출처 (V2-P0-06)
 
