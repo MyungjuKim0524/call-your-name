@@ -9,7 +9,7 @@
 | 2026-12-18 | V2-P1-04 새 캐릭터 적용 (L2) | PASS (단위·통합 29/29, 실제 Chrome 수동 확인, 좁은 화면 3/3), 일부 NOT RUN | 구현 세션과 같은 세션의 확인이며 R32 독립 검수가 아님. Safari·실기기·시스템 reduced-motion·스크린리더·Playwright NOT RUN. 아래 절 참조 |
 | 2026-12-18 | V2-P1-05 오두막(S02)·첫 방문(S01) (L2) | PASS (단위·통합 35/35, 실제 Chrome 수동 확인 4페이지 PASS), 일부 NOT RUN | 구현 세션 확인 + 구현 후 분리 재검증(결함 1건 수정, 기존 수동 페이지 3개 회귀 복구). 둘 다 R32 독립 검수가 아님. Safari·실기기·스크린리더·Playwright NOT RUN. 아래 절 참조 |
 | 2026-12-18 | V2-P0-06 안전 경로·금지어 초안 점검 (L2, 문서) | 초안 점검 PASS, 일부 NOT RUN | 연락처 공식 페이지 본문 확인과 금지어 패턴 자체 점검. 사용자 확정·자동 검사 구현 전이며 R32 독립 검수가 아님. 아래 절 참조 |
-| 2026-12-18 | V2-P1-06 브라우저 E2E(QA01·QA12 자원 해제) (L2) | PASS (Playwright 38/38 × 연속 2회, `node --test` 35/35), CI 실행 NOT RUN | 구현 세션 확인이며 R32 독립 검수가 아님. 결함 주입 2종으로 실패 확인. GitHub Actions 실제 실행·Safari·Firefox·실기기·스크린리더 NOT RUN. 아래 절 참조 |
+| 2026-12-18 | V2-P1-06 브라우저 E2E(QA01·QA12 자원 해제) (L2) | PASS (로컬 Playwright 38/38 × 연속 2회, `node --test` 35/35, GitHub Actions 38/38·35/35 1회) | 구현 세션 확인이며 R32 독립 검수가 아님. 결함 주입 2종으로 실패 확인. Safari·Firefox·실기기·스크린리더 NOT RUN. 아래 절 참조 |
 
 ## V2 Phase 0 독립 검수 (R32)
 
@@ -178,7 +178,7 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 | 안정성 | 전체 스위트 연속 2회 | PASS 38/38, 38/38 | 소요 3.8분·1.8분(이 PC 기준, Chrome 첫 기동 10~30초). 재시도 없음 |
 | 테스트가 결함을 잡는지(결함 주입) | 일시적으로 코드를 고친 뒤 해당 테스트만 실행, 즉시 원복(`git status` 깨끗) | PASS (두 경우 모두 실패해야 통과) | (A) `firstVisit.js` 인사말을 `innerHTML`로 렌더 → 이름 주입 테스트 2건 FAIL. (B) `ResourceScope.dispose`가 리스너를 해제하지 않음 → 자원 해제 테스트 FAIL(DOM 노드 기대 1582, 실제 11402) |
 | 기존 단위·통합 | `node --test frontend/tests/*.test.mjs` | PASS (35/35) | 변경 없음 |
-| GitHub Actions `frontend-tests` 실행 | — | **NOT RUN** | 원격 push·PR 승인 필요. 러너의 Chrome 존재(`google-chrome --version` 단계로 확인하도록 구성)와 CI 환경 안정성은 첫 실행 전까지 미확인. YAML 구문만 파싱 확인 |
+| GitHub Actions `frontend-tests` 실행 | PR #20, run 50278917794 | PASS (1회) | `ubuntu-24.04` 러너, Google Chrome `158.0.8127.88`, 단위·통합 35/35, E2E `Running 38 tests using 3 workers` → `38 passed (35.9s)`, skipped 0. `secret-scan`도 PASS. 반복 실행 안정성은 미확인 |
 | Safari·Firefox·실기기 | — | NOT RUN | 이 설정은 Chrome만 대상 |
 | 스크린리더·OS 수준 모션 줄임 설정 | — | NOT RUN | Chrome `reducedMotion` 에뮬레이션만 실행 |
 | 소리 청취 | — | NOT RUN | 노드 생성·종료만 계측, 실제 소리 품질은 확인하지 않음 |
