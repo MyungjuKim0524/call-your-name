@@ -49,6 +49,7 @@
 | L3 인터페이스 | `docs/API.md` | API 계약, 인증, 요청·응답, 오류 규격 |
 | L3 데이터 | `docs/ERD.md` | 엔티티, 관계, 제약 및 데이터 모델 |
 | L3 보안 | `docs/SECURITY.md` | 보안 정책, 위협, 대응책 및 미해결 보안 위험 |
+| L3 운영 | `docs/OPERATIONS.md` | 개발 환경, 실행·테스트 명령, 환경변수 이름, 배포 구조·생성 절차, 배포 후 smoke test, 롤백 (V2-P1-02, 2026-12-18 계층 등록 승인) |
 | L3 화면 설계 | `docs/design/SCREEN_DESIGN.md` | 화면 구조 및 UI 요소 |
 | L3 인터랙션 | `docs/design/INTERACTION_DESIGN.md` | 상태 전환, 사용자 상호작용, 피드백 |
 | L3 시나리오 | `docs/design/SCENARIO.md` | 사용자 흐름 및 예외 시나리오 |
@@ -85,7 +86,7 @@
 | DB·마이그레이션 | ERD, SECURITY, DECISIONS, 필요 시 API·ARCHITECTURE |
 | AI 서비스 | 해당 버전 PRD, ARCHITECTURE, API, SECURITY, DECISIONS |
 | 테스트 | TEST_PLAN, 관련 PRD·API·코드, 필요 시 TEST_REPORT |
-| 배포·인프라 | ARCHITECTURE, SECURITY, DECISIONS, README, 관련 설정 및 테스트 결과 |
+| 배포·인프라 | OPERATIONS, ARCHITECTURE, SECURITY, DECISIONS, README, 관련 설정 및 테스트 결과 |
 | 오류 수정 | 재현 경로, 관련 코드·테스트, 필요 시 해당 계약 문서 |
 | 과거 결정 조사 | DECISIONS의 관련 ID 및 필요한 archive 파일만 |
 

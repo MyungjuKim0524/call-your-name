@@ -126,4 +126,4 @@
 
 ## 배포
 
-- V2 프론트엔드는 별도 Vercel 프로젝트(Root Directory: `frontend`)로 정적 배포한다([D-015](DECISIONS.md)). 실제 프로젝트 생성은 V2-P1-07(`[사용자]`)에서 수행한다.
+- V2 프론트엔드는 별도 Vercel 프로젝트(Root Directory: `frontend`)로 정적 배포한다([D-015](DECISIONS.md)). 실제 프로젝트 생성은 V2-P1-07(`[사용자]`)에서 수행한다. 생성 절차·확인 항목·롤백은 [OPERATIONS](OPERATIONS.md)에 있다.
