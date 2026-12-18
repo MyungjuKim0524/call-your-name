@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 1** (진행 중, [active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). V2-P1-01(D-015)·V2-P1-03(`frontend/` 골격·장면 엔진)·V2-P1-04(새 캐릭터 적용)·V2-P1-05(오두막 S02·첫 방문 S01) 완료. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
+- **V2 Phase 1** (진행 중, [active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). V2-P1-01(D-015)·V2-P1-03(`frontend/` 골격·장면 엔진)·V2-P1-04(새 캐릭터 적용)·V2-P1-05(오두막 S02·첫 방문 S01) 완료, V2-P1-06(E2E·CI) 완료(PR #20 머지 대기). V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,7 +13,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | Phase 1 진행 중 (V2-P1-01·03·04·05 완료, Phase 0 독립 검수 PASS) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | Phase 1 진행 중 (V2-P1-01·03·04·05 완료, V2-P1-06 완료(PR #20), Phase 0 독립 검수 PASS) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료
@@ -42,6 +42,7 @@
 - V2-P1-04 새 캐릭터 적용 완료(2026-12-18): 확정 SVG를 `frontend/`에 통합(`characterSvg.js`·안전 변환기 `svgDom.js`·`characters.css`·`index.html` 공용 defs), 오두막(S02)·장면 플레이어에서 렌더, 이미지 변환(IP-03) 함수. 단위·통합 29/29, 실제 Chrome 수동 확인·좁은 화면 PASS ([ARCHITECTURE](ARCHITECTURE.md), [TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P1-05 오두막(S02)·첫 방문(S01) 완료(2026-12-18): S01(오프닝·이름 입력·기억 선택·오두막/친구 소개·서비스 성격 안내·안전 안내 링크·첫 루틴 연결·건너뛰기), S02 메뉴 6개 및 이름 기억/삭제, 전역 바 "안전 안내"(S09 임시 화면·직전 단계 복귀), S02 외 화면 "오두막으로"·Escape, `gureum_v2_` 저장 키 2종([SECURITY](SECURITY.md)). 구현 후 분리 재검증에서 결함 1건(이름을 비운 채 기억 체크 시 기본 호칭 저장)과 기존 수동 확인 페이지 3개 회귀를 찾아 수정. 단위·통합 35/35, 실제 Chrome 수동 확인 4페이지 PASS(28·24·37·3건) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-15 기기 내 데이터 정책 일부 확정(2026-12-18, 작업은 진행 중): 이름·첫 방문 완료 표시 두 항목의 저장·삭제·서버 미전송을 [SECURITY](SECURITY.md#v2-기기-내-데이터-정책-v2-p0-15-부분-확정)에 기록하고 V2-P1-05 구현과 대조. 나머지 항목은 Phase 2 전 확정
+- V2-P1-06 E2E·CI 완료(2026-12-18, PR #20 머지 대기): Playwright 도입 승인([D-018](DECISIONS.md)), `frontend/tests/e2e/`에 QA01·QA12 자원 해제 자동화. 데스크톱·모바일 에뮬레이션 38/38 PASS(전체 연속 2회), 결함 주입 2종으로 테스트가 실제로 실패함을 확인, `node --test` 35/35 유지. `ci.yml`에 `frontend-tests` job 추가, **GitHub Actions에서 단위·통합 35/35·E2E 38/38 PASS**(러너 Chrome 158, 1회 실행) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-18 S01~S11 화면 목록·이동 경로 완료(2026-12-18): 화면별 진입·나가는 곳, S02 메뉴 진입·복귀, 모든 화면 전역 바의 안전 안내(S09) 진입과 돌아가기 규칙, 결정이 필요한 항목 ([SCREEN_DESIGN](design/SCREEN_DESIGN.md))
 - V2-P0-16 자산 출처·이용 조건 목록 완료(2026-12-18): [RIGHTS](assets/RIGHTS.md)에 그래픽·음원·폰트·라이브러리와 v1 폐기 목록, Gemini 이용 조건·금지된 사용 정책 대조, 수용 항목·재확인 조건 기록
 - 재정의 후 문서 정리: AGENTS R19를 현재 데이터 항목 기준으로 갱신(폐기 기능 용어 제거, 보호 범위 축소 없음), 기획·PRD 절 순서 정리
@@ -49,7 +50,7 @@
 ## 다음 작업
 
 1. [V2-P1-02](tasks/active.md) 실행 환경·배포·롤백 절차 문서 (신규 문서 AGENTS 3.2 계층 등록 승인 후 작성) 및 [V2-P1-07](tasks/active.md) V2용 Vercel 프로젝트 생성 `[사용자]`
-2. [V2-P1-06](tasks/active.md) E2E·CI 연결(Playwright 의존성 승인 필요) → Phase 1 종료 독립 검수(R32)
+2. PR #20 머지와 `frontend-tests` 필수 검사 지정 여부 결정 `[사용자]`(CI를 몇 번 더 본 뒤 권장) → [V2-P1-02·07](tasks/active.md) → Phase 1 종료 독립 검수(R32)
 3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록(초안 2차, 방향 승인·요금 확인 후 확정), V2-P0-09·10(성격·관계·말투 확정 포함)·15(나머지 항목)·17
 4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
 
@@ -76,5 +77,7 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - 캐릭터 그래픽은 Gemini로 생성했고 권리 상태는 `확인(조건)`: 상업 이용 명시 문구·유사 결과 안내·이용 책임 조항은 확인하지 못했고 AI 생성물 보호 범위는 미확인이며 독점 권리를 전제하지 않는다. 수익·상업 배포 시 재확인, 캐릭터를 AI 생성물로 표기해야 한다([RIGHTS](assets/RIGHTS.md) §8)
 - 서비스 제목 「구름에 기대」의 상표(KIPRIS) 확인 NOT RUN. 캐릭터 이름 3종(반짝이·포근이·토닥이)이 기존 캐릭터·상표와 겹치는지도 NOT RUN([RIGHTS](assets/RIGHTS.md) §6 항목 10). 유사 영역 앱 "구름모드 - 감정 기록 일기"와의 혼동 여부 출시 전 재검토 ([CHARACTERS](design/CHARACTERS.md))
 - S09 안전 안내는 V2-P1-05에서 임시 화면(문구·연락처 없음)만 연결됨. 문구·연락처 초안(2차)과 공식 출처 확인(2026-12-18)은 끝났으나 사용자 확정 전이며 구현 전이라 V2를 사용자에게 공개하기 전 확정·반영이 필요함. 109·1577-0199·1388 요금과 1577-0199 운영 시간은 공식 페이지에서 확인하지 못해 문구에 쓰지 않음([SECURITY](SECURITY.md#안전-안내-연락처-출처-v2-p0-06)). 임시 화면·메뉴 설명에 `V2-P0-06`·`Phase 4 연결 예정` 같은 내부 표기가 그대로 보임
+- E2E(V2-P1-06)는 이 PC의 Chrome 첫 기동이 10~30초로 느려 워커 8개에서 시작 단계 시간 초과(4/30)가 났고, 워커 3개·시간 제한 상향으로 38/38 두 번 통과했다. CI 러너(ubuntu-24.04, Chrome 158)에서는 1회 실행에서 38/38 통과(35.9초)했으나 반복 안정성은 미확인이며 재시도(retries)는 쓰지 않는다. 브라우저는 설치된 Chrome에 의존하며 Safari·Firefox는 범위 밖(NOT RUN)
+- V2에 아이콘 자산이 없어 모든 페이지 로드에서 `/favicon.ico` 404가 콘솔 오류로 남는다. E2E는 이 URL만 예외로 두고 다른 콘솔 오류는 실패로 센다. 공개 전에 아이콘 자산(RIGHTS 등록)이 필요함
 - S10 전체 삭제(기기 저장 기록 지우고 첫 방문으로)는 확인 절차 없이 바로 실행됨. 현재 저장 항목이 이름·첫 방문 표시뿐이라 영향은 작지만 편지·기록 저장(Phase 2)이 생기기 전에 확인 단계 여부를 결정해야 함
 - V2 일정 추정이 아직 없음. Phase 1의 실제 소요를 본 뒤 추정

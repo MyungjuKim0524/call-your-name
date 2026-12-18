@@ -1,0 +1,12 @@
+{
+  "name": "gureum-v2-e2e",
+  "private": true,
+  "description": "구름에 기대 V2 브라우저 E2E (V2-P1-06). frontend/ 배포(Vercel Root Directory)에 영향을 주지 않도록 frontend/package.json이 아닌 이 폴더에 둔다.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

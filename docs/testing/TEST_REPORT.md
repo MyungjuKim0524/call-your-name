@@ -9,6 +9,7 @@
 | 2026-12-18 | V2-P1-04 새 캐릭터 적용 (L2) | PASS (단위·통합 29/29, 실제 Chrome 수동 확인, 좁은 화면 3/3), 일부 NOT RUN | 구현 세션과 같은 세션의 확인이며 R32 독립 검수가 아님. Safari·실기기·시스템 reduced-motion·스크린리더·Playwright NOT RUN. 아래 절 참조 |
 | 2026-12-18 | V2-P1-05 오두막(S02)·첫 방문(S01) (L2) | PASS (단위·통합 35/35, 실제 Chrome 수동 확인 4페이지 PASS), 일부 NOT RUN | 구현 세션 확인 + 구현 후 분리 재검증(결함 1건 수정, 기존 수동 페이지 3개 회귀 복구). 둘 다 R32 독립 검수가 아님. Safari·실기기·스크린리더·Playwright NOT RUN. 아래 절 참조 |
 | 2026-12-18 | V2-P0-06 안전 경로·금지어 초안 점검 (L2, 문서) | 초안 점검 PASS, 일부 NOT RUN | 연락처 공식 페이지 본문 확인과 금지어 패턴 자체 점검. 사용자 확정·자동 검사 구현 전이며 R32 독립 검수가 아님. 아래 절 참조 |
+| 2026-12-18 | V2-P1-06 브라우저 E2E(QA01·QA12 자원 해제) (L2) | PASS (로컬 Playwright 38/38 × 연속 2회, `node --test` 35/35, GitHub Actions 38/38·35/35 1회) | 구현 세션 확인이며 R32 독립 검수가 아님. 결함 주입 2종으로 실패 확인. Safari·Firefox·실기기·스크린리더 NOT RUN. 아래 절 참조 |
 
 ## V2 Phase 0 독립 검수 (R32)
 
@@ -161,3 +162,35 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 | 자동 검사 스크립트·CI 연결 | — | NOT RUN | Phase 2 |
 | 이모지 규칙 | — | NOT RUN | 제안만 |
 | `tel:` 링크 동작(모바일·데스크톱) | — | NOT RUN | 결정 항목 |
+
+## V2-P1-06 브라우저 E2E (L2)
+
+- 일자: 2026-12-18. 구현 세션과 같은 세션에서 구현·검증했으며 **R32 독립 검수가 아니다**(L2 작업은 필수 아님, Phase 종료 시 필요).
+- 실행 환경: Windows 11, Node.js `v24.22.3`, npm `11.19.1`, `@playwright/test` `1.65.2`(고정, [D-018](../DECISIONS.md)), Google Chrome `159.0.8154.108`(`channel: "chrome"`, headless, 브라우저 내려받기 없음), 정적 서버는 의존성 없는 `frontend/tests/e2e/server.mjs`(127.0.0.1:4173)
+- 실행: `cd frontend/tests/e2e && npm ci --ignore-scripts && npx playwright test` (워커 3, 재시도 0, 프로젝트 2개: `desktop`=Desktop Chrome, `mobile`=Pixel 7 에뮬레이션)
+- 대상: `frontend/tests/e2e/{playwright.config.mjs,server.mjs,fixtures.mjs,first-visit.spec.mjs,resource-release.spec.mjs}`, `.github/workflows/ci.yml`(`frontend-tests`)
+
+| 항목 | 실행 명령 | 결과 | 상세 |
+| --- | --- | --- | --- |
+| QA01 첫 방문·이름 치환·캐릭터 렌더링 | `npx playwright test first-visit` | PASS (15건 × 2 프로젝트 = 30/30) | 이름 치환·이름 비움 시 `친구`·`<img … onerror>`와 `<b>` 이름이 글자로만 표시되고 20자로 잘리며 `window.__xss` 미실행·`#app-root img` 0개·캐릭터 3종(`role="img"`, `<title>` 반짝이·포근이·토닥이, 크기 20px 초과)·문서 id 중복 0·이름 미기억 시 저장 키는 `gureum_v2_firstVisitDone`뿐·기억 선택 시 재방문 S02 인사·삭제·이름 비운 채 기억 체크 시 미저장(회귀)·건너뛰기 3경로(상단·인라인·Escape)·S01 → S09 → S01 같은 단계 복귀·장면에서 전역 바 S09 후 같은 노드 복귀·320/360/390px 가로 넘침 없음 |
+| 네트워크 미전송(이름) | 같은 파일의 요청 감시 | PASS (2 프로젝트) | 첫 방문 → 이름 입력·기억 → 첫 이야기 → 오두막까지 같은 출처 외 요청 0, GET 이외·본문 있는 요청 0, URL에 이름 없음 |
+| QA12 자원 해제 | `npx playwright test resource-release` | PASS (4건 × 2 = 8/8) | 장면(중단·Escape·건너뛰기·S09 경유) 16회 + 메뉴 화면 5종 4세트 왕복 후 기준선(첫 왕복·메뉴 한 바퀴 뒤)과 문서 수·JS 이벤트 리스너 수·DOM 노드 수(CDP `Memory.getDOMCounters`, GC 후 폴링)·남은 `setInterval`·`setTimeout`·`requestAnimationFrame` 수가 같음. 소리를 켠 채 6회 이탈 후 시작됐으나 끝나지 않은 오실레이터 0, `AudioContext` 1개, 소리 끔 상태에서는 생성 0. 모션 줄임 토글과 시스템 `prefers-reduced-motion: reduce` 에뮬레이션 반영 |
+| 안정성 | 전체 스위트 연속 2회 | PASS 38/38, 38/38 | 소요 3.8분·1.8분(이 PC 기준, Chrome 첫 기동 10~30초). 재시도 없음 |
+| 테스트가 결함을 잡는지(결함 주입) | 일시적으로 코드를 고친 뒤 해당 테스트만 실행, 즉시 원복(`git status` 깨끗) | PASS (두 경우 모두 실패해야 통과) | (A) `firstVisit.js` 인사말을 `innerHTML`로 렌더 → 이름 주입 테스트 2건 FAIL. (B) `ResourceScope.dispose`가 리스너를 해제하지 않음 → 자원 해제 테스트 FAIL(DOM 노드 기대 1582, 실제 11402) |
+| 기존 단위·통합 | `node --test frontend/tests/*.test.mjs` | PASS (35/35) | 변경 없음 |
+| GitHub Actions `frontend-tests` 실행 | PR #20, run 50278917794 | PASS (1회) | `ubuntu-24.04` 러너, Google Chrome `158.0.8127.88`, 단위·통합 35/35, E2E `Running 38 tests using 3 workers` → `38 passed (35.9s)`, skipped 0. `secret-scan`도 PASS. 반복 실행 안정성은 미확인 |
+| Safari·Firefox·실기기 | — | NOT RUN | 이 설정은 Chrome만 대상 |
+| 스크린리더·OS 수준 모션 줄임 설정 | — | NOT RUN | Chrome `reducedMotion` 에뮬레이션만 실행 |
+| 소리 청취 | — | NOT RUN | 노드 생성·종료만 계측, 실제 소리 품질은 확인하지 않음 |
+
+### 발견 사항
+
+- **`/favicon.ico` 404**: V2에 아이콘 자산이 없어 모든 로드에서 콘솔 오류가 난다. 앱은 수정하지 않았고(R05), 테스트 관찰 장치(`fixtures.mjs`)가 이 URL만 예외로 둔다. 공개 전 아이콘 자산(RIGHTS 등록) 필요.
+- **병렬 시작 시간 초과**: 워커를 기본값(8)으로 두자 30건 중 4건이 시작 단계 `page.goto` 30초 시간 초과로 실패했다(앱·테스트 논리와 무관). 워커 3·시간 제한 60초로 조정해 전체 2회 통과했고 재시도는 추가하지 않았다. 첫 실행에서 단순 토글 테스트도 38초가 걸린 적이 있어 환경에 따라 느릴 수 있다.
+- **DOM 노드 일시 증가**: 첫 구현에서 모바일 프로젝트의 노드 수가 반복 후 1200 → 1466으로 읽혀 실패했다. 임시 프로브로 반복 8회·메뉴 9회 모두 1200으로 고정됨(누적 없음)을 확인했고, 분리된 노드가 GC 직후 남은 일시값으로 판단해 GC 2회 + 최대 8초 폴링으로 바꿨다(누수라면 값이 내려오지 않아 실패, 결함 주입 B로 확인).
+- **수동 확인 페이지 유지**: `frontend/tests/manual/*.html` 4개는 제거하지 않았다. E2E가 샘플 경로 A 완주·분기 노드 순서, 캐릭터 필터·이미지 변환(IP-03 12개)·표시 모션 전환을 다루지 않아 제거하면 확인 범위가 줄어든다. 후속 E2E 또는 Phase 2에서 대체한다.
+
+### 한계
+
+- 자원 해제 계측은 페이지에서 `setInterval`·`setTimeout`·`requestAnimationFrame`·오실레이터 생성/종료를 감싸 센 값이며, 장면 엔진 내부 카운터(`getActiveCounts`)와 별개다. 앱 코드가 계측 전에 캡처한 원본 함수를 쓰면 보이지 않는다(현재 `ResourceScope`는 `env.setTimeout` 호출 시점에 바인딩).
+- 대상은 샘플 장면(경로 A)이다. 실제 루틴(Phase 2) 화면이 생기면 같은 방식으로 확장해야 한다.
