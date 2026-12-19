@@ -23,14 +23,18 @@ export function createSafetyGuideScreen() {
       topBar.className = "scene-topbar";
 
       const badge = doc.createElement("span");
-      badge.className = "scene-badge";
+      badge.className = "scene-badge scene-badge--safety";
       badge.textContent = "안전 안내";
 
       const goHomeBtn = doc.createElement("button");
       goHomeBtn.type = "button";
-      goHomeBtn.className = "btn btn-ghost";
+      goHomeBtn.className = "topbar-btn";
       goHomeBtn.dataset.action = "go-home";
-      goHomeBtn.textContent = "오두막으로";
+
+      const goHomePill = doc.createElement("span");
+      goHomePill.className = "topbar-pill";
+      goHomePill.textContent = "오두막으로";
+      goHomeBtn.appendChild(goHomePill);
 
       topBar.appendChild(badge);
       topBar.appendChild(goHomeBtn);

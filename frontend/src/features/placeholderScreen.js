@@ -25,9 +25,13 @@ export function createPlaceholderScreen({ screenId, badge, title, description, i
 
       const goHomeBtn = doc.createElement("button");
       goHomeBtn.type = "button";
-      goHomeBtn.className = "btn btn-ghost";
+      goHomeBtn.className = "topbar-btn";
       goHomeBtn.dataset.action = "go-home";
-      goHomeBtn.textContent = "오두막으로";
+
+      const goHomePill = doc.createElement("span");
+      goHomePill.className = "topbar-pill";
+      goHomePill.textContent = "오두막으로";
+      goHomeBtn.appendChild(goHomePill);
 
       topBar.appendChild(badgeEl);
       topBar.appendChild(goHomeBtn);
@@ -53,7 +57,7 @@ export function createPlaceholderScreen({ screenId, badge, title, description, i
       if (isSettings) {
         const safetyBtn = doc.createElement("button");
         safetyBtn.type = "button";
-        safetyBtn.className = "btn btn-secondary";
+        safetyBtn.className = "btn btn-safety";
         safetyBtn.dataset.action = "open-safety";
         safetyBtn.textContent = "안전 안내";
 

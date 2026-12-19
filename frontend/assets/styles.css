@@ -3,15 +3,25 @@
   --sky-bottom: #f4f9fd;
   --bg-cream: #fffdf8;
   --bg-card: rgba(255, 253, 248, 0.97);
-  --bg-soft: #fff7e0;
-  --bg-safety: #e3f4e8;
+  /* 의미별 시맨틱 색 토큰 (V2-P1-11, 2026-12-20 통일) */
+  --tone-primary: #fcd34d;       /* 핵심 진행 주 CTA */
+  --tone-primary-hover: #fde07a;
+  --tone-action-sub: #fff7e0;    /* 보조·제어·이동 버튼 */
+  --tone-action-hover: #ffefc2;
+  --tone-active: #fde68a;        /* 토글 활성·화자 이름표 */
+  --tone-safety: #e3f4e8;        /* 안전·도움 경로 */
+  --tone-safety-hover: #d2edd9;
+  --tone-location: #e6f0fa;      /* 화면·단계 위치 배지 (구름 하늘 계열) */
+  --tone-info: #f6efe2;          /* 비클릭 서비스 안내·설명 카드 */
+  --bg-soft: var(--tone-action-sub);
+  --bg-safety: var(--tone-safety);
   --bg-badge-pink: #f9c9d4;
-  --bg-nametag: #fde68a;
+  --bg-nametag: var(--tone-active);
   --ink-brown: #3e3636;
   --ink-muted: #594b45;
   --border-strong: #9c7f63;
-  --accent-amber: #fcd34d;
-  --accent-amber-hover: #fde07a;
+  --accent-amber: var(--tone-primary);
+  --accent-amber-hover: var(--tone-primary-hover);
   --room-frame-bg: #3b2314;
   --room-wall-base: #523119;
   --room-wall-line: #2d180c;
@@ -359,13 +369,17 @@ html[data-screen-id="S02"] #app-root {
   height: 32px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  background: var(--bg-nametag);
+  background: var(--tone-location);
   border: 2px solid var(--ink-brown);
   color: var(--ink-brown);
   font-size: 0.875rem;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+}
+
+.scene-badge--safety {
+  background: var(--tone-safety);
 }
 
 .topbar-btn {
@@ -391,7 +405,7 @@ html[data-screen-id="S02"] #app-root {
   height: 32px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  background: #ffffff;
+  background: var(--tone-action-sub);
   border: 2px solid var(--ink-brown);
   box-shadow: 2px 2px 0 var(--ink-brown);
   color: var(--ink-brown);
@@ -403,7 +417,7 @@ html[data-screen-id="S02"] #app-root {
 }
 
 .topbar-btn:hover .topbar-pill {
-  background: var(--bg-soft);
+  background: var(--tone-action-hover);
 }
 
 .topbar-btn:active .topbar-pill {
@@ -1127,28 +1141,26 @@ html[data-screen-id="S02"] #app-root {
 .intro-box,
 .service-notice,
 .notice-card {
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-radius: var(--radius-prop);
-  background: var(--bg-soft);
-  border: 2px solid var(--border-strong);
+  background: var(--tone-info);
+  border: 1.5px solid var(--border-strong);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .intro-box p,
 .service-notice p,
 .notice-card p {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   color: var(--ink-brown);
 }
 
 .first-visit .intro-box {
   padding: 10px 12px;
   gap: 4px;
-  border-width: 1.5px;
-  background: rgba(255, 247, 224, 0.72);
 }
 
 .first-visit .intro-box p {
@@ -1158,8 +1170,6 @@ html[data-screen-id="S02"] #app-root {
 }
 
 .service-notice {
-  background: rgba(255, 253, 248, 0.78);
-  border: 1.5px solid var(--border-strong);
   padding: 8px 12px;
   gap: 4px;
 }
@@ -1376,7 +1386,7 @@ input:focus-visible {
 }
 
 .btn-ghost {
-  background: #ffffff;
+  background: var(--tone-action-sub);
   border: 2px solid var(--ink-brown);
   border-radius: var(--radius-pill);
   box-shadow: 2px 2px 0 var(--ink-brown);
@@ -1386,7 +1396,15 @@ input:focus-visible {
 }
 
 .btn-ghost:hover {
-  background: var(--bg-soft);
+  background: var(--tone-action-hover);
+}
+
+.btn-safety {
+  background: var(--tone-safety);
+}
+
+.btn-safety:hover {
+  background: var(--tone-safety-hover);
 }
 
 .btn-choice {
