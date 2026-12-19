@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 1** (진행 중, [active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). V2-P1-01(D-015)·V2-P1-03(`frontend/` 골격·장면 엔진)·V2-P1-04(새 캐릭터 적용) 완료, V2-P1-05(오두막 S02·첫 방문 S01) 후속 수정 및 로컬 검증 완료, V2-P1-06(E2E·CI) 완료(PR #20 머지). V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
+- **V2 Phase 1 종료(2026-12-20)**, 다음은 Phase 2 착수 준비([active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). Phase 종료 독립 검수(R32) 1차·2차 REVISE → 3차 **PASS**(대상 `3eba924`, PR #25, [TEST_REPORT](testing/TEST_REPORT.md#v2-p1-12-독립-재검수-r32-3차-2026-12-20--pass)). 완료 V2-P1-01·03·04·05·06·07·09·10·11·12, 이관 V2-P1-02(잔여분)·08. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,14 +13,12 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | Phase 1 진행 중 (Phase 1 종료 독립 검수 REVISE, V2-P1-07 배포 독립 검수 PASS, Phase 0 독립 검수 PASS) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | Phase 1 종료(2026-12-20, 종료 독립 검수 3차 PASS, V2-P1-07 배포 독립 검수 PASS), Phase 2 착수 준비. Phase 0 독립 검수 PASS | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
 
-- V2 Phase 1 종료 독립 검수는 **REVISE**다. 지적 사항 4건의 수정과 로컬 검증 결과는 [TEST_REPORT](testing/TEST_REPORT.md#지적-사항-수정-후-로컬-재검증)에 기록했다.
-- 2026-12-20 수정본 독립 재검수(R32, 대상 `bcd9eba`) **REVISE**: 1차 지적 4건 해소, S01 소개 단락 13.44px(최소 14px 미달) 신규 발견([TEST_REPORT](testing/TEST_REPORT.md#수정본-독립-재검수-r32-2026-12-20--revise)).
-- 2026-12-20 V2-P1-12 화면 전체 글자 크기 전수 E2E **구현·로컬 검증 완료, 독립 재검수 대기**: `frontend/tests/e2e/font-size.spec.mjs` 추가(예외 2개만 허용, 기준 14px), 단위 36/36·Playwright 78/78 PASS·결함 주입 2종 검출 후 원복(구현 세션 검증, R32 독립 검수 아님, [TEST_REPORT](testing/TEST_REPORT.md#v2-p1-12-화면-전체-글자-크기-전수-e2e--구현로컬-검증-완료-독립-재검수-대기-2026-12-20)).
+- 2026-12-20 **V2 Phase 1 종료**: 종료 독립 검수(R32) 1차 REVISE(`9b646e3`, 지적 4건 → `04049d3` 수정) → 2차 REVISE(`bcd9eba`, S01 소개 단락 13.44px → 사용자 예외 승인, [SCREEN_DESIGN §6.4](design/SCREEN_DESIGN.md#64-공용-스타일-기준-s01s02장면-화면바-공통)) → V2-P1-12 화면 전체 글자 크기 전수 E2E(`frontend/tests/e2e/font-size.spec.mjs`) 추가 → 3차 **PASS**(`3eba924`, 단위 36/36·Playwright 78/78·독립 결함 주입 3종 검출, [TEST_REPORT](testing/TEST_REPORT.md#v2-p1-12-독립-재검수-r32-3차-2026-12-20--pass)).
 
 - 저장소 폴더·문서 구조 세팅 ([D-001](DECISIONS.md), [D-002](DECISIONS.md), [D-003](DECISIONS.md))
 - V2 배포 구조 결정: 별도 Vercel 프로젝트, v1 무변경 ([D-015](DECISIONS.md), V2-P1-01)
@@ -48,7 +46,7 @@
 - V2-P0-15 기기 내 데이터 정책 일부 확정(2026-12-18, 작업은 진행 중): 이름·첫 방문 완료 표시 두 항목의 저장·삭제·서버 미전송을 [SECURITY](SECURITY.md#v2-기기-내-데이터-정책-v2-p0-15-부분-확정)에 기록하고 V2-P1-05 구현과 대조. 나머지 항목은 Phase 2 전 확정
 - V2-P1-02 운영 문서 작성(2026-12-18, 작업은 진행 중): [OPERATIONS](OPERATIONS.md) 신설·AGENTS 3.2 계층 등록(L3 운영, 사용자 승인). 생성 전 v1 기준값 측정(응답 SHA-256이 저장소 `index.html`과 일치)
 - V2-P1-07 V2 Vercel 프로젝트 생성 및 R32 독립 검수 완료. v1 응답 기준값 일치·V2 배포 파일의 대상 커밋 일치·저장소 루트 파일 404·기본 브라우저 동선 확인 ([OPERATIONS §5](OPERATIONS.md#5-v2-vercel-프로젝트-생성-v2-p1-07-사용자-수행), [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-1-종료-독립-검수-r32))
-- V2-P1-09 오두막 배경 구현·자동 검증 완료(2026-12-19, 작업은 진행 중): 순수 CSS 배경(판자 벽·램프·벽난로, 외부 자산 없음)·모션 줄임 시 정지, 전체 E2E 54/54·단위 35/35 PASS. 사용자 육안·연상 확인 대기 ([TEST_REPORT](testing/TEST_REPORT.md))
+- V2-P1-09 오두막 배경 완료(2026-12-20): 순수 CSS 배경(판자 벽·램프·벽난로, 외부 자산 없음)·모션 줄임 시 정지, 사용자 연상 점검 확인([RIGHTS §1](assets/RIGHTS.md#1-그래픽)), 운영 배포본 배경 확인(1차 R32), 320px 장면 넘침 수정·재검수 해소 ([TEST_REPORT](testing/TEST_REPORT.md))
 - V2-P1-10 S02 UI 방향 확정(2026-12-19, 후속 확인 6건도 처리): 시안 4종을 실제 Chrome으로 비교·측정하고 사용자가 "구름 배경 + 위 흰 바 + 방 80%"를 확정([D-021](DECISIONS.md), [SCREEN_DESIGN §6](design/SCREEN_DESIGN.md), [TEST_REPORT](testing/TEST_REPORT.md)). 제품 코드 변경 없음
 - V2-P1-11 UI 개편 적용 완료(2026-12-20, 사용자 육안 확인·승인 완료): D-021(육안 검수 6차례 개정 포함) 구성(구름 하늘·전역 바 자체 SVG 스피커/모션 아이콘·S02 전용 설정 버튼·320px 한 줄 바·방 80% 정중앙 배치·벽난로 순수 배경화 및 `그냥 쉬러 왔어(S05)` 고민 선택지 이동·발화 순백 말풍선·전 화면 역할 칩 제거·S01 중복 제거 및 3단 위계·장면 버튼 재배치·5역할 시맨틱 색 통일·개발 표기 제거) 적용. 단위 **36/36**, 전체 Playwright E2E **70/70 PASS**(재시도 0), 캡처 8장(`docs/assets/screenshots-v2/v2-p1-11-*.png`) ([DECISIONS D-021](DECISIONS.md#ui-개편-적용-및-사용자-육안-검수-개정-d-021--v2-p1-11-2026-12-20), [SCREEN_DESIGN §6.4](design/SCREEN_DESIGN.md), [TEST_REPORT](testing/TEST_REPORT.md))
 - V2-P1-06 E2E·CI 완료(2026-12-18, PR #20 머지): Playwright 도입 승인([D-018](DECISIONS.md)), `frontend/tests/e2e/`에 QA01·QA12 자원 해제 자동화. 데스크톱·모바일 에뮬레이션 38/38 PASS(전체 연속 2회), 결함 주입 2종으로 테스트가 실제로 실패함을 확인, `node --test` 35/35 유지. `ci.yml`에 `frontend-tests` job 추가, **GitHub Actions에서 단위·통합 35/35·E2E 38/38 PASS**(러너 Chrome 158, 1회 실행) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
@@ -58,8 +56,8 @@
 
 ## 다음 작업
 
-1. V2 Phase 1 종료 독립 검수(R32, 대상 `9b646e3`) **REVISE**. 발견 사항과 재검수 기준은 [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-1-종료-독립-검수-r32). V2-P1-07(L3)은 **PASS**.
-2. 수정본 재검수(대상 `bcd9eba`) **REVISE**. S01 소개 단락(`.first-visit .intro-box p` 0.84rem)은 사용자가 14px 기준의 예외로 승인했다(2026-12-20, [SCREEN_DESIGN §6.4](design/SCREEN_DESIGN.md#64-공용-스타일-기준-s01s02장면-화면바-공통), D-021 개정 9단계). V2-P1-12(화면 전체 글자 크기 전수 E2E)는 **구현·로컬 검증 완료, 독립 재검수 대기**다(구현 세션 검증, R32 독립 검수 아님). 남은 일: 별도 세션에서 V2-P1-12 테스트와 diff를 대조해 독립 재검수한다. 통과 후 push·머지 여부, Phase 1 종료, 첫 일정 추정을 사용자와 정한다. V2-P1-09의 사용자 연상 점검과 미리보기 확인 기록, CI 필수 검사 지정 결정은 [active.md](tasks/active.md) 참조.
+1. **V2 일정 첫 추정**(D-019 (A) Phase 1 닫기 항목, Phase 1 종료 후 첫 작업으로 이관): Phase 0·1의 실제 소요(2026-12-17 ~ 12-20)를 근거로 Phase 2~5 추정
+2. Phase 2 착수: [D-019](DECISIONS.md) (B) 임시 콘텐츠 1세트로 루틴 0~5단계·편지·기기 저장·안전 경로 연결을 먼저 구현. `[사용자]` 결정 남음: `frontend-tests` CI 필수 검사 지정(D-008)
    - 진행 방식: [D-019](DECISIONS.md)(Phase 2는 임시 콘텐츠로 흐름 먼저, Phase 3 선행 조사 V2-P0-19·20·26 지금 착수·구현은 점검선 1 이후)
 3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록(초안 2차, 방향 승인·요금 확인 후 확정), V2-P0-09·10(성격·관계·말투 확정 포함)·15(나머지 항목)·17
 4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
@@ -68,7 +66,7 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 
 ## 차단 요소
 
-- Phase 1 종료는 수정본 재검수 REVISE로 보류 중이다. S01 소개 단락 13.44px는 사용자 예외 승인을 받았고, V2-P1-12(글자 크기 전수 E2E)는 구현·로컬 검증을 마쳐 별도 세션 독립 재검수 대기 중이다. 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
+- 없음. Phase 1 종료(2026-12-20). 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
 
 ## 미해결 위험
 
@@ -96,4 +94,4 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - V2에 아이콘 자산이 없어 모든 페이지 로드에서 `/favicon.ico` 404가 콘솔 오류로 남는다. E2E는 이 URL만 예외로 두고 다른 콘솔 오류는 실패로 센다. 공개 전에 아이콘 자산(RIGHTS 등록)이 필요함
 - S10 전체 삭제(기기 저장 기록 지우고 첫 방문으로)는 확인 절차 없이 바로 실행됨. 현재 저장 항목이 이름·첫 방문 표시뿐이라 영향은 작지만 편지·기록 저장(Phase 2)이 생기기 전에 확인 단계 여부를 결정해야 함
 - V2 일정 추정이 아직 없음. Phase 1의 실제 소요를 본 뒤 추정
-- UI 개편(D-021, V2-P1-11)은 실제 Chrome 렌더링에서 대비(8.16~11.76:1)·경계(9.12~11.76:1)·44px 터치 영역·320×568 한 줄 바 및 비겹침·모션 줄임을 모두 실측 통과하고 사용자 육안 확인을 마쳤으며 새 CSS/인라인 SVG 그래픽은 [RIGHTS](assets/RIGHTS.md)에 등록했다. 남은 항목: Safari·Firefox·실기기·스크린리더·OS 모션 줄임 NOT RUN, 수동 확인 HTML 4종(`frontend/tests/manual/*.html`)은 이번 변경에 맞춰 갱신·실행하지 않음(NOT RUN)
+- UI 개편(D-021, V2-P1-11)은 실제 Chrome 렌더링에서 대비(8.16~11.76:1)·경계(9.12~11.76:1)·44px 터치 영역·320×568 한 줄 바 및 비겹침·모션 줄임을 모두 실측 통과하고 사용자 육안 확인을 마쳤으며 새 CSS/인라인 SVG 그래픽은 [RIGHTS](assets/RIGHTS.md)에 등록했다. 수동 확인 HTML 4종은 R32 지적 수정 후 갱신·실행해 PASS(24/37/31/3). 글자 크기는 V2-P1-12 전수 E2E가 예외 2개(하단 고지, S01 소개 단락 13.44px — 사용자 승인) 외 14px 이상을 강제한다. 남은 항목: Safari·Firefox·실기기·스크린리더·OS 모션 줄임 NOT RUN, 우편함 `새 답장` 배지는 Phase 1에서 항상 숨김이라 글자 크기 미측정(Phase 2에서 표시 상태로 재측정)

@@ -14,6 +14,7 @@
 | 2026-12-20 | V2 Phase 1 종료 독립 검수 (R32) | **REVISE**, V2-P1-07(L3) **PASS** | 대상 `9b646e3`. 로컬·CI 자동 테스트 통과, 운영 배포 분리 확인. 320px 장면 넘침 등 수정 필요 |
 | 2026-12-20 | V2 Phase 1 수정본 독립 재검수 (R32) | **REVISE** | 대상 `bcd9eba`(수정 `04049d3`). 1차 지적 4건 해소 확인, S01 소개 단락 13.44px(최소 14px 미달) 신규 발견. 아래 재검수 절 참조 |
 | 2026-12-20 | V2-P1-12 화면 전체 글자 크기 전수 E2E (L2) | 구현·로컬 검증 완료(단위 36/36, E2E 78/78, 결함 주입 2종 검출), 독립 재검수 대기 | 구현 세션 검증이며 R32 독립 검수가 아님. R32 재검수·GitHub Actions·Safari·Firefox·실기기 NOT RUN. 아래 절 참조 |
+| 2026-12-20 | V2 Phase 1 V2-P1-12 독립 재검수 (R32, 3차) | **PASS** → V2-P1-12·Phase 1 DONE | 대상 `3eba924`(기준 `facece5`). 제품 코드는 `bcd9eba` 이후 무변경이라 2차 재검수 결과 재사용. 단위 36/36, E2E 78/78, 독립 결함 주입 3종 검출. 아래 절 참조 |
 
 ## V2 Phase 1 종료 독립 검수 (R32)
 
@@ -103,6 +104,29 @@
 | 결함 주입 ② (예외 목록에서 소개 단락 제거) | `font-size.spec.mjs` `FONT_SIZE_EXCEPTIONS`에서 `.first-visit .intro-box p` 임시 제거 후 `font-size.spec.mjs` 실행 | **4/4 FAIL (검출 확인 후 원복)** | `[S01(intro) @ 320×568·390×844] div.intro-box > p: 13.44px` 2건(`"이 오두막은 하루 끝에 잠"`, `"오두막을 지키는 강아지 친"`) 검출. 원복 후 `font-size.spec.mjs` 4/4 PASS 재확인. |
 
 - **NOT RUN:** R32 독립 재검수(별도 세션), GitHub Actions CI(미푸시), 수정본 운영 배포·운영 스모크, Safari·Firefox·실기기·스크린리더·OS 모션 줄임.
+
+### V2-P1-12 독립 재검수 (R32, 3차, 2026-12-20) — PASS
+
+- 대상 커밋 `3eba924`(브랜치 `MyungjuKim0524/Test-plus` → 검수 브랜치 `MyungjuKim0524/Phase1-check4`로 fast-forward, PR #25). 대조 diff `git diff facece5 3eba924`. 구현 세션(`Test-plus`)·1차·2차 검수 세션과 분리된 세션에서 수행했다. 검수 중 제품 코드·테스트 소스를 수정하지 않았다(결함 주입은 실행 후 원복, `git status` 깨끗함 확인).
+- 대조 기준: [active V2-P1-12 수용 기준](../tasks/active.md), 2차 재검수 발견 1과 후속 조건(위 절), [SCREEN_DESIGN §6.4](../design/SCREEN_DESIGN.md#64-공용-스타일-기준-s01s02장면-화면바-공통) 예외 목록 2개, [DECISIONS D-021 개정](../DECISIONS.md#ui-개편-적용-및-사용자-육안-검수-개정-d-021--v2-p1-11-2026-12-20) 9단계.
+- 환경: Windows 11 / Node v24.22.3 / Chrome 159.0.8154.108 / Playwright 1.65.2(D 드라이브 npm 캐시에서 `npm ci --offline --ignore-scripts --no-audit --no-fund`).
+
+| 확인 | 결과 | 재현 및 근거 |
+| --- | --- | --- |
+| 변경 범위 | **PASS** | `facece5..3eba924`는 `frontend/tests/e2e/font-size.spec.mjs` 신규와 문서 4개뿐. `git diff bcd9eba 3eba924 -- frontend/src frontend/assets frontend/index.html .github` 비어 있음 → 2차 재검수의 제품 코드 결과(1차 지적 4건 해소, 320·360px 전 화면 가로 넘침 없음 등)를 그대로 재사용. 루트 `index.html`·`docs/archive/v1/`·`supabase/`·CI 설정 변경 없음, 새 의존성 없음. |
+| 수용 기준 대조 | **PASS** | 기준 정확히 14px(`MIN_FONT_SIZE_PX = 14`, `fontSize >= 14`), 예외는 SCREEN_DESIGN §6.4와 같은 2개(`.app-footer`, `.first-visit .intro-box p`)를 요소 단위 `el.matches`로만 허용(하위 요소로 번지지 않음). 대상 화면은 실제 라우트(`main.js`: S01·S02·S04-sample·S05·S08·S09·S10·S11)와 S01 두 단계, 샘플 시나리오 전 노드(welcome·ask·worry-choice·a-encourage-1·a-encourage-2·outro, 말하기 어려움 → outro, 쉬어가기 → S05), S02 이름 패널 열림까지 모두 포함. 폭 320×568·390×844 × desktop·mobile. 실패 메시지에 화면 ID·폭·선택자·실측 크기·글자 앞 14자 포함. 제외 규칙(비가시·`.sr-only`·SVG 내부)은 화면에 그려지는 본문을 빼지 않는다. |
+| 단위·통합 | **36/36 PASS** | `node --test frontend/tests/*.test.mjs` |
+| Playwright 전체 | **78/78 PASS** | `frontend/tests/e2e/`에서 `CI=1 node node_modules/@playwright/test/cli.js test`, 재시도 0, 45.4초. 신규 `font-size.spec.mjs` 4건 포함. |
+| 독립 결함 주입(구현 세션과 다른 위치) | **3/3 검출** | `styles.css` 끝에 규칙을 임시로 덧붙이고 `font-size.spec.mjs` 실행 → 원복(`git checkout`) 후 변경 0줄 확인. R1 `.placeholder-screen .notice-card p` 0.8rem → `[S05 @ 320×568·390×844] div.notice-card > p: 12.8px` 4/4 FAIL. R2 `.btn-choice` **13.9px** → `[S04-sample(worry-choice)] button.btn.btn-choice: 13.9px` 선택지 3개 4/4 FAIL(13.9 허용 없음 확인). R3 `.safety-screen` 본문만 0.8rem → `[S09] div.notice-card > p: 12.8px` 4/4 FAIL(마지막 루프 화면까지 검사가 닿음). 원복 후 `font-size.spec.mjs` 4/4 PASS. |
+
+**발견 사항(비차단)**
+
+1. 우편함 `새 답장 N` 배지(`.prop-badge`, 0.875rem = 14px)는 Phase 1에서 개수가 항상 0이라 숨겨져 있어 전수 검사가 실제로 측정하지 못한다. Phase 2에서 답장이 생기면 배지가 보이는 상태로 이 검사를 돌려야 한다.
+2. `::before`·`::after`의 CSS `content` 글자는 측정 대상이 아니다. 현재 화면에 글자를 넣는 의사 요소는 쓰지 않아 영향은 없다.
+
+**판정 PASS.** 2차 재검수 발견 1(S01 소개 단락 13.44px)은 사용자 예외 승인 + 이를 강제하는 전수 회귀 검사로 조건을 충족했다. 1차·2차 결과와 합쳐 **V2 Phase 1 종료 독립 검수 PASS**로 판정하며 V2-P1-12를 DONE으로 올린다.
+
+**NOT RUN** 이 PR의 GitHub Actions 결과와 Vercel 미리보기·머지 후 운영 반영 확인은 이 절 작성 시점에 아직 없다(PR #25 머지 단계에서 확인), Safari·Firefox·실기기·스크린리더·OS 모션 줄임, V2 일정 첫 추정(D-019 (A), Phase 1 종료 후 첫 작업으로 이관).
 
 ## V2 Phase 0 독립 검수 (R32)
 
