@@ -18,7 +18,7 @@ export function createFirstVisitScreen() {
       let draftName =
         typeof params.draftName === "string"
           ? params.draftName
-          : state.get("userName") === DEFAULT_USER_NAME
+          : state.get("userName") === DEFAULT_USER_NAME && !state.get("rememberName")
             ? ""
             : state.get("userName");
       let rememberName =
@@ -71,13 +71,13 @@ export function createFirstVisitScreen() {
 
       const commitNamePreference = () => {
         const normalized = normalizeUserName(draftName);
+        const shouldRemember = rememberName && draftName.trim().length > 0;
         state.set({
           userName: normalized,
-          rememberName,
+          rememberName: shouldRemember,
         });
         if (store) {
-          // 기본 호칭('친구')은 사용자가 입력한 이름이 아니므로 저장하지 않는다(SECURITY V2 기기 내 데이터 정책).
-          if (rememberName && normalized !== DEFAULT_USER_NAME) {
+          if (shouldRemember) {
             store.set(STORAGE_KEYS.USER_NAME, normalized);
           } else {
             store.remove(STORAGE_KEYS.USER_NAME);
