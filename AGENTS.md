@@ -59,7 +59,7 @@
 | L4 검증 계획 | `docs/testing/TEST_PLAN.md` | 테스트 범위, 방법, 수용 기준 및 검증 전략 |
 | L4 검증 결과 | `docs/testing/TEST_REPORT.md` | 실제 실행 결과, 환경, 실패·미실행 항목 및 근거 |
 | L5 이력 | `docs/archive/v1/`, `v2/`, `v3/` | 완료된 Phase의 상세 기록 및 과거 자료 |
-| L5 참고 자료 | `docs/assets/handwritten/`, `screenshots/` | 콘티, 캐릭터 시트, 화면 참고 이미지 |
+| L5 참고 자료 | `docs/assets/handwritten/`, `screenshots/`, `research/` | 콘티, 캐릭터 시트, 화면 참고 이미지, 외부 조사 자료(요구사항·결정의 근거가 아니며 채택 내용은 design·DECISIONS로 옮긴다) |
 
 - 문서별 책임을 유지한다. 동일한 내용을 여러 문서에 복제하지 말고 경로·작업 ID·결정 ID로 연결한다.
 - CURRENT_STATE는 프로젝트 전체의 현재 상태 요약, active는 현재 실행 단위의 상세 상태다.
