@@ -6,7 +6,8 @@ import { test, expect, screen, startAsReturningVisitor } from "./fixtures.mjs";
 async function installProbes(page) {
   await page.addInitScript(() => {
     const live = { intervals: new Set(), timeouts: new Set(), rafs: new Set() };
-    const audio = { contexts: 0, contextsClosed: 0, oscillators: 0, oscillatorsEnded: 0 };
+    const audio = { contexts: 0, contextsClosed: 0, oscillators: 0, oscillatorsStopped: 0, oscillatorsEnded: 0, lastStopAt: 0 };
+    const stoppedOscillators = new WeakSet();
     window.__probe = { live, audio };
 
     const nativeSetInterval = window.setInterval.bind(window);
@@ -60,10 +61,21 @@ async function installProbes(page) {
       const nativeCreateOsc = Ctx.prototype.createOscillator;
       Ctx.prototype.createOscillator = function (...args) {
         const osc = nativeCreateOsc.apply(this, args);
+        window.__probe.ctx = this;
         audio.oscillators += 1;
         osc.addEventListener("ended", () => {
           audio.oscillatorsEnded += 1;
         });
+        // 앱이 stop()을 불렀는지(앱의 책임). ended는 오디오 장치가 정상일 때만 오므로 별도로 센다.
+        const nativeStop = osc.stop.bind(osc);
+        osc.stop = (...stopArgs) => {
+          if (!stoppedOscillators.has(osc)) {
+            stoppedOscillators.add(osc);
+            audio.oscillatorsStopped += 1;
+          }
+          if (typeof stopArgs[0] === "number") audio.lastStopAt = Math.max(audio.lastStopAt, stopArgs[0]);
+          return nativeStop(...stopArgs);
+        };
         return osc;
       };
       const nativeClose = Ctx.prototype.close;
@@ -189,13 +201,33 @@ test.describe("QA12 자원 해제", () => {
       await expect(screen(page, "S02")).toBeVisible();
     }
 
-    // 정지된 오실레이터의 ended 이벤트가 오도록 짧게 기다린다.
+    // 앱의 책임: 만든 오실레이터마다 stop()을 불렀다. 장치와 무관하게 결정적으로 검사한다.
     await expect
-      .poll(() => page.evaluate(() => window.__probe.audio.oscillators - window.__probe.audio.oscillatorsEnded), {
-        message: "생성됐지만 끝나지 않은 오실레이터",
+      .poll(() => page.evaluate(() => window.__probe.audio.oscillators - window.__probe.audio.oscillatorsStopped), {
+        message: "stop()이 호출되지 않은 오실레이터",
         timeout: 3000,
       })
       .toBe(0);
+
+    // ended 이벤트는 오디오 시계가 정지 시각을 지나야 온다. 헤드리스 Chrome에서 오디오 장치·렌더러가 멈추면
+    // (같은 현상이 수정 전 main에서도 8회 중 2회 재현됨, TEST_REPORT) 시계가 멈춰 ended가 오지 않는다.
+    // 시계가 정지 시각을 지났는데도 ended가 안 온 경우만 앱 결함으로 보고, 시계가 멈춘 경우는 환경 문제로 기록한다.
+    const unfinished = () => page.evaluate(() => window.__probe.audio.oscillators - window.__probe.audio.oscillatorsEnded);
+    const clockPassed = () =>
+      page.evaluate(() => {
+        const { ctx, audio } = window.__probe;
+        return ctx.state === "running" && ctx.currentTime > audio.lastStopAt + 0.1;
+      });
+    const deadline = Date.now() + 4000;
+    while ((await unfinished()) !== 0 && Date.now() < deadline) await page.waitForTimeout(100);
+    if ((await unfinished()) !== 0) {
+      if (await clockPassed()) {
+        expect(await unfinished(), "시계가 정지 시각을 지났는데 끝나지 않은 오실레이터").toBe(0);
+      }
+      test.info().annotations.push({ type: "환경", description: "오디오 시계 정지로 ended 검사 건너뜀" });
+    }
+    // 오디오 장치 오류 메시지는 환경 문제로 보고 앱 오류 목록에서 뺀다. 그 밖의 오류는 그대로 실패로 센다.
+    const DEVICE_ERROR = /AudioContext encountered an error from the audio device/;
 
     const audio = await page.evaluate(() => window.__probe.audio);
     test.info().annotations.push({ type: "오디오 계측", description: JSON.stringify(audio) });
@@ -211,6 +243,8 @@ test.describe("QA12 자원 해제", () => {
     await page.keyboard.press("Escape");
     await expect(screen(page, "S02")).toBeVisible();
     expect((await page.evaluate(() => window.__probe.audio)).oscillators, "소리 끔 상태에서 생성 없음").toBe(before);
+    // 장치 오류가 검사 이후에 뒤늦게 알려진 경우도 같은 환경 문제로 본다(앱 오류는 그대로 남아 실패한다).
+    pageErrors.splice(0, pageErrors.length, ...pageErrors.filter((e) => !DEVICE_ERROR.test(e)));
   });
 
   test("모션 줄임을 켜면 문서 상태와 버튼 표시가 바뀐다 (COMMON-02)", async ({ page, pageErrors }) => {

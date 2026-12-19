@@ -7,6 +7,7 @@
   --border-warm: #d9c5ae;
   --accent-amber: #d89b52;
   --accent-amber-dark: #b97d35;
+  --accent-amber-hover: #e6b373;
   --focus-ring: #5a7fb8;
   --radius-lg: 20px;
   --radius-md: 12px;
@@ -121,29 +122,92 @@ body {
   font-size: 0.95rem;
 }
 
+/*
+ * 오두막 장면 배경 (V2-P1-09). 외부 이미지 없이 CSS만으로 그린다(자체 제작, RIGHTS §1).
+ * S01 소개·S02·장면 화면이 모두 이 무대를 쓴다. 글자는 무대 안에 두지 않고, 캐릭터 이름·역할은 크림색 칩으로 대비를 지킨다.
+ * 구성: 나무 판자 벽 + 천장 전구(::before) + 난로(::after) + 바닥. 난로 깜빡임만 움직이며 모션 줄임에서 멈춘다.
+ */
 .character-stage {
+  --wall-base: #ecd5b0;
+  --wall-line: #d9bb8f;
+  --floor: #bd9063;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: stretch;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 12px;
+  padding: 74px 12px 40px;
   border-radius: var(--radius-md);
-  background: #f9f2e6;
+  background:
+    linear-gradient(to top, var(--floor) 0, var(--floor) 26px, #a97b50 26px, #a97b50 29px, transparent 29px),
+    radial-gradient(ellipse 60% 55% at 50% 0, rgba(255, 238, 170, 0.75), rgba(255, 238, 170, 0) 70%),
+    repeating-linear-gradient(to bottom, var(--wall-base) 0, var(--wall-base) 41px, var(--wall-line) 41px, var(--wall-line) 44px);
+  box-shadow: inset 0 0 46px rgba(110, 66, 40, 0.28);
+}
+
+/* 천장 전구: 줄 + 갓 + 전구와 번지는 빛 */
+.character-stage::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 86px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 41px, #fff7cf 0, #fff7cf 7px, rgba(255, 232, 150, 0.9) 9px, rgba(255, 232, 150, 0) 44px),
+    radial-gradient(ellipse 22px 12px at 50% 24px, #c98a3e 0, #c98a3e 55%, #a86f2c 85%, rgba(168, 111, 44, 0) 100%),
+    linear-gradient(#7a5a3c, #7a5a3c) 50% 0 / 3px 16px no-repeat;
+}
+
+/* 난로: 오른쪽 아래 구석. 아치 틀 + 타는 불빛 */
+.character-stage::after {
+  content: "";
+  position: absolute;
+  right: 2%;
+  bottom: 22px;
+  width: 70px;
+  height: 60px;
+  z-index: -1;
+  pointer-events: none;
+  border: 5px solid #7a4a2c;
+  border-bottom-width: 0;
+  border-radius: 40px 40px 4px 4px;
+  background:
+    radial-gradient(ellipse 15px 24px at 50% 100%, #fff6c9 0, #fff6c9 38%, rgba(255, 206, 96, 0.95) 62%, rgba(255, 206, 96, 0) 100%),
+    radial-gradient(ellipse 30px 36px at 50% 100%, #f59a3a 0, #e8742a 60%, rgba(232, 116, 42, 0) 100%),
+    #3d2113;
+  box-shadow: 0 0 30px 10px rgba(255, 170, 70, 0.3);
+  animation: hearth-flicker 1.9s ease-in-out infinite;
+}
+
+@keyframes hearth-flicker {
+  0%, 100% { filter: brightness(1); }
+  45% { filter: brightness(1.16); }
+  70% { filter: brightness(0.94); }
 }
 
 .character-card {
+  position: relative;
   flex: 0 1 140px;
   min-width: 112px;
-  padding: 12px 10px;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  border: 1.5px solid var(--border-warm);
+  padding: 4px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   text-align: center;
+}
+
+.character-name,
+.character-role {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.94);
 }
 
 .character-name {
@@ -241,20 +305,22 @@ body {
   border-color: var(--ink-brown);
 }
 
-.cabin-menu-btn--primary {
+/* 주 메뉴 버튼: 파일 뒤쪽의 `.btn`(흰 배경)에 덮이지 않도록 클래스 두 개로 우선순위를 높인다.
+   글자는 흰색이 아니라 갈색이다(흰 글자/호박색 대비 2.41:1 → 갈색 5.07:1, WCAG AA 4.5:1 이상). */
+.cabin-menu-btn.cabin-menu-btn--primary {
   grid-column: 1 / -1;
   background: var(--accent-amber);
-  color: #ffffff;
+  color: var(--ink-brown);
   border-color: var(--accent-amber-dark);
 }
 
-.cabin-menu-btn--primary:hover {
-  background: var(--accent-amber-dark);
+.cabin-menu-btn.cabin-menu-btn--primary:hover {
+  background: var(--accent-amber-hover);
   border-color: var(--accent-amber-dark);
 }
 
 .cabin-menu-btn--primary .cabin-menu-desc {
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--ink-brown);
 }
 
 .cabin-menu-title {
@@ -424,14 +490,15 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
+/* 흰 글자/호박색은 대비 2.41:1이라 갈색 글자로 바꿨다(5.07:1). hover는 더 밝은 호박색(6.43:1). */
 .btn-primary {
   background: var(--accent-amber);
-  color: #ffffff;
+  color: var(--ink-brown);
   border-color: var(--accent-amber-dark);
 }
 
 .btn-primary:hover {
-  background: var(--accent-amber-dark);
+  background: var(--accent-amber-hover);
 }
 
 .btn-secondary {
@@ -470,6 +537,9 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .character-stage::after {
+    animation: none;
+  }
   .dialogue-card {
     transition: none;
   }
@@ -477,6 +547,10 @@ input:focus-visible {
     opacity: 1;
     transform: none;
   }
+}
+
+html[data-reduced-motion="true"] .character-stage::after {
+  animation: none;
 }
 
 html[data-reduced-motion="true"] .dialogue-card {
