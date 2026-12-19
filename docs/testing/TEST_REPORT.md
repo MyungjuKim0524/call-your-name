@@ -11,6 +11,45 @@
 | 2026-12-18 | V2-P0-06 안전 경로·금지어 초안 점검 (L2, 문서) | 초안 점검 PASS, 일부 NOT RUN | 연락처 공식 페이지 본문 확인과 금지어 패턴 자체 점검. 사용자 확정·자동 검사 구현 전이며 R32 독립 검수가 아님. 아래 절 참조 |
 | 2026-12-18 | V2-P1-06 브라우저 E2E(QA01·QA12 자원 해제) (L2) | PASS (로컬 Playwright 38/38 × 연속 2회, `node --test` 35/35, GitHub Actions 38/38·35/35 1회) | 구현 세션 확인이며 R32 독립 검수가 아님. 결함 주입 2종으로 실패 확인. Safari·Firefox·실기기·스크린리더 NOT RUN. 아래 절 참조 |
 | 2026-12-18 | V2-P1-07 V2 Vercel 프로젝트 배포 확인 (L3, 진행 중) | PASS(에이전트 확인 + 사용자 확인 3건), R32 독립 검수 대기 | 구현 세션 확인이며 독립 검수가 아님. 배포 주소 대상 브라우저 흐름은 일회성 스크립트(저장소 미포함). 상세는 [OPERATIONS §5.4](../OPERATIONS.md) |
+| 2026-12-20 | V2 Phase 1 종료 독립 검수 (R32) | **REVISE**, V2-P1-07(L3) **PASS** | 대상 `9b646e3`. 로컬·CI 자동 테스트 통과, 운영 배포 분리 확인. 320px 장면 넘침 등 수정 필요 |
+
+## V2 Phase 1 종료 독립 검수 (R32)
+
+- 대상 커밋: `9b646e38d12f14931a51b7bfa70c0903ef51bf76` (PR #24 머지, 검수 시작 시 로컬 `origin/main`과 일치). Phase 0 종료 커밋 `a1294da`부터의 diff와 PR #20 이후 테스트 변경을 비교했다.
+- 범위: [PRD §4·§5·§7·§8](../planning/PRD_V2.md), [active Phase 1 완료 기준](../tasks/active.md#1-v2-phase-1-모듈화장면-엔진새-캐릭터오두막), D-004·D-015·D-018·D-019·D-021, [화면 설계 L01~L13](../design/SCREEN_DESIGN.md), [인터랙션 설계 X01~X08](../design/INTERACTION_DESIGN.md), [기기 내 데이터 정책](../SECURITY.md), [운영 §5.3](../OPERATIONS.md#53-생성-후-확인-모두-통과해야-v2-p1-07-완료). 구현 세션과 분리한 검수에서 원본 기준, 코드 및 실행 결과를 직접 대조했다.
+- **판정: Phase 1 REVISE, V2-P1-07(L3) PASS.** Phase 1 종료 보류. 후속 Phase의 전체 루틴·편지·실제 안전 안내 콘텐츠는 각 작업의 검증 대상으로 남긴다.
+
+### 실행 결과
+
+| 항목 | 결과 및 근거 |
+| --- | --- |
+| 변경 범위 | **PASS.** `git diff --check a1294da HEAD` 이상 없음. Phase 1 diff에서 루트 `index.html`·`docs/archive/v1/`·`supabase/` 및 v1 배포 설정 파일 변경 없음. |
+| 로컬 단위·통합 | **36/36 PASS.** Windows, Node v24.22.3, `node --test frontend/tests/*.test.mjs`. 샌드박스의 자식 프로세스 실행 제한(`spawn EPERM`)은 동일 파일을 `--test-isolation=none`으로 실행해 36/36 확인한 후, 별도 실행 권한으로 원래 명령을 재실행해 해소했다. |
+| 로컬 브라우저 E2E | **70/70 PASS**, 재시도 0. 기존 D 드라이브 npm 캐시로 `npm ci --offline --ignore-scripts --no-audit --no-fund`를 실행했다. `frontend/tests/e2e/`에서 `node node_modules/@playwright/test/cli.js test` (Chrome 159.0.8154.108, desktop·Pixel 7 에뮬레이션, 워커 3). QA01 일반 이름 입력·기억/삭제·이름 미전송·캐릭터 렌더, QA12 자원 정리·소리·모션, S05 자리 왕복 포함. `ended` 이벤트 검사는 기존 명세에서 오디오 시계 정지 시 생략 가능한 조건부 검사다. 이번 실행의 개별 오디오 주석은 미수집. |
+| GitHub Actions | **PASS.** 대상 SHA의 main push [CI #50511407987](https://github.com/MyungjuKim0524/call-your-name/actions/runs/50511407987)에서 `secret-scan` 및 `frontend-tests` 성공. 러너 로그에서 체크아웃 SHA, 단위·통합 36/36, Chrome 158.0.8127.88, Playwright 70/70을 확인했다. |
+| 기존 수동 확인 HTML 4종 | **2종 PASS, 2종 FAIL.** 로컬 정적 서버에서 각 페이지를 독립 Chrome 컨텍스트로 열어 결과 DOM을 확인했다. `browser-check.html` 24/24(샘플 A 완주·분기·스킵·중단·자원 정리), `character-check.html` 37/37(SVG·필터·PNG 변환), `narrow-check.html` 2/3, `onboarding-cabin-check.html` 6항목 통과 후 예외로 중단(잔여 항목 NOT RUN). |
+| V2-P1-07 배포 분리·v1 보존 | **PASS.** 공개 주소 GET으로 v1 `/` 200·99913바이트·SHA-256 `f86b6b2ebf070653c20356955b651153a1956779914059e48c1ae0732535564e`가 생성 전 기준값과 일치함을 확인. V2 `/` 200·제목 일치, `/src/main.js`와 CSS 2개 200·정상 MIME. 이 네 파일의 본문 SHA-256이 대상 커밋의 각 파일과 일치했다. V2에서 `/AGENTS.md`·`/docs/CURRENT_STATE.md`·`/supabase/schema.sql`은 모두 404. 대시보드 v1 설정 불변·V2 환경변수 0건은 [OPERATIONS §5.4](../OPERATIONS.md#54-생성-결과-2026-12-18-1104z-에이전트-확인)의 사용자 확인을 근거로 삼았다. 검수 중 대시보드 재접속과 실제 롤백은 NOT RUN. |
+| V2 운영 Chrome smoke | **동선 PASS, 320px 레이아웃 FAIL.** 새 세션에서 S01 → 이름 입력·소개 → 첫 이야기 → Escape로 S02 → 새로고침 후 S02 → S09 → S02를 확인했다. 합성 입력을 사용해 요청 42건을 관찰했다. 외부 출처·GET 외 요청·본문·URL 이름 포함·페이지 예외·계측된 HTTP 오류 각각 0건. 운영에서도 아래 320px 결함이 재현됐다. |
+
+### 발견 사항
+
+1. **종료 차단 — 320px 고민 고르기의 가로 넘침(V2-P1-09·11, X05·COMMON-03).** 실제 `frontend/index.html`에서 첫 이야기를 시작하고 `다음`을 두 번 누르면 `worry-choice`에서 viewport 320px에 문서 `scrollWidth`가 **333px**, `오두막으로` 버튼의 오른쪽 끝이 **333.36px**다. 로컬(320×900)과 V2 운영 배포본(320×568)에서 동일했다. `welcome`·`ask`는 320px, 360px에서는 세 노드 모두 360px였다. 긴 단계 배지와 중단 버튼이 줄바꿈 없는 상단 행을 넘긴다([styles.css](../../frontend/assets/styles.css#L1235), [scenePlayer.js](../../frontend/src/features/scenePlayer.js#L138)). 기존 Playwright 좁은 장면 검사는 첫 노드에서만 측정한다([cabin-background.spec.mjs](../../frontend/tests/e2e/cabin-background.spec.mjs#L206)). 배지·중단 버튼을 유지하면서 320px에서도 해당 선택지까지 가로 넘침 없이 닿는지 재검증해야 한다.
+2. **승인 기준 미달 — S01 성격 안내 글자 크기(V2-P1-11, SCREEN_DESIGN §6.4·§6.5).** Chrome 320px에서 S01 소개의 안내 제목과 본문 모두 **12.8px**다([styles.css](../../frontend/assets/styles.css#L1177)). 승인된 14px 최소 기준의 예외는 하단 고지다. 기존 E2E의 대비·크기 검사는 선택 요소만 측정하며 S01 안내 제목·본문의 14px를 검증하지 않는다. 같은 추가 점검에서 320px S09·S10의 화면 본문 버튼은 모두 44×44px 이상이고, S02 이름 패널의 열기·Escape 뒤 포커스 이동도 확인했다.
+3. **기기 저장 계약 불일치 — 사용자가 직접 입력한 `친구`(V2-P1-05, SECURITY 기기 내 데이터 정책).** S01에서 `친구`를 직접 입력하고 기억을 선택해 첫 방문을 마쳐도 이름 키는 `null`이다. S02에서 일반 이름으로 저장된 상태에서 같은 입력으로 바꾸면 기존 이름 키가 삭제된다. S01·S02가 입력값과 기본 호칭을 구분하지 않고 정규화 결과만 비교한다([firstVisit.js](../../frontend/src/features/firstVisit.js#L73), [cabinHome.js](../../frontend/src/features/cabinHome.js#L311)). 이름을 비워 둔 경우의 미저장 동작과 명시 입력의 기억 선택을 구분해 검증해야 한다.
+4. **검증 도구 회귀 — 온보딩 수동 확인 페이지(V2-P1-11).** `onboarding-cabin-check.html`에서 S01 인라인 `[data-action="open-safety"]`를 찾아 중단된다. 해당 입구는 전역 바로 통합됐으며, 뒤의 S02 메뉴 6개 기대값과 S02 직접 S05 경로도 최신 D-021과 다르다([수동 확인 페이지](../../frontend/tests/manual/onboarding-cabin-check.html#L82)). 최신 동선에 맞춰 확인을 갱신하고 끝까지 실행해야 한다.
+
+### 범위와 잔여 확인
+
+- V2-P1-03·04의 데이터 주도 흐름, 노드 참조 검사, 화면 정리, 확정 SVG 및 RIGHTS 등록을 대조했다. V2-P1-06은 PR #20 머지와 대상 SHA의 CI를 확인했다. `frontend-tests` 필수 검사 지정은 사용자 결정 사항이다.
+- V2-P1-09·11의 오두막 배경과 아이콘은 CSS·자체 SVG를 사용하며 [RIGHTS §1](../assets/RIGHTS.md#1-그래픽)에 근거가 있다. V2-P1-11의 육안 승인은 기록되어 있다. V2-P1-09의 별도 사용자 연상 점검 결과와 PR 미리보기 확인 기록은 찾지 못했다. 최종 운영 배포본의 브라우저 확인 결과는 위 표에 기록했다.
+- Safari·Firefox·실기기·스크린리더·실제 OS 설정 변경은 **NOT RUN**. Chrome의 `prefers-reduced-motion` 에뮬레이션은 확인했다. 검수에서 운영 설정·운영 데이터베이스·제품 코드·테스트 소스를 수정하지 않았다.
+
+### 지적 사항 수정 후 로컬 재검증
+
+- 범위는 `9b646e3` 기준 작업 트리의 V2-P1-05·09·11 수정이다. 장면의 긴 배지는 좁은 폭에서 줄바꿈하고 중단 버튼은 같은 행에 둔다. S01 서비스 성격 안내 제목·본문을 14px로 조정했다. S01·S02는 공백을 제외한 실제 입력 여부로 이름 저장을 판단한다. 수동 온보딩 페이지는 제품의 전역 바를 사용하고 최신 5개 메뉴·S05 진입 경로를 확인한다.
+- Windows / Node v24.22.3 / Chrome 159.0.8154.108. `node --test frontend/tests/*.test.mjs` **36/36 PASS**. 로컬 정적 서버와 Chrome에서 수동 확인 HTML 4종 **PASS**. 브라우저 24/24, 캐릭터 37/37, 온보딩 31/31, 좁은 화면 3/3.
+- `frontend/tests/e2e/`에서 `node node_modules/@playwright/test/cli.js test` **74/74 PASS**(데스크톱·Pixel 7 에뮬레이션, 재시도 0). 기존 좁은 화면 검증을 실제 고민 선택 노드까지 확장했다. 320px의 S01 안내 글자 크기와 S01·S02에서 명시적으로 입력한 `친구`의 저장·공백 입력 시 삭제를 검증했다.
+- 이 절은 수정 세션의 검증 기록이다. 수정본의 R32 독립 재검수와 운영 배포는 **NOT RUN**.
 
 ## V2 Phase 0 독립 검수 (R32)
 

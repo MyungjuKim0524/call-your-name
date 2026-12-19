@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 1** (진행 중, [active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). V2-P1-01(D-015)·V2-P1-03(`frontend/` 골격·장면 엔진)·V2-P1-04(새 캐릭터 적용)·V2-P1-05(오두막 S02·첫 방문 S01) 완료, V2-P1-06(E2E·CI) 완료(PR #20 머지 대기). V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
+- **V2 Phase 1** (진행 중, [active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). V2-P1-01(D-015)·V2-P1-03(`frontend/` 골격·장면 엔진)·V2-P1-04(새 캐릭터 적용) 완료, V2-P1-05(오두막 S02·첫 방문 S01) 후속 수정 및 로컬 검증 완료, V2-P1-06(E2E·CI) 완료(PR #20 머지). V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - V3는 V2 지인 테스트 이후 범위 확정
 
@@ -13,10 +13,12 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | Phase 1 진행 중 (V2-P1-01·03·04·05 완료, V2-P1-06 완료(PR #20), Phase 0 독립 검수 PASS) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | Phase 1 진행 중 (Phase 1 종료 독립 검수 REVISE, V2-P1-07 배포 독립 검수 PASS, Phase 0 독립 검수 PASS) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
-## 완료
+## 완료 및 최근 검증 이력
+
+- V2 Phase 1 종료 독립 검수는 **REVISE**다. 지적 사항 4건의 수정과 로컬 검증 결과는 [TEST_REPORT](testing/TEST_REPORT.md#지적-사항-수정-후-로컬-재검증)에 기록했다.
 
 - 저장소 폴더·문서 구조 세팅 ([D-001](DECISIONS.md), [D-002](DECISIONS.md), [D-003](DECISIONS.md))
 - V2 배포 구조 결정: 별도 Vercel 프로젝트, v1 무변경 ([D-015](DECISIONS.md), V2-P1-01)
@@ -43,19 +45,19 @@
 - V2-P1-05 오두막(S02)·첫 방문(S01) 완료(2026-12-18): S01(오프닝·이름 입력·기억 선택·오두막/친구 소개·서비스 성격 안내·안전 안내 링크·첫 루틴 연결·건너뛰기), S02 메뉴 6개 및 이름 기억/삭제, 전역 바 "안전 안내"(S09 임시 화면·직전 단계 복귀), S02 외 화면 "오두막으로"·Escape, `gureum_v2_` 저장 키 2종([SECURITY](SECURITY.md)). 구현 후 분리 재검증에서 결함 1건(이름을 비운 채 기억 체크 시 기본 호칭 저장)과 기존 수동 확인 페이지 3개 회귀를 찾아 수정. 단위·통합 35/35, 실제 Chrome 수동 확인 4페이지 PASS(28·24·37·3건) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-15 기기 내 데이터 정책 일부 확정(2026-12-18, 작업은 진행 중): 이름·첫 방문 완료 표시 두 항목의 저장·삭제·서버 미전송을 [SECURITY](SECURITY.md#v2-기기-내-데이터-정책-v2-p0-15-부분-확정)에 기록하고 V2-P1-05 구현과 대조. 나머지 항목은 Phase 2 전 확정
 - V2-P1-02 운영 문서 작성(2026-12-18, 작업은 진행 중): [OPERATIONS](OPERATIONS.md) 신설·AGENTS 3.2 계층 등록(L3 운영, 사용자 승인). 생성 전 v1 기준값 측정(응답 SHA-256이 저장소 `index.html`과 일치)
-- V2-P1-07 V2 Vercel 프로젝트 생성(2026-12-18, 작업은 진행 중): 프로젝트 `gureume-gidae`(https://gureume-gidae.vercel.app), v1 응답 불변·루트 파일 404·배포 주소 브라우저 흐름 PASS, 사용자 확인 3건 완료. 독립 검수 대기
+- V2-P1-07 V2 Vercel 프로젝트 생성 및 R32 독립 검수 완료. v1 응답 기준값 일치·V2 배포 파일의 대상 커밋 일치·저장소 루트 파일 404·기본 브라우저 동선 확인 ([OPERATIONS §5](OPERATIONS.md#5-v2-vercel-프로젝트-생성-v2-p1-07-사용자-수행), [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-1-종료-독립-검수-r32))
 - V2-P1-09 오두막 배경 구현·자동 검증 완료(2026-12-19, 작업은 진행 중): 순수 CSS 배경(판자 벽·램프·벽난로, 외부 자산 없음)·모션 줄임 시 정지, 전체 E2E 54/54·단위 35/35 PASS. 사용자 육안·연상 확인 대기 ([TEST_REPORT](testing/TEST_REPORT.md))
 - V2-P1-10 S02 UI 방향 확정(2026-12-19, 후속 확인 6건도 처리): 시안 4종을 실제 Chrome으로 비교·측정하고 사용자가 "구름 배경 + 위 흰 바 + 방 80%"를 확정([D-021](DECISIONS.md), [SCREEN_DESIGN §6](design/SCREEN_DESIGN.md), [TEST_REPORT](testing/TEST_REPORT.md)). 제품 코드 변경 없음
 - V2-P1-11 UI 개편 적용 완료(2026-12-20, 사용자 육안 확인·승인 완료): D-021(육안 검수 6차례 개정 포함) 구성(구름 하늘·전역 바 자체 SVG 스피커/모션 아이콘·S02 전용 설정 버튼·320px 한 줄 바·방 80% 정중앙 배치·벽난로 순수 배경화 및 `그냥 쉬러 왔어(S05)` 고민 선택지 이동·발화 순백 말풍선·전 화면 역할 칩 제거·S01 중복 제거 및 3단 위계·장면 버튼 재배치·5역할 시맨틱 색 통일·개발 표기 제거) 적용. 단위 **36/36**, 전체 Playwright E2E **70/70 PASS**(재시도 0), 캡처 8장(`docs/assets/screenshots-v2/v2-p1-11-*.png`) ([DECISIONS D-021](DECISIONS.md#ui-개편-적용-및-사용자-육안-검수-개정-d-021--v2-p1-11-2026-12-20), [SCREEN_DESIGN §6.4](design/SCREEN_DESIGN.md), [TEST_REPORT](testing/TEST_REPORT.md))
-- V2-P1-06 E2E·CI 완료(2026-12-18, PR #20 머지 대기): Playwright 도입 승인([D-018](DECISIONS.md)), `frontend/tests/e2e/`에 QA01·QA12 자원 해제 자동화. 데스크톱·모바일 에뮬레이션 38/38 PASS(전체 연속 2회), 결함 주입 2종으로 테스트가 실제로 실패함을 확인, `node --test` 35/35 유지. `ci.yml`에 `frontend-tests` job 추가, **GitHub Actions에서 단위·통합 35/35·E2E 38/38 PASS**(러너 Chrome 158, 1회 실행) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
+- V2-P1-06 E2E·CI 완료(2026-12-18, PR #20 머지): Playwright 도입 승인([D-018](DECISIONS.md)), `frontend/tests/e2e/`에 QA01·QA12 자원 해제 자동화. 데스크톱·모바일 에뮬레이션 38/38 PASS(전체 연속 2회), 결함 주입 2종으로 테스트가 실제로 실패함을 확인, `node --test` 35/35 유지. `ci.yml`에 `frontend-tests` job 추가, **GitHub Actions에서 단위·통합 35/35·E2E 38/38 PASS**(러너 Chrome 158, 1회 실행) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-18 S01~S11 화면 목록·이동 경로 완료(2026-12-18): 화면별 진입·나가는 곳, S02 메뉴 진입·복귀, 모든 화면 전역 바의 안전 안내(S09) 진입과 돌아가기 규칙, 결정이 필요한 항목 ([SCREEN_DESIGN](design/SCREEN_DESIGN.md))
 - V2-P0-16 자산 출처·이용 조건 목록 완료(2026-12-18): [RIGHTS](assets/RIGHTS.md)에 그래픽·음원·폰트·라이브러리와 v1 폐기 목록, Gemini 이용 조건·금지된 사용 정책 대조, 수용 항목·재확인 조건 기록
 - 재정의 후 문서 정리: AGENTS R19를 현재 데이터 항목 기준으로 갱신(폐기 기능 용어 제거, 보호 범위 축소 없음), 기획·PRD 절 순서 정리
 
 ## 다음 작업
 
-1. [V2-P1-07](tasks/active.md) 마무리: V2 프로젝트 `gureume-gidae` 생성·확인 완료(https://gureume-gidae.vercel.app, 사용자 확인 포함). R32 독립 검수만 남음 ([OPERATIONS §5.4](OPERATIONS.md))
-2. [V2-P1-11](tasks/active.md) UI 개편 적용 **완료(`DONE`)**: PR 머지 후 → **Phase 1 종료 독립 검수(R32, V2-P1-07·V2-P1-09·V2-P1-11 포함)** → V2 일정 첫 추정. V2-P1-09 연상 점검 확인과 `frontend-tests` 필수 검사 지정은 `[사용자]` 결정
+1. V2 Phase 1 종료 독립 검수(R32, 대상 `9b646e3`) **REVISE**. 발견 사항과 재검수 기준은 [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-1-종료-독립-검수-r32). V2-P1-07(L3)은 **PASS**.
+2. 수정본을 독립 재검수한 뒤 Phase 1 종료와 첫 일정 추정을 진행한다. V2-P1-09의 사용자 연상 점검과 미리보기 확인 기록, CI 필수 검사 지정 결정은 [active.md](tasks/active.md) 참조.
    - 진행 방식: [D-019](DECISIONS.md)(Phase 2는 임시 콘텐츠로 흐름 먼저, Phase 3 선행 조사 V2-P0-19·20·26 지금 착수·구현은 점검선 1 이후)
 3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록(초안 2차, 방향 승인·요금 확인 후 확정), V2-P0-09·10(성격·관계·말투 확정 포함)·15(나머지 항목)·17
 4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
@@ -64,7 +66,7 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 
 ## 차단 요소
 
-- 없음 (V2-P1-01 배포 구조는 D-015로 결정됨). 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
+- Phase 1 종료는 수정본 R32 독립 재검수 대기 중이다. 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
 
 ## 미해결 위험
 
@@ -85,7 +87,7 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - S09 안전 안내는 V2-P1-05에서 임시 화면(문구·연락처 없음)만 연결됨. 문구·연락처 초안(2차)과 공식 출처 확인(2026-12-18)은 끝났으나 사용자 확정 전이며 구현 전이라 V2를 사용자에게 공개하기 전 확정·반영이 필요함. 109·1577-0199·1388 요금과 1577-0199 운영 시간은 공식 페이지에서 확인하지 못해 문구에 쓰지 않음([SECURITY](SECURITY.md#안전-안내-연락처-출처-v2-p0-06)). (해소 2026-12-20, V2-P1-11: 임시 화면·메뉴의 `V2-P0-06`·`Phase 4 연결 예정`·`S02` 등 내부 개발 표기를 모두 제거하고 다정한 안내 문구로 교체함, E2E L10 자동 검증 PASS)
 - 배포 주소에서 `frontend/tests/`(E2E 소스·`package.json`)가 공개로 열리고 CSP 등 보안 헤더는 설정되어 있지 않다. 비밀값은 없으며 수용 여부·헤더 설정은 결정 전([OPERATIONS §5.4](OPERATIONS.md))
 - 서비스 영문 표기를 `gureume-gidae`로 쓰기 시작했다(D-012 메모). 제목 상표 사전 점검을 통과해(2026-12-18) V2 주소 공유 보류는 해제했다. 캐릭터 이름 3종은 상표 점검 결과 변경하기로 결정했다([D-020](DECISIONS.md), V2-P0-27, 새 이름 미정)
-- V2 배포본에 v1의 오두막 배경·BGM이 없다. 폐기 결정이 아니라 어느 작업에도 배정되지 않았던 빈틈으로, 배경은 V2-P1-09, 음악은 V2-P0-17에서 다룬다([D-019](DECISIONS.md))
+- V2 배포본에 CSS 오두막 배경이 반영됐다(V2-P1-09·11). 음악은 V2-P0-17에서 다룬다([D-019](DECISIONS.md))
 - E2E(V2-P1-06)는 이 PC의 Chrome 첫 기동이 10~30초로 느려 워커 8개에서 시작 단계 시간 초과(4/30)가 났고, 워커 3개·시간 제한 상향으로 38/38 두 번 통과했다. CI 러너(ubuntu-24.04, Chrome 158)에서는 1회 실행에서 38/38 통과(35.9초)했으나 반복 안정성은 미확인이며 재시도(retries)는 쓰지 않는다. 브라우저는 설치된 Chrome에 의존하며 Safari·Firefox는 범위 밖(NOT RUN)
 - 헤드리스 Chrome의 오디오 장치·렌더러 오류로 소리 E2E(QA12)가 이 PC에서 8회 중 약 2회 실패한다(수정 전 main에서도 동일하게 재현, 배경과 무관). 검사를 `stop()` 호출(결정적)과 오디오 시계 기반 `ended`로 나눠 보강했고 재시도는 두지 않았다. CI 러너 안정성은 반복 실행으로 확인 필요 ([TEST_REPORT](testing/TEST_REPORT.md))
 - 기본 버튼 글자 대비(흰 글자·호박색 2.41:1)와 S02 메뉴 기본 버튼 가독성 결함을 V2-P1-09에서 함께 고쳤다(V2-P1-05에서 생긴 결함)
