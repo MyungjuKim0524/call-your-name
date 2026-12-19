@@ -13,6 +13,7 @@
 | 2026-12-18 | V2-P1-07 V2 Vercel 프로젝트 배포 확인 (L3, 진행 중) | PASS(에이전트 확인 + 사용자 확인 3건), R32 독립 검수 대기 | 구현 세션 확인이며 독립 검수가 아님. 배포 주소 대상 브라우저 흐름은 일회성 스크립트(저장소 미포함). 상세는 [OPERATIONS §5.4](../OPERATIONS.md) |
 | 2026-12-20 | V2 Phase 1 종료 독립 검수 (R32) | **REVISE**, V2-P1-07(L3) **PASS** | 대상 `9b646e3`. 로컬·CI 자동 테스트 통과, 운영 배포 분리 확인. 320px 장면 넘침 등 수정 필요 |
 | 2026-12-20 | V2 Phase 1 수정본 독립 재검수 (R32) | **REVISE** | 대상 `bcd9eba`(수정 `04049d3`). 1차 지적 4건 해소 확인, S01 소개 단락 13.44px(최소 14px 미달) 신규 발견. 아래 재검수 절 참조 |
+| 2026-12-20 | V2-P1-12 화면 전체 글자 크기 전수 E2E (L2) | 구현·로컬 검증 완료(단위 36/36, E2E 78/78, 결함 주입 2종 검출), 독립 재검수 대기 | 구현 세션 검증이며 R32 독립 검수가 아님. R32 재검수·GitHub Actions·Safari·Firefox·실기기 NOT RUN. 아래 절 참조 |
 
 ## V2 Phase 1 종료 독립 검수 (R32)
 
@@ -80,6 +81,28 @@
 **판정 REVISE.** 1차 지적 4건은 모두 해소됐다. 발견 1로 Phase 1 종료를 보류한다. 다음 재검수는 발견 1의 수정 diff와 S01 전체 글자 크기 검사 결과만 대조하면 되며, 이 절의 나머지 결과는 대상 코드가 바뀌지 않는 한 재사용할 수 있다.
 
 **NOT RUN** 수정본의 운영 배포·운영 스모크(공개 V2 배포본에는 1차 발견 1~3이 남아 있다), GitHub Actions(미푸시), Safari·Firefox·실기기·스크린리더·OS 모션 줄임, V2 일정 첫 추정(D-019의 Phase 1 닫기 항목).
+
+### V2-P1-12 화면 전체 글자 크기 전수 E2E — 구현·로컬 검증 완료, 독립 재검수 대기 (2026-12-20)
+
+- 이 절은 **구현 세션의 로컬 검증 기록이며 R32 독립 검수가 아니다**. R32 독립 재검수 통과 전까지 V2-P1-12를 `DONE`으로 올리지 않고 Phase 1 REVISE 판정을 유지한다.
+- 구현 파일: `frontend/tests/e2e/font-size.spec.mjs` (`frontend/src/`·`frontend/assets/styles.css`·의존성·CI 설정·예외 문서 무변경). 기존 `ui-overhaul.spec.mjs`(X01·X02)를 대체하지 않고 보완한다.
+- 검사 기준과 예외:
+  - 최소 글자 크기: **정확히 14px 이상**(`MIN_FONT_SIZE_PX = 14`, 13.9 같은 완화 금지).
+  - 승인 예외 목록(`FONT_SIZE_EXCEPTIONS`, 요소 단위 `el.matches`): ① `.app-footer` (`0.78rem`, 하단 고지), ② `.first-visit .intro-box p` (`0.84rem` = 13.44px, S01 2단계 소개 단락) — [SCREEN_DESIGN §6.4](../design/SCREEN_DESIGN.md#64-공용-스타일-기준-s01s02장면-화면바-공통)·[DECISIONS D-021 개정](../DECISIONS.md#ui-개편-적용-및-사용자-육안-검수-개정-d-021--v2-p1-11-2026-12-20) 9단계와 일치하는 2개만 허용.
+  - 최소 제외 규칙 4종: ① `display:none`·`visibility:hidden`·크기 0 요소(비가시), ② `.sr-only` 및 그 하위(스크린리더 전용 시각 숨김), ③ SVG 내부 `el.closest("svg")`(그래픽·접근성 `<title>` 메타데이터), ④ `FONT_SIZE_EXCEPTIONS` 2개.
+  - 측정 대상: `S01(name)`, `S01(intro)`(이름 20자 입력), `S04-sample` 전 노드(`welcome`·`ask`·`worry-choice`·`a-encourage-1`·`a-encourage-2`·`outro`·`hard-to-say->outro`), `S02`(복귀 배너 포함), `S02(name-panel)`, `S05`, `S08`, `S09`, `S10`, `S11`. 폭 `320×568`·`390×844` × `desktop`·`mobile` 프로젝트(총 4건).
+  - 실패 메시지: 화면 ID, 폭, 요소 선택자(태그·클래스), 실측 크기(px), 글자 앞 14자를 모두 출력.
+- 환경: Windows 11 / Node `v24.22.3` / Chrome `159.0.8154.108` / Playwright `1.65.2` (D 드라이브 캐시 `D:\dev\npm-cache`에서 `npm ci --offline --ignore-scripts --no-audit --no-fund`).
+
+| 항목 | 실행 명령 | 결과 | 상세 |
+| --- | --- | --- | --- |
+| 단위·통합 | `node --test frontend/tests/*.test.mjs` | **36/36 PASS** | 기존 단위·통합 회귀 이상 없음(원복 후 재실행 36/36 PASS 포함). |
+| 신규 글자 크기 전수 E2E | `frontend/tests/e2e/`에서 `CI=1 node node_modules/@playwright/test/cli.js test font-size.spec.mjs` | **4/4 PASS** | desktop·mobile × 320×568·390×844, 재시도 0 (10.3s, 원복 후 재실행 12.4s). |
+| 전체 Playwright E2E 회귀 | `frontend/tests/e2e/`에서 `CI=1 node node_modules/@playwright/test/cli.js test` | **78/78 PASS** | 기존 74건 유지 + 신규 4건, 재시도 0 (45.7s). |
+| 결함 주입 ① (예외 외 요소 축소) | `frontend/assets/styles.css` `.service-notice p`를 `0.8rem`으로 임시 변경 후 `font-size.spec.mjs` 실행 | **4/4 FAIL (검출 확인 후 원복)** | `[S01(intro) @ 320×568·390×844] p.service-notice-title: 12.8px`, `div.service-notice > p: 12.8px` 검출. 원복 후 `git diff -- frontend/src frontend/assets` 비어 있음 확인. |
+| 결함 주입 ② (예외 목록에서 소개 단락 제거) | `font-size.spec.mjs` `FONT_SIZE_EXCEPTIONS`에서 `.first-visit .intro-box p` 임시 제거 후 `font-size.spec.mjs` 실행 | **4/4 FAIL (검출 확인 후 원복)** | `[S01(intro) @ 320×568·390×844] div.intro-box > p: 13.44px` 2건(`"이 오두막은 하루 끝에 잠"`, `"오두막을 지키는 강아지 친"`) 검출. 원복 후 `font-size.spec.mjs` 4/4 PASS 재확인. |
+
+- **NOT RUN:** R32 독립 재검수(별도 세션), GitHub Actions CI(미푸시), 수정본 운영 배포·운영 스모크, Safari·Firefox·실기기·스크린리더·OS 모션 줄임.
 
 ## V2 Phase 0 독립 검수 (R32)
 
