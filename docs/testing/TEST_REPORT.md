@@ -249,20 +249,20 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 
 ## V2-P1-11 UI 개편 적용 (L2)
 
-- 일자: 2026-12-20. 구현 세션과 같은 세션에서 구현·검증했으며 **R32 독립 검수가 아니다**(Phase 1 종료 검수에 포함 예정). 사용자 육안 확인 전이므로 작업 상태는 `IN_PROGRESS`.
+- 일자: 2026-12-20. 구현 세션과 같은 세션에서 구현·검증했으며 **R32 독립 검수가 아니다**(Phase 1 종료 검수에 포함 예정). 사용자 육안 확인 6차례 반영 및 최종 승인을 마쳐 작업 상태를 `DONE`으로 전환함.
 - 실행 환경: Windows 11, Node.js, `@playwright/test` `1.65.2`(`npm ci --ignore-scripts`, 새 의존성 없음), 설치된 Google Chrome(`channel: "chrome"`, headless, 워커 3, 재시도 0), 정적 서버 `frontend/tests/e2e/server.mjs`(127.0.0.1:4173).
 - 대상: `frontend/index.html`, `frontend/assets/styles.css`, `frontend/src/main.js`, `frontend/src/content/{uiIcons,characters,sampleScenario}.js`, `frontend/src/features/{cabinHome,firstVisit,scenePlayer,safetyGuide}.js`, `frontend/tests/firstVisitAndCabin.test.mjs`, `frontend/tests/e2e/{ui-overhaul,cabin-background,first-visit,resource-release}.spec.mjs`.
 
 | 항목 | 실행 명령 | 결과 | 상세 |
 | --- | --- | --- | --- |
 | 단위·통합·정적 보안 | `node --test frontend/tests/*.test.mjs` | **PASS (36/36)** | S02 메뉴 5개(방 3+바 2), 고민 선택지 `relief → S05`, L10 개발 표기 제거, 접힘 이름 패널 포커스·Escape·`doc.listenerCount() === 0`, S02 전용 설정 버튼, 우편함 `새 답장 N` 배지 자리(L12), `innerHTML` 미사용 정적 검사 통과 |
-| 전체 Playwright E2E | `cd frontend/tests/e2e; npx playwright test` | **PASS (70/70, 1.8분)** | `desktop`(35/35) + `mobile`(35/35), 재시도 0. 기존 54건(`first-visit` 30 + `resource-release` 8 + `cabin-background` 16) + 신규 `ui-overhaul.spec.mjs` 16건 |
+| 전체 Playwright E2E | `cd frontend/tests/e2e; npx playwright test` | **PASS (70/70, 4.1분)** | `desktop`(35/35) + `mobile`(35/35), 재시도 0(시맨틱 색 통일 및 S01 안전 안내 중복 제거 최종 반영 후). 기존 54건(`first-visit` 30 + `resource-release` 8 + `cabin-background` 16) + 신규 `ui-overhaul.spec.mjs` 16건 |
 | 해상도별 실측 (`ui-overhaul.spec.mjs`) | `CAPTURE_SCREENSHOTS=1 npx playwright test ui-overhaul --project=desktop` | **PASS** | 아래 최종 실측 표 참조. 390×844·375×667·1280×800 스크롤 0·방 정중앙 정렬, 320×568 한 줄 바(56px)·가로 넘침 0·겹침 0 |
 | 실제 렌더링 대비·글자 크기·터치 영역 | `ui-overhaul.spec.mjs` (X01~X03) | **PASS** | S02 글자 대비 8.16~11.76:1(전부 ≥ 4.5:1), 경계 대비 9.12~11.76:1(전부 ≥ 3:1), 이름표·버튼 ≥ 14px(고지 0.78rem 사용자 승인), 390·320px 전 화면 버튼 44×44px 미달 0개 |
 | 모션 줄임 (X04·M03·L13) | `cabin-background.spec.mjs` | **PASS** | `#motion-toggle-btn` 토글·시스템 `reducedMotion: "reduce"` 모두에서 `.cloud-shape`·`.fireplace-flame`·`.character-stage::after` 애니메이션 `none` 확인 |
 | 패널 포커스·Escape·강아지 가림 (I03·I04·X06·X08) | `ui-overhaul.spec.mjs` | **PASS** | 390·375·320px 모두 이름 바꾸기 열림 시 `#v2-name-input` 포커스, 강아지 3마리 얼굴 전부 노출(≥ 2마리 기준 충족), Escape로 패널만 닫히고 연 버튼으로 포커스 복귀 |
 | 육안 피드백 회귀 검사 | `ui-overhaul.spec.mjs` | **PASS** | 전역 바 자체 SVG 스피커·모션 아이콘, 순백(`#ffffff`) 발화 말풍선, 전 화면 역할 칩 제거, S01 1/2 세로 중앙·중복 버튼 제거, S01 2/2 버튼 크기 일치·서비스 성격 안내 위 배치, 장면 상단 배지/오두막으로 한 줄 높이 일치·건너뛰기/다음 나란히 배치, `worry-choice → S05` 이동 확인 |
-| 스크린샷 캡처 점검 | `docs/assets/screenshots-v2/v2-p1-11-*.png` (8장) | 확인함(작성자) | S02(390×844·375×667·320×568·1280×800), S01(1·2단계), 장면 화면, 모션 줄임·복귀 배너 상태. **최종 사용자 확인 대기** |
+| 스크린샷 캡처 점검 | `docs/assets/screenshots-v2/v2-p1-11-*.png` (8장) | **확인 완료(작성자·사용자)** | S02(390×844·375×667·320×568·1280×800), S01(1·2단계), 장면 화면, 모션 줄임·복귀 배너 상태. 6차례 사용자 육안 피드백 반영 및 최종 승인 완료(2026-12-20) |
 | Safari·Firefox·실기기·스크린리더·OS 모션 줄임 | — | **NOT RUN** | 이 E2E 환경은 Windows 설치 Chrome 에뮬레이션만 대상 |
 | 수동 확인 HTML 페이지 4종(`frontend/tests/manual/*.html`) | — | **NOT RUN** | 이번 범위는 자동화 단위·Playwright E2E 중심. Phase 1 종료 검수/후속 정리 시 점검 필요 |
 
