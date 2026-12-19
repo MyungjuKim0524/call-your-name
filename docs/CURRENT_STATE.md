@@ -53,7 +53,7 @@
 ## 다음 작업
 
 1. [V2-P1-07](tasks/active.md) 마무리: V2 프로젝트 `gureume-gidae` 생성·확인 완료(https://gureume-gidae.vercel.app, 사용자 확인 포함). R32 독립 검수만 남음 ([OPERATIONS §5.4](OPERATIONS.md))
-2. [V2-P1-09](tasks/active.md) 오두막 배경: 구현 끝, **사용자 육안·연상 확인과 PR 머지** 후 → Phase 1 종료 독립 검수(R32, V2-P1-07 포함) → V2 일정 첫 추정. `frontend-tests` 필수 검사 지정은 CI를 몇 번 더 본 뒤 결정 `[사용자]`
+2. [V2-P1-09](tasks/active.md) 오두막 배경: 구현 끝, **사용자 육안·연상 확인과 PR #22 머지** 후 → [V2-P1-10](tasks/active.md) UI 방향 정리(겉모습만, 2026-12-19 추가) → V2-P1-11 UI 개편 적용 → Phase 1 종료 독립 검수(R32, V2-P1-07 포함) → V2 일정 첫 추정. `frontend-tests` 필수 검사 지정은 CI를 몇 번 더 본 뒤 결정 `[사용자]`
    - 진행 방식: [D-019](DECISIONS.md)(Phase 2는 임시 콘텐츠로 흐름 먼저, Phase 3 선행 조사 V2-P0-19·20·26 지금 착수·구현은 점검선 1 이후)
 3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록(초안 2차, 방향 승인·요금 확인 후 확정), V2-P0-09·10(성격·관계·말투 확정 포함)·15(나머지 항목)·17
 4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
