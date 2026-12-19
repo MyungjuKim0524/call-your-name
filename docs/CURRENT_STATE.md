@@ -45,7 +45,7 @@
 - V2-P1-02 운영 문서 작성(2026-12-18, 작업은 진행 중): [OPERATIONS](OPERATIONS.md) 신설·AGENTS 3.2 계층 등록(L3 운영, 사용자 승인). 생성 전 v1 기준값 측정(응답 SHA-256이 저장소 `index.html`과 일치)
 - V2-P1-07 V2 Vercel 프로젝트 생성(2026-12-18, 작업은 진행 중): 프로젝트 `gureume-gidae`(https://gureume-gidae.vercel.app), v1 응답 불변·루트 파일 404·배포 주소 브라우저 흐름 PASS, 사용자 확인 3건 완료. 독립 검수 대기
 - V2-P1-09 오두막 배경 구현·자동 검증 완료(2026-12-19, 작업은 진행 중): 순수 CSS 배경(판자 벽·램프·벽난로, 외부 자산 없음)·모션 줄임 시 정지, 전체 E2E 54/54·단위 35/35 PASS. 사용자 육안·연상 확인 대기 ([TEST_REPORT](testing/TEST_REPORT.md))
-- V2-P1-10 S02 UI 방향 확정(2026-12-19, 작업 완료·후속 확인 6건): 시안 4종을 실제 Chrome으로 비교·측정하고 사용자가 "구름 배경 + 위 흰 바 + 방 80%"를 확정([D-021](DECISIONS.md), [SCREEN_DESIGN §6](design/SCREEN_DESIGN.md), [TEST_REPORT](testing/TEST_REPORT.md)). 제품 코드 변경 없음
+- V2-P1-10 S02 UI 방향 확정(2026-12-19, 후속 확인 6건도 처리): 시안 4종을 실제 Chrome으로 비교·측정하고 사용자가 "구름 배경 + 위 흰 바 + 방 80%"를 확정([D-021](DECISIONS.md), [SCREEN_DESIGN §6](design/SCREEN_DESIGN.md), [TEST_REPORT](testing/TEST_REPORT.md)). 제품 코드 변경 없음
 - V2-P1-06 E2E·CI 완료(2026-12-18, PR #20 머지 대기): Playwright 도입 승인([D-018](DECISIONS.md)), `frontend/tests/e2e/`에 QA01·QA12 자원 해제 자동화. 데스크톱·모바일 에뮬레이션 38/38 PASS(전체 연속 2회), 결함 주입 2종으로 테스트가 실제로 실패함을 확인, `node --test` 35/35 유지. `ci.yml`에 `frontend-tests` job 추가, **GitHub Actions에서 단위·통합 35/35·E2E 38/38 PASS**(러너 Chrome 158, 1회 실행) ([TEST_REPORT](testing/TEST_REPORT.md), [archive/v2/phase-01.md](archive/v2/phase-01.md))
 - V2-P0-18 S01~S11 화면 목록·이동 경로 완료(2026-12-18): 화면별 진입·나가는 곳, S02 메뉴 진입·복귀, 모든 화면 전역 바의 안전 안내(S09) 진입과 돌아가기 규칙, 결정이 필요한 항목 ([SCREEN_DESIGN](design/SCREEN_DESIGN.md))
 - V2-P0-16 자산 출처·이용 조건 목록 완료(2026-12-18): [RIGHTS](assets/RIGHTS.md)에 그래픽·음원·폰트·라이브러리와 v1 폐기 목록, Gemini 이용 조건·금지된 사용 정책 대조, 수용 항목·재확인 조건 기록
@@ -54,7 +54,7 @@
 ## 다음 작업
 
 1. [V2-P1-07](tasks/active.md) 마무리: V2 프로젝트 `gureume-gidae` 생성·확인 완료(https://gureume-gidae.vercel.app, 사용자 확인 포함). R32 독립 검수만 남음 ([OPERATIONS §5.4](OPERATIONS.md))
-2. [V2-P1-10](tasks/active.md) UI 방향 **확정**(겉모습만, [D-021](DECISIONS.md): 구름 배경·위 흰 바·방 80%·소품 입구·대화창 CTA·아래 고지) → **V2-P1-11 착수 전 [미확정 6건](design/SCREEN_DESIGN.md#65-확정되지-않은-항목-v2-p1-11-착수-전-확인) 확인 `[사용자]`**(글꼴·기준 4가지·320px·설정 버튼·역할 칩·구름 크기) → V2-P1-11 UI 개편 적용. V2-P1-09는 PR #22 머지(2026-12-19), 사용자 육안·연상 확인은 남음 → Phase 1 종료 독립 검수(R32, V2-P1-07 포함) → V2 일정 첫 추정. `frontend-tests` 필수 검사 지정은 CI를 몇 번 더 본 뒤 결정 `[사용자]`
+2. [V2-P1-10](tasks/active.md) UI 방향 **확정**(겉모습만, [D-021](DECISIONS.md): 구름 배경·위 흰 바·방 80%·소품 입구·대화창 CTA·아래 고지) → 착수 전 확인 6건 모두 처리([§6.5](design/SCREEN_DESIGN.md#65-착수-전-확인-항목의-처리-결과-2026-12-19), 시스템 글꼴·320px 가로 넘침 없음 보장·역할 칩 S02 숨김·설정 버튼 S02 바만·구름 크기 유지·기준 4가지 확정) → **V2-P1-11 UI 개편 적용(착수 가능)**. V2-P1-09는 PR #22 머지(2026-12-19), 사용자 육안·연상 확인은 남음 → Phase 1 종료 독립 검수(R32, V2-P1-07 포함) → V2 일정 첫 추정. `frontend-tests` 필수 검사 지정은 CI를 몇 번 더 본 뒤 결정 `[사용자]`
    - 진행 방식: [D-019](DECISIONS.md)(Phase 2는 임시 콘텐츠로 흐름 먼저, Phase 3 선행 조사 V2-P0-19·20·26 지금 착수·구현은 점검선 1 이후)
 3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록(초안 2차, 방향 승인·요금 확인 후 확정), V2-P0-09·10(성격·관계·말투 확정 포함)·15(나머지 항목)·17
 4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
@@ -91,4 +91,4 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - V2에 아이콘 자산이 없어 모든 페이지 로드에서 `/favicon.ico` 404가 콘솔 오류로 남는다. E2E는 이 URL만 예외로 두고 다른 콘솔 오류는 실패로 센다. 공개 전에 아이콘 자산(RIGHTS 등록)이 필요함
 - S10 전체 삭제(기기 저장 기록 지우고 첫 방문으로)는 확인 절차 없이 바로 실행됨. 현재 저장 항목이 이름·첫 방문 표시뿐이라 영향은 작지만 편지·기록 저장(Phase 2)이 생기기 전에 확인 단계 여부를 결정해야 함
 - V2 일정 추정이 아직 없음. Phase 1의 실제 소요를 본 뒤 추정
-- UI 방향(D-021) 시안은 계산 대비만 있고 실측·Safari·실기기는 NOT RUN이며, Jua 글꼴·소품 그림·구름 그림은 RIGHTS 등록 전이다. 320×568에서는 바 두 줄·스크롤·소품 닿음이 남는다(최소 지원 폭 미결, SCREEN_DESIGN §6.5)
+- UI 방향(D-021) 시안은 계산 대비만 있고 실측·Safari·실기기는 NOT RUN이며, 소품 그림·구름 그림은 RIGHTS 등록 전이다. Jua 글꼴은 쓰지 않기로 했다(시스템 글꼴). 320×568에서 소품 이름표와 벽난로가 닿는 문제는 V2-P1-11에서 고쳐야 한다
