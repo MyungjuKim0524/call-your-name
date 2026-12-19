@@ -259,7 +259,9 @@ export function createCabinHomeScreen() {
       nameInput.maxLength = 20;
       nameInput.autocomplete = "off";
       nameInput.placeholder = "예: 지민 (기기에서만 써요)";
-      nameInput.value = state.get("userName") === DEFAULT_USER_NAME ? "" : state.get("userName");
+      nameInput.value = state.get("userName") === DEFAULT_USER_NAME && !state.get("rememberName")
+        ? ""
+        : state.get("userName");
 
       const applyBtn = doc.createElement("button");
       applyBtn.type = "submit";
@@ -309,12 +311,11 @@ export function createCabinHomeScreen() {
       // 이름 저장·적용·삭제 로직 (R19·SECURITY 기기 내 데이터 정책 불변)
       const applyName = () => {
         const normalized = normalizeUserName(nameInput.value);
-        const remember = Boolean(rememberCheckbox.checked);
+        const remember = rememberCheckbox.checked && nameInput.value.trim().length > 0;
         state.set({ userName: normalized, rememberName: remember });
         greeting.textContent = `${normalized}, 오두막에 잘 왔어.`;
         if (store) {
-          // 기본 호칭('친구')은 사용자가 입력한 이름이 아니므로 저장하지 않는다.
-          if (remember && normalized !== DEFAULT_USER_NAME) {
+          if (remember) {
             store.set(STORAGE_KEYS.USER_NAME, normalized);
           } else {
             store.remove(STORAGE_KEYS.USER_NAME);

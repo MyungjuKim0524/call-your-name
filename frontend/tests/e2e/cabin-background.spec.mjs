@@ -209,6 +209,12 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
       await page.locator('[data-action="start-sample"]').click();
       await expect(screen(page, "S04-sample")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth), "장면").toBeLessThanOrEqual(width);
+      await page.locator('[data-action="next"]').click();
+      await page.locator('[data-action="next"]').click();
+      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "worry-choice");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "고민 고르기").toBeLessThanOrEqual(width);
+      const homeButton = await page.locator('[data-action="abort"]').boundingBox();
+      expect(homeButton.x + homeButton.width, "오두막으로 버튼의 오른쪽 끝").toBeLessThanOrEqual(width);
 
       // S02 방: 캐릭터 3종이 방(overflow: hidden) 안에 완전히 들어온다
       await page.locator('[data-action="abort"]').click();

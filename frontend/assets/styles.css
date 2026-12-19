@@ -1175,14 +1175,13 @@ html[data-screen-id="S02"] #app-root {
 }
 
 .service-notice p {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--ink-muted);
   line-height: 1.4;
 }
 
 .service-notice-title {
   font-weight: 700;
-  font-size: 0.82rem;
   color: var(--ink-brown);
 }
 
@@ -1238,6 +1237,15 @@ html[data-screen-id="S02"] #app-root {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: nowrap;
+}
+
+.scene-player .scene-badge {
+  min-width: 0;
+  min-height: 32px;
+  height: auto;
+  padding-block: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .scene-controls {

@@ -107,6 +107,41 @@ test.describe("QA01 첫 방문(S01)", () => {
     expect(await storageValue(page, NAME_KEY)).toBeNull();
   });
 
+  test("기본 호칭과 같은 이름도 직접 입력하고 기억을 고르면 S01·S02에서 저장된다", async ({ page, pageErrors }) => {
+    await page.goto("/");
+    await submitName(page, "친구", { remember: true });
+    await page.locator('[data-action="start-first-routine"]').click();
+    expect(await storageValue(page, NAME_KEY)).toBe(JSON.stringify("친구"));
+
+    await page.reload();
+    const openPanel = page.locator('[data-action="toggle-name-panel"]');
+    const nameInput = page.locator("#v2-name-input");
+    const apply = page.locator('.name-panel button[type="submit"]');
+    await openPanel.click();
+    await expect(nameInput).toHaveValue("친구");
+    await nameInput.fill("지민");
+    await apply.click();
+    expect(await storageValue(page, NAME_KEY)).toBe(JSON.stringify("지민"));
+    await openPanel.click();
+    await nameInput.fill("친구");
+    await apply.click();
+    expect(await storageValue(page, NAME_KEY)).toBe(JSON.stringify("친구"));
+    await openPanel.click();
+    await nameInput.fill("   ");
+    await apply.click();
+    expect(await storageValue(page, NAME_KEY)).toBeNull();
+  });
+
+  test("S01 소개의 서비스 성격 안내는 320px에서도 14px 이상이다", async ({ page, pageErrors }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/");
+    await submitName(page, "지민");
+    const notice = page.locator('[data-role="service-notice"] p');
+    await expect(notice).toHaveCount(2);
+    const sizes = await notice.evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(14);
+  });
+
   test("소개 건너뛰기: 상단 오두막으로 버튼과 Escape 모두 S02로 가고 첫 방문 표시를 남긴다 (ONB-02)", async ({ page, pageErrors }) => {
     for (const how of ["top", "escape"]) {
       await page.evaluate(() => localStorage.clear()).catch(() => {});

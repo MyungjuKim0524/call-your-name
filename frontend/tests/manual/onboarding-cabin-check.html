@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   V2-P1-05 실제 브라우저 수동 확인 페이지 (의존성 없음).
-  첫 방문(S01), 오두막(S02) 6개 메뉴, 이름 기억/삭제, 재방문 S02 시작, 전역 바 안전 안내(S09) 복귀,
+  첫 방문(S01), 오두막(S02) 5개 메뉴와 장면 속 쉬어가기, 이름 기억/삭제, 재방문 S02 시작, 전역 바 안전 안내(S09) 복귀,
   좁은 화면(390·360·320px) 가로 넘침 없음을 실제 브라우저에서 확인한다.
   V2-P1-06에서 Playwright E2E(QA01)로 대체될 때까지 쓰는 임시 도구다.
 
@@ -20,14 +20,6 @@
 </head>
 <body>
 <div class="app-shell">
-  <header class="global-bar">
-    <span class="brand-mark">구름에 기대</span>
-    <div class="global-controls">
-      <button id="sound-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">소리 꺼짐</button>
-      <button id="motion-toggle-btn" type="button" class="btn btn-ghost" aria-pressed="false">모션 보통</button>
-      <button id="safety-guide-btn" type="button" class="btn btn-ghost">안전 안내</button>
-    </div>
-  </header>
   <main id="check-root" aria-live="polite"></main>
 </div>
 <pre id="out" style="font-size:11px;white-space:pre-wrap">running...</pre>
@@ -54,6 +46,7 @@ try {
   check('index.html에 공용 defs 있음', Boolean(defsSvg), true);
   check('index.html 전역 바에 안전 안내 버튼 있음', Boolean(indexDoc.getElementById('safety-guide-btn')), true);
   document.body.prepend(document.importNode(defsSvg, true));
+  document.querySelector('.app-shell').prepend(document.importNode(indexDoc.querySelector('.global-bar'), true));
 
   // 테스트 전 V2 키만 초기화
   localStorage.removeItem('gureum_v2_userName');
@@ -62,7 +55,7 @@ try {
   const root = document.getElementById('check-root');
   const q = (sel) => root.querySelector(sel);
   const screenId = () => ((q('section[data-screen-id]') || {}).dataset || {}).screenId || 'none';
-  const click = (sel) => { const el = q(sel); if (!el) throw new Error('missing: ' + sel); el.click(); };
+  const click = (sel) => { const el = document.querySelector(sel); if (!el) throw new Error('missing: ' + sel); el.click(); };
   const press = (key) => document.dispatchEvent(new KeyboardEvent('keydown', { key }));
 
   // 1) 첫 방문 S01 시작, 이름 저장 없이 진행
@@ -78,9 +71,9 @@ try {
   check('S01 2단계 캐릭터 SVG 3개', root.querySelectorAll('.character-stage svg.svg-char').length, 3);
   check('S01 서비스 성격 안내 존재', q('[data-role="service-notice"]').textContent.includes('상담이나 치료가 아닙니다'), true);
 
-  // S01 성격 안내의 안전 안내 링크 → S09 → 돌아가기 → S01 2단계 복원
-  click('[data-action="open-safety"]'); await wait(20);
-  check('S01 성격 안내 → S09 진입', screenId(), 'S09');
+  // S01 전역 바 안전 안내 → S09 → 돌아가기 → S01 2단계 복원
+  click('#safety-guide-btn'); await wait(20);
+  check('S01 전역 바 → S09 진입', screenId(), 'S09');
   click('[data-action="return"]'); await wait(20);
   check('S09 돌아가기 → S01 2단계 복원', screenId() + '/' + q('section').dataset.step, 'S01/intro');
 
@@ -101,11 +94,13 @@ try {
 
   app.destroy();
 
-  // 2) 재방문 시 S02 시작 + 메뉴 6개 + 이름 기억/삭제
+  // 2) 재방문 시 S02 시작 + 방 안 메뉴 3개와 바 메뉴 2개 + 이름 기억/삭제
   app = bootstrapApp({ root, env: window });
   check('재방문 시작 화면 S02', screenId(), 'S02');
-  check('S02 메뉴 6개', [...root.querySelectorAll('[data-menu]')].map((e) => e.dataset.menu), ['routine', 'relief', 'stories', 'mailbox', 'settings', 'safety']);
+  check('S02 방 메뉴 3개', [...root.querySelectorAll('[data-menu]')].map((e) => e.dataset.menu).sort(), ['mailbox', 'routine', 'stories']);
+  check('S02 전역 바 메뉴 2개', [...document.querySelectorAll('#settings-nav-btn, #safety-guide-btn')].filter((e) => !e.hidden).map((e) => e.id), ['settings-nav-btn', 'safety-guide-btn']);
 
+  click('[data-action="toggle-name-panel"]');
   q('#v2-name-input').value = '지민';
   q('#v2-remember-name').checked = true;
   q('#v2-remember-name').dispatchEvent(new Event('change'));
@@ -116,12 +111,19 @@ try {
   check('지우기 후 기본 호칭 복원', q('[data-role="greeting"]').textContent, '친구, 오두막에 잘 왔어.');
 
   // S02 → 각 메뉴 → Escape로 S02 복귀
-  for (const [act, target] of [['menu-relief', 'S05'], ['menu-stories', 'S11'], ['menu-mailbox', 'S08'], ['menu-settings', 'S10'], ['menu-safety', 'S09']]) {
-    click('[data-action="' + act + '"]'); await wait(15);
+  for (const [selector, target] of [['[data-action="start-sample"]', 'S04-sample'], ['[data-action="menu-stories"]', 'S11'], ['[data-action="menu-mailbox"]', 'S08'], ['#settings-nav-btn', 'S10'], ['#safety-guide-btn', 'S09']]) {
+    click(selector); await wait(15);
     const entered = screenId();
     press('Escape'); await wait(15);
-    check(act + ' → ' + target + ' → Escape 복귀', entered + '>' + screenId(), target + '>S02');
+    check(target + ' → Escape 복귀', entered + '>' + screenId(), target + '>S02');
   }
+  click('[data-action="start-sample"]');
+  click('[data-action="next"]');
+  click('[data-action="next"]');
+  click('[data-choice-id="relief"]');
+  check('고민 선택지 → S05 진입', screenId(), 'S05');
+  press('Escape');
+  check('S05 → Escape 복귀', screenId(), 'S02');
   app.destroy();
 
   // 3) 좁은 화면(390·360·320px) S01·S02 가로 넘침 확인
@@ -142,7 +144,7 @@ try {
     const win = f.contentWindow, d = win.document;
     const s01Over = overflowing(win);
     const s01Scroll = d.documentElement.scrollWidth;
-    d.querySelector('[data-action="skip-intro"]').click();
+    d.querySelector('[data-action="go-home"]').click();
     await wait(80);
     const s02Over = overflowing(win);
     const s02Scroll = d.documentElement.scrollWidth;
