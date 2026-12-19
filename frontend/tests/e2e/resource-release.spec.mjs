@@ -109,7 +109,6 @@ async function readResources(page, cdp) {
 }
 
 const MENU_ROUND_TRIPS = [
-  ["menu-relief", "S05"],
   ["menu-stories", "S11"],
   ["menu-mailbox", "S08"],
   ["menu-settings", "S10"],
@@ -125,6 +124,12 @@ async function sceneRoundTrip(page, how) {
   if (how === "skip") {
     await page.locator('[data-action="skip"]').click(); // 마무리 장면으로
     await page.locator('[data-action="skip"]').click(); // 마무리에서 S02로
+  }
+  if (how === "relief") {
+    await page.locator('[data-action="next"]').click(); // 고민 선택지로
+    await page.locator('[data-choice-id="relief"]').click(); // 그냥 쉬러 왔어(S05)
+    await expect(screen(page, "S05")).toBeVisible();
+    await page.keyboard.press("Escape");
   }
   if (how === "safety") {
     await page.locator("#safety-guide-btn").click();
@@ -161,7 +166,7 @@ test.describe("QA12 자원 해제", () => {
     const baseline = await readResources(page, cdp);
 
     for (let i = 0; i < 4; i += 1) {
-      for (const how of ["abort", "escape", "skip", "safety"]) {
+      for (const how of ["abort", "escape", "skip", "relief", "safety"]) {
         await sceneRoundTrip(page, how);
       }
       await menuRoundTrips(page);

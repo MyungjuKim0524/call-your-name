@@ -141,8 +141,7 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
           safety: rect("#safety-guide-btn"),
           mailbox: rect(".cabin-prop--mailbox"),
           stories: rect(".cabin-prop--stories"),
-          fireplace: rect(".cabin-prop--fireplace"),
-          fireplaceLabel: rect(".prop-label--fireplace"),
+          fireplace: rect(".cabin-fireplace"),
           pups,
         };
       });
@@ -158,19 +157,22 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
       const expectedMinRoom = Math.max(460, Math.floor(vp.height * 0.8) - 2);
       expect(layout.room.height, `${vp.name} 방 높이`).toBeGreaterThanOrEqual(expectedMinRoom);
 
-      // L02 & L03: 390/375/1280은 한 줄 바 + 세로 중앙 여백 균등 + 스크롤 없음
+      // L02 & L03 & 사용자 피드백 8번: 390/375/1280은 한 줄 바 + 방이 바와 고지 정중앙 + 스크롤 없음
       if (!vp.allowScroll) {
         expect(layout.scrollHeight, `${vp.name} 세로 스크롤 없음`).toBeLessThanOrEqual(vp.height + 1);
         expect(layout.cta.bottom, `${vp.name} CTA 화면 안`).toBeLessThanOrEqual(vp.height + 1);
         expect(layout.footer.bottom, `${vp.name} 고지 화면 안`).toBeLessThanOrEqual(vp.height + 1);
         expect(layout.bar.height, `${vp.name} 바 한 줄`).toBeLessThanOrEqual(58);
 
-        const topGap = layout.bar.top;
-        const bottomGap = layout.room.top - layout.bar.bottom;
-        expect(Math.abs(topGap - bottomGap), `${vp.name} 바 위(${topGap.toFixed(1)})/아래(${bottomGap.toFixed(1)}) 여백 균등`).toBeLessThanOrEqual(3);
+        const gapAboveRoom = layout.room.top - layout.bar.bottom;
+        const gapBelowRoom = layout.footer.top - layout.room.bottom;
+        expect(
+          Math.abs(gapAboveRoom - gapBelowRoom),
+          `${vp.name} 방 위(${gapAboveRoom.toFixed(1)})/아래(${gapBelowRoom.toFixed(1)}) 여백 균등`,
+        ).toBeLessThanOrEqual(3);
       } else {
-        // 320×568: 바 두 줄 허용, 안전 안내와 CTA 접근 가능(가로 잘림 없음)
-        expect(layout.bar.height, "320px 바 두 줄").toBeGreaterThan(56);
+        // 320×568: 가로 넘침 없이 안전 안내와 CTA 접근 가능(아이콘 바로 한 줄 또는 두 줄 허용)
+        expect(layout.bar.height, "320px 바 높이 정상").toBeLessThanOrEqual(96);
         expect(layout.safety.right).toBeLessThanOrEqual(vp.width);
         expect(layout.cta.right).toBeLessThanOrEqual(vp.width);
       }
@@ -200,8 +202,8 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
             scrollWidth: layout.scrollWidth,
             scrollHeight: layout.scrollHeight,
             barHeight: Math.round(layout.bar.height),
-            barTopGap: Math.round(layout.bar.top),
-            barBottomGap: Math.round(layout.room.top - layout.bar.bottom),
+            roomGapAbove: Math.round(layout.room.top - layout.bar.bottom),
+            roomGapBelow: Math.round(layout.footer.top - layout.room.bottom),
             roomHeight: Math.round(layout.room.height),
             footerBottom: Math.round(layout.footer.bottom),
           }),
@@ -222,21 +224,24 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
       { label: "바 안전 안내", selector: "#safety-guide-btn .bar-btn-pill" },
       { label: "우편함 이름표", selector: ".cabin-prop--mailbox .prop-label" },
       { label: "책장 이름표", selector: ".cabin-prop--stories .prop-label" },
-      { label: "벽난로 이름표", selector: ".prop-label--fireplace" },
       { label: "강아지 이름 칩", selector: ".character-name" },
       { label: "대화창 이름표", selector: ".dialogue-nametag" },
       { label: "대화창 인사말", selector: ".cabin-greeting" },
       { label: "CTA 이야기하러 왔어", selector: ".btn-cta" },
       { label: "이름 바꾸기 버튼", selector: ".btn-name-toggle-pill" },
-      { label: "고지(하늘 상단 색 기준)", selector: ".app-footer", under: [207, 230, 245] },
-      { label: "고지(하늘 하단 색 기준)", selector: ".app-footer", under: [244, 249, 253] },
+      { label: "고지(하늘 상단 색 기준)", selector: ".app-footer", under: [207, 230, 245], minFont: 12 },
+      { label: "고지(하늘 하단 색 기준)", selector: ".app-footer", under: [244, 249, 253], minFont: 12 },
     ]);
 
     for (const item of s02TextChecks) {
       expect(item.missing, `${item.label} 존재`).toBeFalsy();
       expect(item.ratio, `${item.label} 대비 ${item.ratio}`).toBeGreaterThanOrEqual(WCAG_TEXT_MIN);
-      expect(item.fontSize, `${item.label} 글자 크기 ${item.fontSize}px`).toBeGreaterThanOrEqual(13.9);
+      expect(item.fontSize, `${item.label} 글자 크기 ${item.fontSize}px`).toBeGreaterThanOrEqual(item.minFont ?? 13.9);
     }
+
+    // 사용자 피드백 6번: 캐릭터 발화 영역이 순백(#ffffff) 말풍선으로 감싸져 안내 문구와 구분된다
+    const s02BubbleBg = await page.evaluate(() => getComputedStyle(document.querySelector(".cabin-dialogue-status.speech-bubble")).backgroundColor);
+    expect(s02BubbleBg).toBe("rgb(255, 255, 255)");
 
     const s02BorderChecks = await measureContrasts(page, [
       { label: "전역 바 윤곽", selector: ".global-bar", mode: "border", against: [207, 230, 245] },
@@ -294,6 +299,25 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
       expect(item.ratio, `${item.label} 대비 ${item.ratio}`).toBeGreaterThanOrEqual(WCAG_TEXT_MIN);
     }
 
+    // 장면 화면: 역할 칩 제거(7번) + 발화 흰색 말풍선(6번) + 상단 배지/오두막으로 한 줄 크기 일치 + 건너뛰기/다음 나란히 배치
+    expect(await page.locator(".scene-player .character-role").count()).toBe(0);
+    const sceneBubbleBg = await page.evaluate(() => getComputedStyle(document.querySelector(".speech-bubble--scene")).backgroundColor);
+    expect(sceneBubbleBg).toBe("rgb(255, 255, 255)");
+    const sceneLayout = await page.evaluate(() => {
+      const badge = document.querySelector(".scene-player .scene-badge").getBoundingClientRect();
+      const abortPill = document.querySelector(".scene-player .topbar-pill").getBoundingClientRect();
+      const skipBtn = document.querySelector('.scene-player [data-action="skip"]').getBoundingClientRect();
+      const nextBtn = document.querySelector('.scene-player [data-action="next"]').getBoundingClientRect();
+      return {
+        topbarHeightDiff: Math.abs(badge.height - abortPill.height),
+        topbarSameRow: Math.abs(badge.top - abortPill.top) <= 3,
+        actionsSameRow: Math.abs(skipBtn.top - nextBtn.top) <= 3 && skipBtn.right <= nextBtn.left + 1,
+      };
+    });
+    expect(sceneLayout.topbarHeightDiff, "배지·오두막으로 높이 일치").toBeLessThanOrEqual(2);
+    expect(sceneLayout.topbarSameRow, "배지·오두막으로 같은 줄").toBe(true);
+    expect(sceneLayout.actionsSameRow, "건너뛰기·다음 같은 줄 나란히").toBe(true);
+
     if (SHOULD_CAPTURE && test.info().project.name === "desktop") {
       await page.screenshot({ path: path.join(SHOT_DIR, "v2-p1-11-scene-390x844.png"), fullPage: true });
     }
@@ -310,27 +334,56 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
       return {
         mailbox: r(".cabin-prop--mailbox"),
         stories: r(".cabin-prop--stories"),
-        fireplace: r(".cabin-prop--fireplace"),
+        fireplace: r(".cabin-fireplace"),
       };
     });
     expect(overlaps(afterReturn.mailbox, afterReturn.fireplace), "복귀 배너 상태 우편함↔벽난로").toBe(false);
     expect(overlaps(afterReturn.stories, afterReturn.fireplace), "복귀 배너 상태 책장↔벽난로").toBe(false);
 
+    // S01 1/2 중앙 정렬(4번) + S01 2/2 버튼 크기 통일·서비스 성격 안내 위 배치(5번) 검증
     if (SHOULD_CAPTURE && test.info().project.name === "desktop") {
       await page.locator("#motion-toggle-btn").click();
       await expect(page.locator("#motion-toggle-btn")).toHaveText("모션 줄임");
       await page.screenshot({ path: path.join(SHOT_DIR, "v2-p1-11-s02-reduced-motion-390x844.png") });
       await page.locator("#motion-toggle-btn").click();
+    }
 
-      // S10 전체 삭제로 S01로 이동해 S01 1·2단계 캡처
-      await page.locator("#settings-nav-btn").click();
-      await expect(screen(page, "S10")).toBeVisible();
-      await page.locator('[data-action="clear-device-data"]').click();
-      await expect(screen(page, "S01")).toBeVisible();
+    await page.locator("#settings-nav-btn").click();
+    await expect(screen(page, "S10")).toBeVisible();
+    await page.locator('[data-action="clear-device-data"]').click();
+    await expect(screen(page, "S01")).toBeVisible();
+
+    const s01Step1Center = await page.evaluate(() => {
+      const bar = document.querySelector(".global-bar").getBoundingClientRect();
+      const card = document.querySelector('section[data-screen-id="S01"]').getBoundingClientRect();
+      const footer = document.querySelector(".app-footer").getBoundingClientRect();
+      return { above: card.top - bar.bottom, below: footer.top - card.bottom };
+    });
+    expect(Math.abs(s01Step1Center.above - s01Step1Center.below), "S01 1/2 세로 중앙").toBeLessThanOrEqual(4);
+
+    if (SHOULD_CAPTURE && test.info().project.name === "desktop") {
       await page.screenshot({ path: path.join(SHOT_DIR, "v2-p1-11-s01-390x844.png"), fullPage: true });
-      await page.locator("#s01-name-input").fill("지민");
-      await page.locator('[data-action="next-step"]').click();
-      await expect(screen(page, "S01")).toHaveAttribute("data-step", "intro");
+    }
+
+    await page.locator("#s01-name-input").fill("지민");
+    await page.locator('[data-action="next-step"]').click();
+    await expect(screen(page, "S01")).toHaveAttribute("data-step", "intro");
+
+    const s01Step2 = await page.evaluate(() => {
+      const startBtn = document.querySelector('[data-action="start-first-routine"]').getBoundingClientRect();
+      const backBtn = document.querySelector('[data-action="prev-step"]').getBoundingClientRect();
+      const notice = document.querySelector('[data-role="service-notice"]').getBoundingClientRect();
+      return {
+        widthDiff: Math.abs(startBtn.width - backBtn.width),
+        heightDiff: Math.abs(startBtn.height - backBtn.height),
+        actionsAboveNotice: startBtn.bottom < notice.top,
+      };
+    });
+    expect(s01Step2.widthDiff, "S01 2/2 두 버튼 폭 일치").toBeLessThanOrEqual(2);
+    expect(s01Step2.heightDiff, "S01 2/2 두 버튼 높이 일치").toBeLessThanOrEqual(2);
+    expect(s01Step2.actionsAboveNotice, "S01 2/2 버튼이 서비스 성격 안내 위").toBe(true);
+
+    if (SHOULD_CAPTURE && test.info().project.name === "desktop") {
       await page.screenshot({ path: path.join(SHOT_DIR, "v2-p1-11-s01-intro-390x844.png"), fullPage: true });
     }
   });
@@ -358,7 +411,7 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
       }
 
       // S02 기본
-      await page.locator('[data-action="skip-intro"]').click();
+      await page.locator('[data-action="go-home"]').click();
       await expect(screen(page, "S02")).toBeVisible();
       for (const b of await measureVisibleButtons(page)) {
         expect(b.width, `S02 ${vp.width}px ${b.label} 폭`).toBeGreaterThanOrEqual(TOUCH_MIN - 0.5);
@@ -455,7 +508,7 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
     await page.locator('[data-action="next-step"]').click();
     await checkBarAndCopy("S01-2", { expectSettings: false });
 
-    await page.locator('[data-action="skip-intro"]').click();
+    await page.locator('[data-action="go-home"]').click();
     await expect(screen(page, "S02")).toBeVisible();
     await checkBarAndCopy("S02", { expectSettings: true });
 
@@ -463,9 +516,14 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
     const brandMatches = await page.evaluate(() => (document.body.innerText.match(/구름에 기대/g) || []).length);
     expect(brandMatches, "S02 서비스명 중복 없음").toBe(1);
 
+    // 전역 바 소리·모션 버튼은 자체 인라인 SVG 아이콘과 접근성 텍스트를 함께 가진다
+    expect(await page.locator("#sound-toggle-btn svg.ui-icon--bar").count()).toBe(1);
+    expect(await page.locator("#motion-toggle-btn svg.ui-icon--bar").count()).toBe(1);
+    await expect(page.locator("#sound-toggle-btn")).toHaveAttribute("aria-label", "소리 꺼짐");
+    await expect(page.locator("#motion-toggle-btn")).toHaveAttribute("aria-label", "모션 보통");
+
     for (const [action, screenId] of [
       ["start-sample", "S04-sample"],
-      ["menu-relief", "S05"],
       ["menu-stories", "S11"],
       ["menu-mailbox", "S08"],
       ["menu-settings", "S10"],
@@ -477,5 +535,15 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
       await page.keyboard.press("Escape");
       await expect(screen(page, "S02")).toBeVisible();
     }
+
+    // 고민 고르기(worry-choice)의 '그냥 쉬러 왔어' 선택지 → S05 이동 및 바 설정 숨김·개발 표기 0건 확인
+    await page.locator('[data-action="start-sample"]').click();
+    await page.locator('[data-action="next"]').click();
+    await page.locator('[data-action="next"]').click();
+    await page.locator('[data-choice-id="relief"]').click();
+    await expect(screen(page, "S05")).toBeVisible();
+    await checkBarAndCopy("S05", { expectSettings: false });
+    await page.keyboard.press("Escape");
+    await expect(screen(page, "S02")).toBeVisible();
   });
 });

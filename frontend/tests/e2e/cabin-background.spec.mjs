@@ -82,16 +82,16 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
     };
 
     await checkStage("S01 소개");
-    await page.locator('[data-action="skip-intro"]').click();
+    await page.locator('[data-action="go-home"]').click();
     await expect(screen(page, "S02")).toBeVisible();
 
-    // S02: D-021 방 구조(판자 벽·천장 전구·벽난로 입구·바닥 러그·구름 하늘)
+    // S02: D-021 방 구조(판자 벽·천장 전구·벽난로 배경·바닥 러그·구름 하늘)
     const s02Info = await page.evaluate(() => {
       const wall = document.querySelector(".cabin-wall");
       const lamp = document.querySelector(".cabin-lamp");
       const rug = document.querySelector(".cabin-rug");
       const sky = document.querySelector(".cloud-sky");
-      const fireplaceSvg = document.querySelector(".cabin-prop--fireplace svg");
+      const fireplace = document.querySelector(".cabin-fireplace");
       return {
         wall: getComputedStyle(wall).backgroundImage.includes("gradient"),
         wallOverflowHidden: getComputedStyle(wall).overflow === "hidden",
@@ -99,7 +99,8 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
         lampClickThrough: getComputedStyle(lamp).pointerEvents === "none",
         rugClickThrough: getComputedStyle(rug).pointerEvents === "none",
         skyClickThrough: getComputedStyle(sky).pointerEvents === "none",
-        fireplaceSvg: Boolean(fireplaceSvg),
+        fireplaceSvg: Boolean(fireplace && fireplace.querySelector("svg")),
+        fireplaceClickThrough: getComputedStyle(fireplace).pointerEvents === "none",
       };
     });
     expect(s02Info, "S02 오두막 방").toEqual({
@@ -110,6 +111,7 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
       rugClickThrough: true,
       skyClickThrough: true,
       fireplaceSvg: true,
+      fireplaceClickThrough: true,
     });
 
     await page.locator('[data-action="start-sample"]').click();
@@ -148,16 +150,17 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
     expect(primary.bg, "주 메뉴 버튼 배경이 흰색에 덮이지 않음").not.toBe("rgb(255, 253, 248)");
     expect(primary.bg, "주 메뉴 버튼 배경이 흰색에 덮이지 않음").not.toBe("rgb(255, 255, 255)");
 
-    // S01 소개의 역할 칩도 4.5:1 이상 (S10 기기 데이터 삭제 경로로 S01 진입)
+    // S01 소개에서도 역할 칩은 숨기고(aria-label 유지) 이름 칩 대비 4.5:1 이상 확인 (2026-12-20 사용자 피드백)
     await page.locator("#settings-nav-btn").click();
     await expect(screen(page, "S10")).toBeVisible();
     await page.locator('[data-action="clear-device-data"]').click();
     await expect(screen(page, "S01")).toBeVisible();
     await page.locator("#s01-name-input").fill("민지");
     await page.locator('[data-action="next-step"]').click();
-    const roleContrast = await contrastOf(page, ".character-role");
-    expect(roleContrast.missing).toBeFalsy();
-    expect(roleContrast.ratio, `S01 역할 칩 ${roleContrast.fg} / ${roleContrast.bg}`).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+    expect(await page.locator(".first-visit .character-role").count()).toBe(0);
+    const s01NameContrast = await contrastOf(page, ".first-visit .character-name");
+    expect(s01NameContrast.missing).toBeFalsy();
+    expect(s01NameContrast.ratio, `S01 이름 칩 ${s01NameContrast.fg} / ${s01NameContrast.bg}`).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
   });
 
   test("S01의 주 버튼(.btn-primary)도 글자 대비가 4.5:1 이상이다 (NFR-01)", async ({ page, pageErrors }) => {

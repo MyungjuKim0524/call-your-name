@@ -107,13 +107,12 @@ test.describe("QA01 첫 방문(S01)", () => {
     expect(await storageValue(page, NAME_KEY)).toBeNull();
   });
 
-  test("소개 건너뛰기: 상단·인라인 버튼과 Escape 모두 S02로 가고 첫 방문 표시를 남긴다 (ONB-02)", async ({ page, pageErrors }) => {
-    for (const how of ["top", "inline", "escape"]) {
+  test("소개 건너뛰기: 상단 오두막으로 버튼과 Escape 모두 S02로 가고 첫 방문 표시를 남긴다 (ONB-02)", async ({ page, pageErrors }) => {
+    for (const how of ["top", "escape"]) {
       await page.evaluate(() => localStorage.clear()).catch(() => {});
       await page.goto("/");
       await expect(screen(page, "S01")).toBeVisible();
-      if (how === "top") await page.locator('[data-action="skip-intro"]').click();
-      if (how === "inline") await page.locator('[data-action="skip-intro-inline"]').click();
+      if (how === "top") await page.locator('[data-action="go-home"]').click();
       if (how === "escape") await page.keyboard.press("Escape");
       await expect(screen(page, "S02"), how).toBeVisible();
       expect(await storageValue(page, DONE_KEY), how).toBe("true");
@@ -175,7 +174,7 @@ test.describe("QA01 화면 폭", () => {
       await submitName(page, "민지");
       expect(await scrollWidth(), "S01 소개 단계").toBeLessThanOrEqual(width);
 
-      await page.locator('[data-action="skip-intro"]').click();
+      await page.locator('[data-action="go-home"]').click();
       await expect(screen(page, "S02")).toBeVisible();
       expect(await scrollWidth(), "S02").toBeLessThanOrEqual(width);
     });

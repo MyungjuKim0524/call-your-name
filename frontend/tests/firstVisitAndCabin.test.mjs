@@ -274,7 +274,7 @@ test("S01 remembers name when opted in, renders via textContent, and handles emo
   rememberCb.dispatchEvent({ type: "change" });
 
   // 소개 건너뛰기 → S02
-  root.queryOne((el) => el.dataset.action === "skip-intro").dispatchEvent({ type: "click" });
+  root.queryOne((el) => el.dataset.action === "go-home").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S02");
   assert.equal(storage.getItem("gureum_v2_userName"), JSON.stringify(payload));
   assert.equal(storage.getItem("gureum_v2_firstVisitDone"), "true");
@@ -305,7 +305,7 @@ test("S01 remembers name when opted in, renders via textContent, and handles emo
   app.destroy();
 });
 
-test("S02 exposes 6 menu slots (4 room + 2 bar) and every non-S02 screen returns to S02 via button or Escape (SCREEN_DESIGN §1·§3.1·§6.3)", () => {
+test("S02 exposes 5 menu slots (3 room + 2 bar), S05 opens from worry-choice, and every non-S02 screen returns to S02 via button or Escape", () => {
   const storage = createFakeStorage({
     gureum_v2_firstVisitDone: "true",
     call_your_name_guestbook_v1: "keep-v1",
@@ -326,7 +326,7 @@ test("S02 exposes 6 menu slots (4 room + 2 bar) and every non-S02 screen returns
     settingsBtn.dataset.menu,
     safetyBtn.dataset.menu,
   ].sort();
-  assert.deepEqual(allMenuIds, ["mailbox", "relief", "routine", "safety", "settings", "stories"]);
+  assert.deepEqual(allMenuIds, ["mailbox", "routine", "safety", "settings", "stories"]);
 
   // S02 강아지 역할 칩은 숨기고 aria-label에 역할을 유지한다 (L07)
   assert.equal(root.queryAll((el) => el.className === "character-role").length, 0);
@@ -334,7 +334,7 @@ test("S02 exposes 6 menu slots (4 room + 2 bar) and every non-S02 screen returns
   assert.equal(pupCards.length, 3);
   assert.equal(pupCards.every((c) => c.getAttribute("aria-label")?.includes("(")), true);
 
-  // S05, S11, S08, S10, S09 진입 후 다른 화면 바에는 설정 숨김, Escape로 S02 복귀 및 document 리스너 잔류 0 확인
+  // S11, S08, S10, S09 진입 후 다른 화면 바에는 설정 숨김, Escape로 S02 복귀 및 document 리스너 잔류 0 확인
   const triggerMenu = (action) => {
     if (action === "menu-settings") {
       settingsBtn.dispatchEvent({ type: "click" });
@@ -348,7 +348,6 @@ test("S02 exposes 6 menu slots (4 room + 2 bar) and every non-S02 screen returns
   };
 
   const expectedTargets = [
-    ["menu-relief", "S05"],
     ["menu-stories", "S11"],
     ["menu-mailbox", "S08"],
     ["menu-settings", "S10"],
@@ -371,6 +370,20 @@ test("S02 exposes 6 menu slots (4 room + 2 bar) and every non-S02 screen returns
     assert.equal(settingsBtn.hidden, false, "S02 복귀 시 설정 버튼이 다시 보여야 함");
     assert.equal(doc.listenerCount(), 0);
   }
+
+  // '그냥 쉬러 왔어(S05)'는 고민 선택 화면(worry-choice) 선택지로 진입 후 Escape로 S02 복귀 (2026-12-20 사용자 승인)
+  triggerMenu("start-sample");
+  root.queryOne((el) => el.dataset.action === "next").dispatchEvent({ type: "click" });
+  root.queryOne((el) => el.dataset.action === "next").dispatchEvent({ type: "click" });
+  const reliefChoice = root.queryOne((el) => el.dataset.choiceId === "relief");
+  assert.ok(reliefChoice, "고민 선택지에 '그냥 쉬러 왔어'가 있어야 함");
+  root.queryOne((el) => el.dataset.role === "choices").dispatchEvent({ type: "click", target: reliefChoice });
+  assert.equal(app.navigation.currentScreenId, "S05");
+  assert.equal(settingsBtn.hidden, true);
+  assert.ok(root.queryOne((el) => el.dataset.action === "go-home"));
+  doc.dispatchEvent({ type: "keydown", key: "Escape" });
+  assert.equal(app.navigation.currentScreenId, "S02");
+  assert.equal(doc.listenerCount(), 0);
 
   // S10 설정에서 안전 안내 진입·복귀(SAFE-03) 및 기기 데이터 삭제 → S01 복귀(SCREEN_DESIGN §3.1)
   triggerMenu("menu-settings");
@@ -455,7 +468,7 @@ test("remember-name with an empty name does not store the default '친구' as th
   const rememberCb = root.queryOne((el) => el.id === "s01-remember-name");
   rememberCb.checked = true;
   rememberCb.dispatchEvent({ type: "change" });
-  root.queryOne((el) => el.dataset.action === "skip-intro").dispatchEvent({ type: "click" });
+  root.queryOne((el) => el.dataset.action === "go-home").dispatchEvent({ type: "click" });
 
   assert.equal(app.navigation.currentScreenId, "S02");
   assert.equal(storage.getItem("gureum_v2_userName"), null);
