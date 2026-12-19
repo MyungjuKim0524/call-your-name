@@ -15,6 +15,7 @@
 | 2026-12-20 | V2 Phase 1 수정본 독립 재검수 (R32) | **REVISE** | 대상 `bcd9eba`(수정 `04049d3`). 1차 지적 4건 해소 확인, S01 소개 단락 13.44px(최소 14px 미달) 신규 발견. 아래 재검수 절 참조 |
 | 2026-12-20 | V2-P1-12 화면 전체 글자 크기 전수 E2E (L2) | 구현·로컬 검증 완료(단위 36/36, E2E 78/78, 결함 주입 2종 검출), 독립 재검수 대기 | 구현 세션 검증이며 R32 독립 검수가 아님. R32 재검수·GitHub Actions·Safari·Firefox·실기기 NOT RUN. 아래 절 참조 |
 | 2026-12-20 | V2 Phase 1 V2-P1-12 독립 재검수 (R32, 3차) | **PASS** → V2-P1-12·Phase 1 DONE | 대상 `3eba924`(기준 `facece5`). 제품 코드는 `bcd9eba` 이후 무변경이라 2차 재검수 결과 재사용. 단위 36/36, E2E 78/78, 독립 결함 주입 3종 검출. 아래 절 참조 |
+| 2026-12-20 | PR #25 머지 후 CI·운영 반영 확인 | **PASS** | 머지 `d4efc29`. PR CI 36/36·78/78, main push CI 성공, V2 운영 파일이 main과 일치, v1 응답 불변. 아래 절 참조 |
 
 ## V2 Phase 1 종료 독립 검수 (R32)
 
@@ -127,6 +128,19 @@
 **판정 PASS.** 2차 재검수 발견 1(S01 소개 단락 13.44px)은 사용자 예외 승인 + 이를 강제하는 전수 회귀 검사로 조건을 충족했다. 1차·2차 결과와 합쳐 **V2 Phase 1 종료 독립 검수 PASS**로 판정하며 V2-P1-12를 DONE으로 올린다.
 
 **NOT RUN** 이 PR의 GitHub Actions 결과와 Vercel 미리보기·머지 후 운영 반영 확인은 이 절 작성 시점에 아직 없다(PR #25 머지 단계에서 확인), Safari·Firefox·실기기·스크린리더·OS 모션 줄임, V2 일정 첫 추정(D-019 (A), Phase 1 종료 후 첫 작업으로 이관).
+
+### PR #25 머지 후 CI·운영 반영 확인 (2026-12-20) — PASS
+
+- 위 절의 NOT RUN 중 CI·운영 반영 항목의 후속 기록이다. 재검수 세션이 PR #25 머지 직후 확인했다. 머지 커밋 `d4efc29a962a72ccb1b4e521e529c91146ae2eed`(merge commit 방식).
+
+| 확인 | 결과 | 근거 |
+| --- | --- | --- |
+| PR CI ([run 50518921149](https://github.com/MyungjuKim0524/call-your-name/actions/runs/50518921149)) | **PASS** | 체크아웃 `2701651`(= `0b1de93`를 `9b646e3`에 병합한 PR 머지 참조). `frontend-tests` 단위·통합 36/36, Playwright 78/78(52.2초), `secret-scan` PASS. Vercel 두 프로젝트 미리보기 배포 완료 |
+| main push CI | **PASS** | `d4efc29` 대상 CI 워크플로 `success` |
+| V2 운영 반영 | **PASS** | https://gureume-gidae.vercel.app 의 `assets/styles.css`·`src/features/firstVisit.js`·`src/features/cabinHome.js` 본문 SHA-256이 `origin/main`의 각 파일과 일치 → R32 1차 발견 1~3 수정본이 운영에 반영됨. V2 `/` 200, `/AGENTS.md`·`/docs/CURRENT_STATE.md` 404 |
+| v1 보존 | **PASS** | https://call-your-name.vercel.app/ 응답 SHA-256 `f86b6b2e…535564e`가 V2-P1-07 생성 전 기준값과 동일 |
+
+- **NOT RUN:** 머지 후 운영 브라우저 동선(이번에는 파일 일치만 확인했고, 같은 파일로 로컬 E2E 78/78을 통과), Safari·Firefox·실기기·스크린리더(→ [backlog](../tasks/backlog.md) 출시 전 점검).
 
 ## V2 Phase 0 독립 검수 (R32)
 
