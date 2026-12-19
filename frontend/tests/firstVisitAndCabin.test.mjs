@@ -231,7 +231,7 @@ test("first visit starts at S01, proceeds without saving name, connects to first
 
   const serviceNotice = root.queryOne((el) => el.dataset.role === "service-notice");
   assert.equal(serviceNotice.textContent.includes("상담이나 치료가 아닙니다"), true);
-  assert.ok(root.queryOne((el) => el.dataset.action === "open-safety"));
+  assert.equal(doc.getElementById("safety-guide-btn").hidden, false);
 
   // 첫 이야기 시작 → S04-sample 진입
   root.queryOne((el) => el.dataset.action === "start-first-routine").dispatchEvent({ type: "click" });
@@ -409,14 +409,14 @@ test("S09 safety guide returns to exact prior step from global bar and S01 notic
   const root = doc.createElement("main");
   const app = bootstrapApp({ root, env: createFakeEnv(doc), storage });
 
-  // S01 2단계에서 서비스 성격 안내의 안전 안내 링크 → S09 → 돌아가기 → S01 2단계 유지
+  // S01 2단계에서 전역 바 안전 안내 → S09 → 돌아가기 → S01 2단계 유지 (ONB-03)
   const nameInput = root.queryOne((el) => el.id === "s01-name-input");
   nameInput.value = "수아";
   nameInput.dispatchEvent({ type: "input" });
   root.queryOne((el) => el.tagName === "FORM").dispatchEvent({ type: "submit" });
   assert.equal(root.queryOne((el) => el.dataset.screenId === "S01").dataset.step, "intro");
 
-  root.queryOne((el) => el.dataset.action === "open-safety").dispatchEvent({ type: "click" });
+  doc.getElementById("safety-guide-btn").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S09");
 
   // V2-P0-06 확정 전이므로 준비 안내만 표시하고 실제 연락처를 지어내지 않으며, 개발 표기(V2-P0-06 등)도 노출하지 않는다(L10)

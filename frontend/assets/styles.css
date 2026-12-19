@@ -1176,56 +1176,6 @@ html[data-screen-id="S02"] #app-root {
   color: var(--ink-brown);
 }
 
-.btn-notice-link {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  margin: -4px 0 -6px;
-  border: 0;
-  background: transparent;
-  color: var(--ink-brown);
-  font: inherit;
-  cursor: pointer;
-}
-
-.btn-notice-link-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-safety);
-  border: 1.5px solid var(--ink-brown);
-  color: var(--ink-brown);
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  transition: transform 0.12s ease, background-color 0.12s ease;
-}
-
-.btn-notice-link:hover .btn-notice-link-pill {
-  background: #d2edd9;
-}
-
-.btn-notice-link:active .btn-notice-link-pill {
-  transform: translateY(1.5px);
-}
-
-.btn-notice-link:focus-visible {
-  outline: none;
-}
-
-.btn-notice-link:focus-visible .btn-notice-link-pill {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
 .step-actions {
   display: flex;
   flex-wrap: wrap;

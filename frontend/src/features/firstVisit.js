@@ -243,21 +243,10 @@ export function createFirstVisitScreen() {
 
         const noticeBody = doc.createElement("p");
         noticeBody.textContent =
-          "「구름에 기대」는 하루를 돌아보는 일상 쉼터이며 의료·심리 상담이나 치료가 아닙니다. 입력한 이름은 기기 밖으로 보내지 않습니다.";
-
-        const safetyLinkBtn = doc.createElement("button");
-        safetyLinkBtn.type = "button";
-        safetyLinkBtn.className = "btn-notice-link";
-        safetyLinkBtn.dataset.action = "open-safety";
-
-        const safetyLinkPill = doc.createElement("span");
-        safetyLinkPill.className = "btn-notice-link-pill";
-        safetyLinkPill.textContent = "안전 안내 보기";
-        safetyLinkBtn.appendChild(safetyLinkPill);
+          "「구름에 기대」는 하루를 돌아보는 일상 쉼터이며 의료·심리 상담이나 치료가 아닙니다. 입력한 이름은 기기 밖으로 보내지 않으며, 도움이 필요할 때는 위쪽 바의 '안전 안내'를 언제든 열어 볼 수 있어요.";
 
         serviceNotice.appendChild(noticeTitle);
         serviceNotice.appendChild(noticeBody);
-        serviceNotice.appendChild(safetyLinkBtn);
 
         const actions = doc.createElement("div");
         actions.className = "step-actions step-actions--equal";
@@ -282,16 +271,6 @@ export function createFirstVisitScreen() {
         bodyEl.appendChild(castRow);
         bodyEl.appendChild(actions);
         bodyEl.appendChild(serviceNotice);
-
-        bindStepListener(safetyLinkBtn, "click", () => {
-          navigate("S09", {
-            origin: "S01-notice",
-            returnTo: {
-              screenId: "S01",
-              params: { step: "intro", draftName, rememberName },
-            },
-          });
-        });
 
         bindStepListener(startRoutineBtn, "click", () => {
           audio.playChime(["C5", "E5", "G5"]);
