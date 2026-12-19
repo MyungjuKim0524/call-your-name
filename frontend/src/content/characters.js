@@ -74,7 +74,7 @@ function buildSvgString(characterId, options, extraClass) {
  * 캐릭터 카드 DOM을 만든다. innerHTML을 쓰지 않는다.
  * @param {Document} doc
  * @param {string} characterId banjjak | pogeun | todak (그 밖의 값은 그림 없는 안내 카드)
- * @param {{ pose?: string, smile?: boolean, flip?: boolean, showProp?: boolean, animate?: boolean }} [options]
+ * @param {{ pose?: string, smile?: boolean, flip?: boolean, showProp?: boolean, animate?: boolean, showRole?: boolean }} [options]
  */
 export function createCharacterElement(doc, characterId, options = {}) {
   const known = Object.hasOwn(CHARACTERS, characterId);
@@ -104,13 +104,14 @@ export function createCharacterElement(doc, characterId, options = {}) {
   const nameEl = doc.createElement("span");
   nameEl.className = "character-name";
   nameEl.textContent = meta.name;
-
-  const roleEl = doc.createElement("span");
-  roleEl.className = "character-role";
-  roleEl.textContent = meta.role;
-
   card.appendChild(nameEl);
-  card.appendChild(roleEl);
+
+  if (options.showRole !== false) {
+    const roleEl = doc.createElement("span");
+    roleEl.className = "character-role";
+    roleEl.textContent = meta.role;
+    card.appendChild(roleEl);
+  }
 
   return card;
 }

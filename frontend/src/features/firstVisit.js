@@ -119,7 +119,7 @@ export function createFirstVisitScreen() {
         section.dataset.step = currentStep;
 
         if (currentStep === "name") {
-          badgeEl.textContent = "S01 · 첫 방문 (1/2)";
+          badgeEl.textContent = "첫 방문 · 1 / 2";
 
           const heading = doc.createElement("h1");
           heading.className = "cabin-title";
@@ -224,7 +224,7 @@ export function createFirstVisitScreen() {
         }
 
         // 2단계: 오두막·친구 소개 + 서비스 성격 안내 + 첫 루틴 연결
-        badgeEl.textContent = "S01 · 첫 방문 (2/2)";
+        badgeEl.textContent = "첫 방문 · 2 / 2";
         const displayName = normalizeUserName(draftName || state.get("userName"));
 
         const heading = doc.createElement("h1");

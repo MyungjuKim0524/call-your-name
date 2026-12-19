@@ -123,8 +123,10 @@ export function createScenePlayerScreen(scenario) {
         // 모든 텍스트는 textContent로만 설정 (XSS 방지, v1 L1258 결함 비이월)
         badgeEl.textContent = node.badge || "";
         speakerEl.textContent = node.speaker || "";
+        speakerEl.hidden = !node.speaker;
         textEl.textContent = node.renderedText || "";
         hintEl.textContent = node.hint || "";
+        hintEl.hidden = !node.hint;
 
         // 캐릭터 영역 재구성 (replaceChildren 사용, innerHTML 미사용)
         stageEl.replaceChildren();

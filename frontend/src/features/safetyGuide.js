@@ -24,7 +24,7 @@ export function createSafetyGuideScreen() {
 
       const badge = doc.createElement("span");
       badge.className = "scene-badge";
-      badge.textContent = "S09 · 안전 안내";
+      badge.textContent = "안전 안내";
 
       const goHomeBtn = doc.createElement("button");
       goHomeBtn.type = "button";
@@ -38,18 +38,18 @@ export function createSafetyGuideScreen() {
 
       const title = doc.createElement("h1");
       title.className = "cabin-title";
-      title.textContent = "안전 안내 (준비 중)";
+      title.textContent = "안전 안내";
 
       const noticeCard = doc.createElement("div");
       noticeCard.className = "notice-card";
 
       const p1 = doc.createElement("p");
       p1.textContent =
-        "안전 안내 고정 문구와 공공 상담 연락처는 공식 출처 확인(V2-P0-06)을 마친 뒤 이 화면에 반영됩니다.";
+        "힘든 날 도움을 받을 수 있는 공공 상담 안내와 연락처를 공식 출처와 대조해 꼼꼼히 준비하고 있어요.";
 
       const p2 = doc.createElement("p");
       p2.textContent =
-        "어느 화면에서든 상단 전역 바의 '안전 안내'를 눌러 이 화면으로 들어올 수 있습니다.";
+        "어느 화면에서든 위쪽 바의 '안전 안내'를 눌러 언제든 이 화면으로 들어올 수 있어요.";
 
       noticeCard.appendChild(p1);
       noticeCard.appendChild(p2);
