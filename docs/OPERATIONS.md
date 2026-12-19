@@ -28,7 +28,7 @@ V2 프론트엔드는 빌드 단계가 없다. 브라우저 네이티브 ES Modu
 | 브라우저 E2E | `cd frontend/tests/e2e && npm ci --ignore-scripts && npx playwright test` | 처음 한 번만 `npm ci`. 워커 3·재시도 없음. 로컬에서 느릴 수 있음 |
 | 빌드 | 해당 없음 | 빌드 도구 없음 |
 
-CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대상 PR과 main push에서 실행한다. 지금은 `secret-scan`만 필수 검사다([D-008](DECISIONS.md)).
+CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대상 PR과 main push에서 실행한다. `secret-scan`·`frontend-tests` 둘 다 main 브랜치 보호의 필수 검사다([D-008](DECISIONS.md), [D-022](DECISIONS.md), 2026-12-20).
 
 ## 3. 환경변수
 
@@ -131,7 +131,7 @@ CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대�
 | V2 배포가 잘못됨 | Vercel V2 프로젝트의 Deployments에서 이전 정상 배포를 Production으로 되돌린다(플랜별 제한은 확인하지 않음). 또는 문제 커밋을 `git revert`하는 PR을 main에 머지 | 없음 |
 | V2 프로젝트 자체가 문제 | V2 프로젝트를 비활성화하거나 삭제한다 | 없음(별도 프로젝트) |
 | v1이 변경된 것으로 보임 | 5.1 기준값과 비교 → 달라졌다면 직전 main 커밋의 `index.html`과 대조. v1 프로젝트의 이전 배포를 Production으로 되돌린다 | 해당 |
-| 의존성·CI 문제 | `ci.yml`의 `frontend-tests` job은 필수 검사가 아니므로 main 머지를 막지 않는다. 문제를 고치는 PR을 낸다 | 없음 |
+| 의존성·CI 문제 | `ci.yml`의 `frontend-tests`가 실패하면 필수 검사([D-022](DECISIONS.md))라 main 머지가 막힌다. 문제를 고치는 PR을 낸다. 일시적 장애로 급히 풀어야 하면 사용자 승인 후 보호 규칙의 필수 검사 목록에서 제거(롤백)한다 | 없음 |
 
 롤백 후에는 5.3의 1·3번을 다시 확인한다. 이 절차는 실제 롤백을 실행해 본 적이 없다(NOT RUN).
 

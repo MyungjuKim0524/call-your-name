@@ -63,7 +63,7 @@ jobs:
           echo "::endgroup::"
 
   # V2-P1-06: frontend 단위·통합(node:test)과 브라우저 E2E(Playwright). 비밀값·쓰기 권한을 쓰지 않는다.
-  # 아직 main 브랜치 보호의 필수 검사가 아니다(필수 지정은 보호 규칙 변경이라 사용자 승인 필요, docs/DECISIONS.md D-008).
+  # main 브랜치 보호의 필수 검사다(2026-12-20, docs/DECISIONS.md D-022). job 이름을 바꾸면 보호 규칙도 함께 수정해야 한다.
   frontend-tests:
     name: frontend-tests
     runs-on: ubuntu-24.04

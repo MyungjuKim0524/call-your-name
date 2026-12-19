@@ -44,7 +44,7 @@
 - 해소(V2-P1-05): 화면 전환 시 새 화면 루트에 `tabindex="-1"`·`focus()` 이동을 추가했다(`NavigationController`, `firstVisitAndCabin.test.mjs` 검증). 실제 스크린리더 확인은 NOT RUN
 - 해소(V2-P1-05): `normalizeUserName`을 `Array.from()` 코드 포인트 기준 20자 제한으로 변경해 이모지 깨짐을 방지했다(`firstVisitAndCabin.test.mjs` 검증)
 - 실제 브라우저 확인용 `frontend/tests/manual/*.html`은 아직 제거하지 않았다: V2-P1-06 E2E가 샘플 경로 A 완주·분기, 캐릭터 이미지 변환(IP-03)·필터를 다루지 않아 대체가 끝나지 않음
-- V2-P1-06: `frontend-tests`는 GitHub Actions에서 1회만 실행해 통과했다(반복 안정성 미확인). 필수 검사 지정과 자동 머지 재검토(D-008)는 사용자 결정
+- V2-P1-06: `frontend-tests`는 GitHub Actions에서 1회만 실행해 통과했다(반복 안정성 미확인). 필수 검사 지정은 2026-12-20 사용자 승인으로 완료([D-022](../../DECISIONS.md)), 자동 머지는 보류 유지
 - V2-P1-06: 이 PC에서 Chrome 첫 기동이 느려(10~30초) 워커 8개에서 4/30 시간 초과가 났다. 워커 3·60초 제한으로 조정했고 재시도는 두지 않았다. `/favicon.ico` 404는 아이콘 자산이 생길 때까지 테스트에서 이 URL만 예외 처리한다
 - V2-P1-09: 소리 E2E가 이 PC 헤드리스 Chrome의 오디오 장치 오류로 약 8회 중 2회 실패(수정 전 main에서도 동일 재현). 보강했으나 건너뜀 경로는 실행으로 검증하지 못했다. 연상 점검과 분위기는 사용자 확인 대기. Safari·실기기·스크린리더 NOT RUN
 - V2-P1-11: 실제 Chrome 렌더링 기준 L01~L13·X01~X08 전 항목 자동 측정 통과(단위 36/36, E2E 70/70) 및 사용자 육안 확인 완료. Safari·Firefox·실기기·스크린리더·OS 모션 줄임·수동 확인 HTML 4종(`frontend/tests/manual/*.html`)은 NOT RUN. Phase 1 종료 독립 검수(R32)에 포함 예정
