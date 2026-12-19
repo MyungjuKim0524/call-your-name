@@ -10,8 +10,9 @@ const EXIT_REASON_TEXT = Object.freeze({
 });
 
 /**
- * S02 오두막 홈의 방 내부 메뉴 4개 (D-021, SCREEN_DESIGN §3.1·§6.3 L04).
+ * S02 오두막 홈의 방 내부 메뉴 3개 (D-021 개정 2026-12-20, SCREEN_DESIGN §3.1·§6.3 L04).
  * 나머지 2개(설정 → S10, 안전 안내 → S09)는 상단 흰 바에 1번 누름으로 둔다(L03·L09).
+ * '그냥 쉬러 왔어(S05)'는 고민 고르기 선택지(S03 / 현재 샘플 worry-choice)로 이동했다(사용자 승인 2026-12-20).
  */
 export const CABIN_ROOM_MENUS = Object.freeze({
   routine: Object.freeze({
@@ -20,13 +21,6 @@ export const CABIN_ROOM_MENUS = Object.freeze({
     title: "이야기하러 왔어",
     target: "S04-sample",
     primary: true,
-  }),
-  relief: Object.freeze({
-    id: "relief",
-    action: "menu-relief",
-    title: "그냥 쉬러 왔어",
-    target: "S05",
-    params: Object.freeze({ entry: "relief" }),
   }),
   stories: Object.freeze({
     id: "stories",
@@ -125,29 +119,15 @@ export function createCabinHomeScreen() {
         "cabin-prop--stories"
       );
 
-      // 벽난로 입구: 바닥에 붙이고 이름표를 벽난로 위에 둔다(L05, X08).
-      const fireplaceItem = CABIN_ROOM_MENUS.relief;
-      const fireplaceBtn = doc.createElement("button");
-      fireplaceBtn.type = "button";
-      fireplaceBtn.className = "cabin-prop cabin-prop--fireplace";
-      fireplaceBtn.dataset.action = fireplaceItem.action;
-      fireplaceBtn.dataset.menu = fireplaceItem.id;
-
-      const fireplaceLabel = doc.createElement("span");
-      fireplaceLabel.className = "prop-label prop-label--fireplace";
-      fireplaceLabel.textContent = fireplaceItem.title;
-
-      const fireplaceArt = doc.createElement("span");
-      fireplaceArt.className = "prop-fireplace-art";
-      fireplaceArt.setAttribute("aria-hidden", "true");
-      fireplaceArt.appendChild(createUiIcon(doc, "fireplace"));
-
-      fireplaceBtn.appendChild(fireplaceLabel);
-      fireplaceBtn.appendChild(fireplaceArt);
+      // 벽난로: 순수 오두막 배경 장식(클릭·라벨 없음, '그냥 쉬러 왔어'는 고민 고르기 선택지로 이동)
+      const fireplaceDecor = doc.createElement("div");
+      fireplaceDecor.className = "cabin-fireplace";
+      fireplaceDecor.setAttribute("aria-hidden", "true");
+      fireplaceDecor.appendChild(createUiIcon(doc, "fireplace"));
 
       wall.appendChild(mailboxBtn);
       wall.appendChild(storiesBtn);
-      wall.appendChild(fireplaceBtn);
+      wall.appendChild(fireplaceDecor);
       section.appendChild(wall);
 
       // 2. 오두막 바닥: 러그 + 강아지 3마리(S02에서는 역할 칩 숨김, aria-label 유지 — L07)
@@ -170,18 +150,36 @@ export function createCabinHomeScreen() {
       floor.appendChild(castRow);
       section.appendChild(floor);
 
-      // 3. 대화창: 친구 이름표 + 읽기 전용 인사말/상태 + 강조 CTA 1개 + 작은 "이름 바꾸기"
+      // 3. 대화창: 상단(친구 이름표 + 이름 바꾸기) + 흰색 말풍선 발화 + 강조 CTA 1개
       const dialogue = doc.createElement("div");
       dialogue.className = "cabin-dialogue";
       dialogue.dataset.role = "cabin-dialogue";
 
+      const dialogueHeader = doc.createElement("div");
+      dialogueHeader.className = "cabin-dialogue-header";
+
       const nameTag = doc.createElement("p");
       nameTag.className = "dialogue-nametag";
       nameTag.textContent = "오두막 친구들";
-      dialogue.appendChild(nameTag);
+
+      const toggleNameBtn = doc.createElement("button");
+      toggleNameBtn.type = "button";
+      toggleNameBtn.className = "btn-name-toggle";
+      toggleNameBtn.dataset.action = "toggle-name-panel";
+      toggleNameBtn.setAttribute("aria-expanded", "false");
+      toggleNameBtn.setAttribute("aria-controls", "s02-name-panel");
+
+      const toggleNamePill = doc.createElement("span");
+      toggleNamePill.className = "btn-name-toggle-pill";
+      toggleNamePill.textContent = "이름 바꾸기";
+      toggleNameBtn.appendChild(toggleNamePill);
+
+      dialogueHeader.appendChild(nameTag);
+      dialogueHeader.appendChild(toggleNameBtn);
+      dialogue.appendChild(dialogueHeader);
 
       const statusRegion = doc.createElement("div");
-      statusRegion.className = "cabin-dialogue-status";
+      statusRegion.className = "cabin-dialogue-status speech-bubble";
       statusRegion.setAttribute("role", "status");
 
       const greeting = doc.createElement("p");
@@ -213,24 +211,6 @@ export function createCabinHomeScreen() {
       ctaBtn.appendChild(ctaLabel);
       ctaBtn.appendChild(createUiIcon(doc, "play"));
       dialogue.appendChild(ctaBtn);
-
-      const dialogueFooter = doc.createElement("div");
-      dialogueFooter.className = "cabin-dialogue-footer";
-
-      const toggleNameBtn = doc.createElement("button");
-      toggleNameBtn.type = "button";
-      toggleNameBtn.className = "btn-name-toggle";
-      toggleNameBtn.dataset.action = "toggle-name-panel";
-      toggleNameBtn.setAttribute("aria-expanded", "false");
-      toggleNameBtn.setAttribute("aria-controls", "s02-name-panel");
-
-      const toggleNamePill = doc.createElement("span");
-      toggleNamePill.className = "btn-name-toggle-pill";
-      toggleNamePill.textContent = "이름 바꾸기";
-      toggleNameBtn.appendChild(toggleNamePill);
-
-      dialogueFooter.appendChild(toggleNameBtn);
-      dialogue.appendChild(dialogueFooter);
       section.appendChild(dialogue);
 
       // 4. 접힌 이름 바꾸기 패널 (방 하단 대화창 위에 열려 강아지 얼굴을 가리지 않음 — L08, I03, X08)
@@ -424,7 +404,6 @@ export function createCabinHomeScreen() {
       };
 
       bindMenuNavigation(ctaBtn, CABIN_ROOM_MENUS.routine);
-      bindMenuNavigation(fireplaceBtn, CABIN_ROOM_MENUS.relief);
       bindMenuNavigation(storiesBtn, CABIN_ROOM_MENUS.stories);
       bindMenuNavigation(mailboxBtn, CABIN_ROOM_MENUS.mailbox);
     },

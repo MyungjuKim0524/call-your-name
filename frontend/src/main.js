@@ -3,6 +3,7 @@ import { NavigationController } from "./core/navigation.js";
 import { AudioManager } from "./audio/audioManager.js";
 import { LocalStore, STORAGE_KEYS } from "./storage/localStore.js";
 import { SAMPLE_SCENARIO_A } from "./content/sampleScenario.js";
+import { createUiIcon } from "./content/uiIcons.js";
 import { createFirstVisitScreen } from "./features/firstVisit.js";
 import { createCabinHomeScreen } from "./features/cabinHome.js";
 import { createScenePlayerScreen } from "./features/scenePlayer.js";
@@ -43,10 +44,16 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
   const motionBtn = typeof doc.getElementById === "function" ? doc.getElementById("motion-toggle-btn") : null;
   const safetyBtn = typeof doc.getElementById === "function" ? doc.getElementById("safety-guide-btn") : null;
 
-  const setBarButtonText = (btn, text) => {
-    const pill = typeof btn.querySelector === "function" ? btn.querySelector(".bar-btn-pill") : null;
-    if (pill) {
-      pill.textContent = text;
+  const syncIconBarButton = (btn, text, iconName) => {
+    btn.setAttribute("aria-label", text);
+    btn.setAttribute("title", text);
+    const iconSlot = typeof btn.querySelector === "function" ? btn.querySelector(".bar-btn-icon-slot") : null;
+    const srEl = typeof btn.querySelector === "function" ? btn.querySelector(".bar-btn-sr") : null;
+    if (iconSlot && typeof iconSlot.replaceChildren === "function") {
+      iconSlot.replaceChildren(createUiIcon(doc, iconName));
+    }
+    if (srEl) {
+      srEl.textContent = text;
     } else {
       btn.textContent = text;
     }
@@ -58,11 +65,11 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
 
     if (soundBtn) {
       soundBtn.setAttribute("aria-pressed", String(soundOn));
-      setBarButtonText(soundBtn, soundOn ? "소리 켜짐" : "소리 꺼짐");
+      syncIconBarButton(soundBtn, soundOn ? "소리 켜짐" : "소리 꺼짐", soundOn ? "soundOn" : "soundOff");
     }
     if (motionBtn) {
       motionBtn.setAttribute("aria-pressed", String(motionReduced));
-      setBarButtonText(motionBtn, motionReduced ? "모션 줄임" : "모션 보통");
+      syncIconBarButton(motionBtn, motionReduced ? "모션 줄임" : "모션 보통", motionReduced ? "motionOff" : "motionOn");
     }
     if (doc.documentElement) {
       doc.documentElement.dataset.reducedMotion = String(motionReduced);

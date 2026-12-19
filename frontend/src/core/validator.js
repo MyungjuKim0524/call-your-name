@@ -3,7 +3,7 @@
  * 노드 type, next, onSkip, choice.next 참조 무결성을 검증한다.
  */
 export const VALID_NODE_TYPES = Object.freeze(["dialogue", "choice", "ending"]);
-export const DEFAULT_TERMINAL_TARGETS = Object.freeze(["S02"]);
+export const DEFAULT_TERMINAL_TARGETS = Object.freeze(["S02", "S05"]);
 
 export function validateScenarioGraph(scenario, options = {}) {
   const errors = [];

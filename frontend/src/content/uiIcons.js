@@ -45,12 +45,45 @@ const ICON_SVG_STRINGS = Object.freeze({
     '<svg viewBox="0 0 18 18" class="ui-icon ui-icon--play">' +
     '<path d="M4.5 3.2 L14.8 9 L4.5 14.8 Z" fill="#3e3636" stroke="#3e3636" stroke-width="1.5" stroke-linejoin="round"/>' +
     "</svg>",
+
+  soundOn:
+    '<svg viewBox="0 0 24 24" class="ui-icon ui-icon--bar">' +
+    '<path d="M4 9.5 L8.2 9.5 L13 5.5 L13 18.5 L8.2 14.5 L4 14.5 Z" fill="#3e3636" stroke="#3e3636" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M16.2 8.6 C17.6 10 17.6 14 16.2 15.4" fill="none" stroke="#3e3636" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M19 6.2 C21.5 9 21.5 15 19 17.8" fill="none" stroke="#3e3636" stroke-width="2" stroke-linecap="round"/>' +
+    "</svg>",
+
+  soundOff:
+    '<svg viewBox="0 0 24 24" class="ui-icon ui-icon--bar">' +
+    '<path d="M4 9.5 L8.2 9.5 L13 5.5 L13 18.5 L8.2 14.5 L4 14.5 Z" fill="none" stroke="#3e3636" stroke-width="2" stroke-linejoin="round"/>' +
+    '<line x1="16.2" y1="9" x2="21" y2="15" stroke="#3e3636" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<line x1="21" y1="9" x2="16.2" y2="15" stroke="#3e3636" stroke-width="2.2" stroke-linecap="round"/>' +
+    "</svg>",
+
+  motionOn:
+    '<svg viewBox="0 0 24 24" class="ui-icon ui-icon--bar">' +
+    '<circle cx="13.5" cy="5.5" r="2.2" fill="#3e3636"/>' +
+    '<path d="M9.5 10.5 L13 9 L16.5 10.8" fill="none" stroke="#3e3636" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M12.8 9.2 L11.5 14.5 L15.5 18.5" fill="none" stroke="#3e3636" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M11.5 14.5 L8 18.2" fill="none" stroke="#3e3636" stroke-width="2.1" stroke-linecap="round"/>' +
+    '<path d="M4.5 9.5 C5.8 9.5 6.4 10.5 6.4 11.5" fill="none" stroke="#3e3636" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<path d="M3.5 13.5 C4.8 13.5 5.4 14.2 5.4 15" fill="none" stroke="#3e3636" stroke-width="1.8" stroke-linecap="round"/>' +
+    "</svg>",
+
+  motionOff:
+    '<svg viewBox="0 0 24 24" class="ui-icon ui-icon--bar">' +
+    '<circle cx="12" cy="5.5" r="2.1" fill="none" stroke="#3e3636" stroke-width="1.9"/>' +
+    '<path d="M9 11 L12 9.8 L15 11" fill="none" stroke="#3e3636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<line x1="12" y1="10" x2="12" y2="15.2" stroke="#3e3636" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M9.6 19 L12 15.2 L14.4 19" fill="none" stroke="#3e3636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<line x1="4.5" y1="4.5" x2="19.5" y2="19.5" stroke="#3e3636" stroke-width="2.2" stroke-linecap="round"/>' +
+    "</svg>",
 });
 
 /**
  * 자체 제작 인라인 SVG 요소를 만든다.
  * @param {Document} doc
- * @param {"mailbox"|"book"|"lamp"|"fireplace"|"play"} iconName
+ * @param {"mailbox"|"book"|"lamp"|"fireplace"|"play"|"soundOn"|"soundOff"|"motionOn"|"motionOff"} iconName
  * @returns {Element}
  */
 export function createUiIcon(doc, iconName) {

@@ -43,11 +43,17 @@
           <button id="settings-nav-btn" type="button" class="bar-btn" data-action="menu-settings" data-menu="settings" hidden>
             <span class="bar-btn-pill">설정</span>
           </button>
-          <button id="sound-toggle-btn" type="button" class="bar-btn" aria-pressed="false">
-            <span class="bar-btn-pill">소리 꺼짐</span>
+          <button id="sound-toggle-btn" type="button" class="bar-btn bar-btn--icon" aria-pressed="false" aria-label="소리 꺼짐" title="소리 꺼짐">
+            <span class="bar-btn-pill bar-btn-pill--icon">
+              <span class="bar-btn-icon-slot" aria-hidden="true"></span>
+              <span class="bar-btn-sr sr-only">소리 꺼짐</span>
+            </span>
           </button>
-          <button id="motion-toggle-btn" type="button" class="bar-btn" aria-pressed="false">
-            <span class="bar-btn-pill">모션 보통</span>
+          <button id="motion-toggle-btn" type="button" class="bar-btn bar-btn--icon" aria-pressed="false" aria-label="모션 보통" title="모션 보통">
+            <span class="bar-btn-pill bar-btn-pill--icon">
+              <span class="bar-btn-icon-slot" aria-hidden="true"></span>
+              <span class="bar-btn-sr sr-only">모션 보통</span>
+            </span>
           </button>
           <button id="safety-guide-btn" type="button" class="bar-btn bar-btn--safety" data-action="menu-safety" data-menu="safety">
             <span class="bar-btn-pill">안전 안내</span>

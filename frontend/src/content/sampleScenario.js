@@ -57,6 +57,12 @@ export const SAMPLE_SCENARIO_A = Object.freeze({
           label: "오늘은 말하기 어려워 (짧은 마무리로)",
           next: "outro",
         }),
+        Object.freeze({
+          id: "relief",
+          axisId: "none",
+          label: "그냥 쉬러 왔어 (잠시 숨 고르기)",
+          next: "S05",
+        }),
       ]),
       onSkip: "S02",
     }),
