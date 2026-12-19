@@ -1,0 +1,154 @@
+위로형·아늑한 게임형 서비스 9종 화면 설계(UI/UX) 분석 리포트
+강아지 3마리가 등장하는 사용자 위로형·참여형 게임 서비스를 설계할 때 핵심 과제는 화면의 정서적 여백(오두막과 강아지 관찰)을 해치지 않으면서 참여 기능(기록, 꾸미기, 소통, 보상)을 직관적으로 숨기고 여는 것입니다. Finch, Kind Words, Cozy Grove(Camp Spirit 모바일), 고양이와 스프, 동물의 숲 포켓 캠프, Stardew Valley와 추가 참고 가치가 있는 Kinder World, Virtual Cottage 2, Tsuki's Odyssey를 비교한 결과, 확인된 범위에서 가장 균형 잡힌 패턴은 홈 화면 상시 버튼을 3~6개 이내로 제한하고, 빈도가 낮은 관리 기능은 메인 메뉴·설정·배낭·인게임 휴대폰 내부로 내리며, 캐릭터·사물 터치와 말풍선으로 정서적 진입점을 여는 하이브리드 구조였습니다1.
+분석 범위 및 실측 한계 안내: 본 문서는 공식 가이드, 스토어 정보, UI 아카이브, 개발자·사용자 리뷰 자료에 기록된 화면 구성을 토대로 작성되었으며, 이미지 파일 임베드 대신 대표 플레이 화면 2~3장의 요소 구성을 텍스트로 해체해 제시합니다. 각 서비스의 정확한 글씨 크기(px/sp), 모서리 둥근 정도(border-radius px), 테두리 두께, 그림자(drop-shadow) 수치는 공개 텍스트 문서에 명시되어 있지 않은 경우가 많아, 확인된 시각적 특징만 기술하고 미확인 항목은 실측 필요 항목으로 구분했습니다2.
+1. 서비스별 화면 설계 핵심 비교
+
+
+서비스
+	장르 / 핵심 위로 요소
+	홈 화면 노출 버튼 / 주요 HUD
+	나머지 기능 숨김 위치
+	메뉴 호출 방식
+	패널·스타일 및 글씨 특징(확인 범위)
+	Finch
+	셀프케어 펫 / 목표 달성·감정 회고
+	하단 탭 바 5~6개1 + 목표 카드 체크/추가 버튼2
+	메인 메뉴(2열 단축키 그리드, 계정, 설정, 데이터, 커뮤니티)2
+	하단 아이콘 바 + 바텀 시트/모달 + 펫 말풍선2
+	강하게 둥근 풀와이드 버튼, 둥근 입력창, 카드·노트패드형 UI, 파스텔 톤2 (px 수치 미공개)
+	Kind Words
+	익명 위로 편지 / Lo-fi 방
+	고정 수치 미공개; 방 안 핵심 행동(편지 요청·답장·스티커) 중심4
+	옵션 메뉴, 정리된 인박스, 신고·정신건강 지원 버튼(작성 화면 내)5
+	사물 클릭/터치 중심(스테레오, 창문, 우편 사슴)4
+	따뜻하고 부드러운 방 팔레트5 (패널 라운드·폰트 px 수치 미공개)
+	Cozy Grove (Camp Spirit iOS)
+	아일랜드 힐링 탐험 / 퀘스트·수집
+	아이콘 버튼 5개(배낭·설정·배지·망원경·메모장) + 주 퀘스트 슬롯 3개3
+	배낭(인벤토리), 설정(기어), 배지(업적), 메모장(추가 퀘스트 2개)3
+	사물 터치(탐험·상호작용) + 아이콘 버튼 혼합3
+	텍스트 문서상 패널 px·그림자·폰트 크기 미공개
+	고양이와 스프
+	방치형 숲 요리 / 관찰·수집
+	고정 총수 미공개; 상단 재화·진행 바, 하단 음식 판매 아이콘, 망치(제작), 자동 업그레이드, 측면 아이콘, 코스튬 버튼7
+	시설·레시피·기프트숍·퀘스트·컬렉션·테마·기타 하위 메뉴 및 중첩 창7
+	아이콘 바 + 제작 메뉴 내 드롭다운 리스트7
+	부드러운 파스텔 팔레트, 미니멀하고 일관된 아이콘·타이포, 동화책 감성7 (px 수치 미공개)
+	동물의 숲 포켓 캠프
+	캠프 꾸미기 / 동물 교류
+	원본: 5개 영역에 11개 요소 혼재6 / 비공식 리디자인안: 하단 3개 + 상단 측면 2개6
+	비공식 리디자인안 기준 설정(기타·구독·My Nintendo), 진행 중 제작(팝업)6
+	아이콘 바 + 팝아웃(확장) 메뉴6
+	텍스트 문서상 폰트·라운드 px 수치 미공개; 알림 피로도와 혼잡함이 대표적 단점6
+	Stardew Valley
+	농장 시뮬레이션 / 일상 루틴·관계
+	플랫폼별 상이; 툴바 + 시계·재화 HUD + 메뉴 진입15
+	다중 탭 게임 메뉴(인벤토리·스킬·소셜·제작·컬렉션·옵션)17
+	메뉴 탭 + 툴바 선택 + 사물/NPC 오버레이(상자·상점·대화)17
+	메뉴 내 아이템 그림자 처리 및 탭·툴팁·시계·재화 박스 구조16 (바닐라 px 수치 미공개)
+	Kinder World (참고)
+	정서 웰빙·식물 / 무압박 위로
+	방 안 식물, 쿠키, 3종 웰빙 카드(호흡·감사·감정 명명) 중심20
+	모래병 감정 기록, 커뮤니티 화분 선물/편지함, 방 꾸미기20
+	활동 카드 + 동물 친구(Samy 등) 편지/안내20
+	판정·실패 없는(judgment-free) 정서 설계, 식물 미고사20 (px 수치 미공개)
+	Virtual Cottage 2 (참고)
+	오두막 집중 / 습관·할 일
+	오두막/캐빈 룸 + To-Do/습관 트래커 + 커스터마이징 탭22
+	선물(Gifts), 상세 캐릭터/방 커스터마이징, 멀티·FPS 설정22
+	사이드 위젯/탭 + 체크·별·눈 아이콘 단축 토글22
+	친절한 시스템 톤(강퇴 문구 완화 등), 계절/눈 쌓임 환경 피드백22 (px 수치 미공개)
+	Tsuki's Odyssey (참고)
+	시골 트리하우스 / 관찰·수집
+	트리하우스/시골 공간과 동물 이웃 상호작용, 휴대폰 아이콘24
+	일일 출석(펀치카드) 보상 등 휴대폰 내부 기능25
+	사물/이웃 터치 + 인게임 휴대폰 진입25
+	느린 호흡과 압박 없는 관찰 중심24 (px 수치 미공개)
+	2. 주요 6개 서비스 심층 분석
+2.1 Finch
+UI 스크린샷 아카이브 및 사용자 공유 자료 기준으로 Finch의 핵심 플레이 루프는 세 가지 화면 상태로 요약됩니다. 첫째, 홈 화면은 상단에 숲 또는 꾸민 방 배경과 펫(새) 캐릭터가 배치되고, 그 아래에 모험 에너지 게이지(예: 0/15 → 목표 1개 완료 시 5/15)와 오늘 남은 목표 수 문구, 시간대별(Start the day, Any time) 목표 카드 목록 및 스크롤 하단의 목표 추가 버튼이 이어집니다2. 둘째, 모험/회고 화면은 배낭을 멘 펫이 걸어가는 모습과 점선 경로가 있는 Adventuring 상태 카드를 보여주거나, 키보드 상단에 Cancel / Done 버튼과 에너지 카운터가 붙은 회고 작성기 및 보상 시트(Hooray! Rainbow Stones 획득)를 띄웁니다2. 셋째, 상점/메인 메뉴 화면은 무지개 돌(Rainbow Stones) 잔액이 상단에 표시되며 Outfit / Furniture 같은 수평 탭과 카테고리 필터 아이콘 줄을 제공합니다2.
+iOS 화면 아카이브 기준 하단 탭 바는 6개 탭 구조로 기록되어 있으며, 사용자 후기·소개 화면에서는 홈·퀘스트·상점·친구·가방의 5개 내비게이션이 확인됩니다1. Reddit 커뮤니티에서는 하단 바가 복잡해지자 활동(Activities) 버튼이 메뉴 안으로 이동해 홈이 깔끔해졌다는 반응이 나오며, 바이오(Bio) 역시 덜 쓰이니 숨겨야 한다는 의견이 제기되었습니다26. 나머지 기능은 메인 메뉴 안에 계층화되어 있으며, 상단 2열 단축키 그리드(Activities, My Self-Care Areas, My Goals, Insights, Newsletters, History)와 스크롤 하단의 계정·설정(Profile, Preferences, Notifications, App Icon, Your Data, Pause Mode), 커뮤니티, 구독, 지원 메뉴가 그곳에 모여 있습니다2. UI 없는 깨끗한 스크린샷 모드조차 홈 → 펫 이름 → 펫 사진 → 버드하우스 버튼 → - 아이콘이라는 깊은 경로에 숨겨져 있어, 사용자가 스크린샷을 찍기 위해 하단 바를 잘라내는 일이 잦다고 보고됩니다27.
+주 내비게이션은 하단 아이콘 탭 바와 바텀 시트/모달 오버레이 조합이 주축입니다2. 정서적 상호작용과 온보딩 안내에는 펫의 다양한 포즈(하트 안기, 벨 울리기, 생각하기 등)와 함께 말풍선(Cheep cheep..., You got this, cheep!)을 적극 활용합니다2. 패널과 컨트롤은 강하게 둥근 풀와이드 기본 버튼(주로 녹색), 둥근 테두리 입력창, 옵션/노트패드/일러스트 카드로 구성되며, 선택된 항목은 고대비 유색 테두리(녹색·분홍색)와 체크마크 배지로 명확히 구분됩니다2. 색채는 피치(기본 펫), 민트 그린(평온/Calm), 옐로(가구 상점), 퍼플(메인 메뉴 프로모션·배너), 블루(보상 피드백), 라이트 그레이(미선택 타일·기본 말풍선) 등 목적별 파스텔 톤으로 분리됩니다2. 다만 구체적인 폰트 pt/px 수치, border-radius 픽셀값, 그림자 파라미터는 공개 문서에서 확인되지 않습니다.
+2.2 Kind Words (lo fi chill beats to write to)
+Kind Words는 단일 공간(아늑한 방) 안에서 감정이 흐르도록 설계되었습니다. 첫째, 기본 방 화면에서는 따뜻하고 차분한 색감의 침실 책상에 캐릭터가 앉아 있고, 편지 배달부 사슴(Mail Deer)이 방문하며, 창문 밖으로 종이비행기(긍정 메시지/감사)를 날릴 수 있습니다4. 수집한 스티커는 3D 장난감으로도 제공되어 방 안에 진열됩니다10. 둘째, 편지 요청·답장 작성 화면은 익명 고민을 읽거나 위로 편지를 쓰고 스티커를 첨부하는 집중형 화면이며, 게임 리뷰 매체(Indie Hive)에 따르면 모든 메시지 작성 화면에 정신건강 리소스 버튼(미국·호주 중심 3곳 연락처)과 신고 버튼이 함께 배치됩니다5. 셋째, 정리된 인박스 및 옵션 메뉴 화면(2020년 무료 업데이트로 파란 방 테마와 함께 개선)에서는 주고받은 편지와 스티커 컬렉션을 관리합니다11.
+공개 자료에 정확한 홈 버튼 총개수는 명시되어 있지 않지만, 핵심 행동을 요청 쓰기, 위로 답장 쓰기, 스티커 보내기 3가지로 압축한 것이 특징입니다4. 무한 스크롤 피드, 좋아요 수 공개, 팔로워, 알고리즘 추천, 실시간 채팅 등 기존 소셜 미디어의 압박 요소는 구조 자체에서 배제되어 있습니다9. 신고 옵션과 환경 설정은 옵션/작성 화면 내부로 분리되어 방 화면의 시각적 고요함을 깨지 않습니다5.
+가장 참고할 가치가 큰 지점은 사물 기반 상호작용(diegetic UI)입니다. 로파이(lo-fi) 음악을 바꾸려면 별도 설정 창 대신 방 안의 스테레오를 조작하고, 좋은 기운이나 감사 인사를 보내려면 창문 밖으로 종이비행기를 날립니다4. 텍스트 자료상 패널의 모서리 곡률, 테두리, 그림자, 정확한 글씨 크기는 확인되지 않지만, 따뜻하고 나른한 색채 팔레트와 분위기 일관성을 유지하는 Lo-fi 트랙의 조합이 화면의 밀도를 대신 채웁니다5.
+2.3 Cozy Grove (Camp Spirit 모바일 기준)
+Netflix Games의 공식 iOS 컨트롤 가이드 기준으로 Cozy Grove: Camp Spirit은 다음 세 가지 화면 맥락이 핵심입니다. 첫째, 필드 탐험 화면에서는 탭으로 걷고(더블 탭+홀드로 달리기) 관심 사물을 탭해 상호작용하며, 화면 한쪽에 처음 시작한 주 퀘스트 3개와 진행도가 표시됩니다3. 둘째, 가방 및 확장 퀘스트 화면에서는 배낭 아이콘으로 인벤토리를 열고, 메모장 아이콘으로 추가 퀘스트 2개 슬롯을 확인합니다3. 셋째, 시야 조절/스크린샷 맥락에서는 망원경 아이콘으로 화면을 줌인/줌아웃할 수 있으며, PC판(Steam) 커뮤니티에서도 HUD를 숨기고 스크린샷을 찍고 싶다는 수요가 확인됩니다3.
+메인 타이틀 메뉴는 Start/Continue와 Discord 버튼 등으로 단출하며, 인게임 UI에 상시 노출되는 버튼은 공식 가이드 기준 5개 아이콘 + 3개 주 퀘스트 슬롯입니다3. 구체적으로 배낭(인벤토리), 기어(설정), 배지(업적/수집 배지), 망원경(줌 인/아웃), 메모장(추가 퀘스트 2개)으로 기능이 분리되어, 추가 퀘스트처럼 덜 시급한 정보와 상세 아이템·업적·설정은 모두 각 아이콘 내부에 숨겨집니다3. 월드 내 상호작용은 사물 터치, 시스템 및 관리 기능은 상시 아이콘 버튼을 쓰는 하이브리드 패턴입니다3. 공개된 문서에는 정확한 글씨 크기, 패널 둥근 정도, 테두리·그림자 수치가 제공되지 않습니다.
+2.4 고양이와 스프 (Cats & Soup)
+개발자 리뷰(dev.to), 사용자 게시물(Lemon8), 커뮤니티(Reddit) 자료를 종합하면 고양이와 스프는 세 가지 화면 축으로 작동합니다. 첫째, 숲 주방 메인 화면은 고양이들이 수프를 끓이고 재료를 써는 풍경이 중앙을 채우며, 상단에 재화·진행 패널, 하단에 요리 판매용 음식 아이콘과 제작(망치)·자동 업그레이드 버튼, 측면에 이벤트 및 보조 아이콘이 배치됩니다7. 둘째, 제작/업그레이드 메뉴 화면은 카테고리별 미니멀 드롭다운 리스트를 통해 시설과 메뉴를 전환합니다7. 셋째, 고양이 방/코스튬/미니게임 화면은 꾸며진 개별 방, 인형뽑기(claw machine) 미니게임, 그리고 의상 선택 후 업그레이드 또는 고양이 보기(view cats) 창으로 이어지는 중첩 UI로 구성됩니다12.
+라이브 이벤트 배너와 보조 아이콘이 수시로 변동되기 때문에 단일 고정 버튼 수치는 자료에 명시되어 있지 않습니다7. 대신 시설, 레시피, 기프트숍, 퀘스트, 컬렉션, 테마, 기타와 수집품(고양이, 물고기·음식, 장비, 가구, 스킨)은 모두 계층화된 하위 메뉴와 드롭다운 안에 숨겨집니다7. 다만 업데이트 이후 옷 입히기 경로가 Costume 버튼 → 아이템 선택 → 팝업 창 → view cats → 착용(wear)처럼 중첩되면서, 착용 시 고양이 모습을 즉시 미리 보기 어렵다는 사용자 불만이 Reddit에서 지적되었습니다12. 강아지 3마리 서비스에서 꾸미기 UI를 설계할 때 피해야 할 구체적인 반례입니다.
+주 호출 방식은 HUD 아이콘 바(하단·측면)와 드롭다운 리스트입니다7. 개발자 리뷰와 게임 리뷰 사이트에서는 부드러운 파스텔 팔레트, 동화책 같은 수작업 일러스트 감성, 일관된 아이콘과 타이포그래피, 상호작용 시 미세한 애니메이션과 점진적 진행 표시가 장점으로 꼽힙니다7. 단, 개별 패널의 정확한 border-radius 픽셀값, 테두리 굵기, 그림자 수치 및 폰트 크기는 분석 자료에 명시되어 있지 않습니다7.
+2.5 동물의 숲 포켓 캠프 (Animal Crossing: Pocket Camp)
+이 사례는 모바일 힐링 게임의 UI가 어떻게 과부하될 수 있는지 보여줍니다. 한 디자이너(Julian Davis)의 비공식 UX 리디자인 분석 글에 따르면, 원본 홈 화면은 작은 스마트폰 화면 안에 하단 바 & 인벤토리, 우하단 팝아웃 메뉴, 우상단 액션, 상단 바 HUD, 좌상단 액션의 5개 영역이 동시에 자리 잡아 지도·인벤토리·제작·디자인·친구·동물·우편함·목표·이벤트·구독·설정(11개 요소)이 한꺼번에 주의를 요구합니다6. 같은 글의 리디자인 제안안은 이를 하단 3개 버튼(Create, Actions, Social)과 상단 측면 2개 버튼(Camera, Settings)으로 통합하고, Create 안에서 인벤토리·제작·디자인을 탭으로 전환하며 진행 중인 제작 목록은 상시 HUD 대신 팝업으로 띄웁니다6.
+비공식 제안안에서는 Actions를 누를 때 Mailbox, Travel, Planner 3개 옵션만 팝아웃되도록 압축했고, 플레이와 직접 관련 없는 기타(고객지원·개인정보처리방침), 구독 상태(Pocket Camp Club), 계정 연동(My Nintendo)은 모두 Settings 내부로 숨겼습니다6. 메뉴 호출은 하단 아이콘 바와 팝아웃(펼침) 메뉴가 핵심 구조이며, 작성자는 팝아웃 메뉴가 스위치판의 NookPhone 감성과 닮아 매력적이지만 자주 쓰는 옵션까지 매번 한 번 더 탭하게 만들 수 있어 하단 바의 직접 접근성과 균형을 잡아야 한다고 지적했습니다6. 정확한 폰트 크기나 패널 곡률 수치는 자료에 없습니다.
+2.6 Stardew Valley
+Stardew Valley의 대표적인 플레이 화면은 세 가지 맥락으로 구분됩니다. 첫째, 일반 플레이(인게임 월드) 화면은 툴바(toolbar)와 시계·재화 HUD 등을 유지하며 작물 물주기, NPC 대화 같은 활동을 수행합니다15. 둘째, 다중 탭 게임 메뉴 화면은 Inventory, Skills, Social, Crafting, Collections, Options 탭으로 상세 시스템을 한 창에 묶습니다17. 셋째, 오버레이 상호작용 화면은 상자(Chest)나 상점(Store)을 열었을 때 게임 월드를 배경에 둔 채 필요한 창만 덮어쓰는 형태입니다18.
+플랫폼(PC·콘솔·모바일)과 모드 사용 여부에 따라 툴바 및 탭 구성이 달라져 고정 버튼 총수는 자료에 명시되어 있지 않습니다33. 핵심 정보 숨김 전략은 단일 게임 메뉴 창 내부의 6대 탭 구조로 수렴하며17, NPC 생일·날씨·동물 상태 같은 실시간 보조 정보는 바닐라 UI에서 바로 드러나지 않아 많은 이용자가 UI Info Suite 2나 Lookup Anything 같은 편의성 모드로 이를 보완합니다35. 메뉴 호출은 메뉴 탭, 툴바 선택, 그리고 사물/NPC 상호작용 오버레이가 조화를 이룹니다17. 정확한 바닐라 폰트 px 수치와 테두리 두께는 자료에 없지만, 공식 1.6 패치 노트에서 메뉴 내 아이템 뒤 그림자 표시가 관리되고 있고 UI 테마 모드 사례에서도 탭·버튼·툴팁·시계·재화 박스 및 모서리/테두리 장식이 별도 레이어로 다뤄짐을 확인할 수 있습니다16.
+3. 추가 참고할 동물·오두막 배경 위로형 서비스 3종
+3.1 Kinder World
+Samy라는 강아지 캐릭터와 고슴도치(Quilliam), 식물 교수가 등장하는 정서 웰빙 모바일 게임으로, 강아지 3마리 위로형 서비스와 콘셉트가 가장 가깝습니다20. 아늑한 창가 식물 방 화면에 3종의 짧은 활동 카드(Pause & Breathe, Daily Gratitude, Emotional Naming)가 놓이며, 감정은 모래병(sand jar)에 채워 시각화합니다20. 스토어 소개상 강조되는 “며칠 접속하지 않아도 식물이 절대 죽지 않는(judgment-free) 구조”와 동물 친구들의 짧은 응원 편지, 낯선 사용자끼리 주고받는 아티스트 디자인 화분 선물은 죄책감 없는 참여 설계의 좋은 참고 사례입니다20.
+3.2 Virtual Cottage / Virtual Cottage 2
+오두막(Cottage)과 겨울 캐빈(Cabin) 배경에서 Lo-fi 음악, 창밖 눈 쌓임 효과, 시냇물 소리를 들으며 할 일과 습관을 관리하는 서비스입니다22. To-Do 리스트의 별 아이콘(중요 표시)과 습관 트래커의 눈 아이콘(To-Do 자동 연동)처럼 최소한의 아이콘 토글만으로 방해 없이 작업을 관리할 수 있게 설계되어 있습니다22. 또한 Steam 업데이트 공지에 따르면 멀티플레이 세션 종료 시 차가운 "Kicked" 문구 대신 다정한 안내 문구로 바꿨는데, 이는 시스템 알림 문구까지 위로형 톤으로 통일해야 한다는 점을 잘 보여줍니다22.
+3.3 Tsuki's Odyssey
+시골 트리하우스에서 토끼 Tsuki와 개성 있는 동물 이웃들의 일상을 압박과 마감 없이 관찰하는 게임입니다24. 사용자 후기에 따르면 일일 출석 보상(펀치카드) 같은 메타·보상 기능은 홈 화면에 배너로 띄우지 않고 인게임 휴대폰 아이콘 안에 넣어, 시골 오두막의 몰입감을 해치지 않으면서 참여형 루프를 유지합니다25.
+4. 강아지 3마리 위로형·참여형 서비스 설계 제안
+4.1 홈 화면 버튼 수 제한과 3단계 숨김 계층
+동물의 숲 포켓 캠프 원본(5개 구역, 11개 요소)처럼 기능을 한꺼번에 펼치면 위로가 아니라 숙제처럼 느껴질 수 있습니다6. Cozy Grove iOS(아이콘 5개)나 포켓 캠프 비공식 리디자인안(하단 3개 + 상단 측면 2개) 수준을 상한선으로 두고3, 홈에서는 오두막과 강아지 3마리가 화면의 대부분을 차지하게 비워두는 편이 유리합니다. 나머지 기능은 메인 메뉴(설정·백업·커뮤니티·구독)2와 단일 가방/수첩 또는 인게임 휴대폰3으로 숨깁니다. 또한 Finch와 Cozy Grove 사용자들이 UI 없는 스크린샷 촬영에 불편을 겪는 만큼27, 카메라/UI 숨김 버튼을 홈 상단 측면에 1탭 거리로 두는 설계를 처음부터 반영할 수 있습니다6.
+4.2 사물 터치·말풍선·최소 아이콘 바 하이브리드 호출
+모든 기능을 아이콘 바에 넣기보다 Kind Words의 스테레오·창문 방식처럼 오두막 안의 사물에 감성 기능을 연결하면 참여가 자연스러운 놀이가 됩니다4. 예를 들어 스피커/벽난로 → 배경음·Lo-fi 전환, 창문/우체통 → 익명 응원 쪽지 주고받기, 책상 일기장 → 감정 기록/모래병으로 배치할 수 있습니다. 강아지 3마리를 탭했을 때는 Finch처럼 포즈 변화와 짧은 말풍선을 띄워 즉시 위로와 참여 카드(Pause & Breathe, 오늘의 한 줄 등)를 제안합니다2. 반대로 고양이와 스프의 의상 메뉴처럼 중첩 창 때문에 착용 결과를 즉시 보기 어려운 UX는 피하고12, 꾸미기나 간식 주기는 바텀 시트 위에서 오두막 안 강아지가 실시간으로 반응하도록 설계해야 합니다2.
+4.3 무압박 정서를 지키는 시각·문구 톤
+정량 px 값은 직접 프로토타입으로 검증해야 하지만, 방향성은 명확합니다. Finch처럼 강하게 둥근 풀와이드 버튼, 부드러운 파스텔 톤, 목적별 배경 색 구분, 명확한 체크마크 선택 피드백을 사용하고2, Stardew Valley UI 구조처럼 오두막 분위기와 어울리는 은은한 테두리와 가벼운 그림자로 배경과 UI를 부드럽게 분리할 수 있습니다16. 아울러 Kinder World처럼 며칠 접속하지 않아도 강아지가 아프거나 떠나지 않는 무압박(judgment-free) 구조와, Virtual Cottage 2처럼 시스템 오류·종료 안내까지 다정한 말투를 유지하는 카피라이팅을 함께 적용하는 것이 일관된 위로 경험을 만듭니다20.
+4.4 프로토타이핑 전 실측 체크리스트 (공개 문서 미확인 항목)
+공개 텍스트 문서로 확인되지 않은 아래 세부 수치는 참고 앱을 실제 기기에서 캡처해 디자인 시스템 토큰으로 확정하는 것을 권장합니다.
+
+
+점검 항목
+	실측·결정해야 할 구체 기준
+	글씨 크기 계층
+	홈 말풍선 텍스트, 카드 본문, 하단 탭 라벨 간 크기 비율 및 한 손 조작 시 최소 가독 크기(모바일 pt/sp 기준)
+	패널 모서리 곡률(border-radius)
+	풀와이드 CTA 버튼(알약형), 노트/퀘스트 카드, 바텀 시트 상단 모서리의 곡률 차등
+	테두리 및 그림자
+	선택 상태 유색 테두리 두께(Finch식 고대비 보더 적용 여부2)와 배경 대비 가독성을 위한 카드 그림자·블러 강도
+	강아지 3마리 동시 노출 안전 영역
+	바텀 시트나 말풍선이 열렸을 때 3마리 중 최소 1~2마리의 표정과 터치 영역이 가려지지 않는 화면 분할 비율
+	실시간 미리보기 동선
+	꾸미기·소품 배치 시 중첩 팝업을 줄이고 오두막 화면 위에서 즉시 변화를 확인할 수 있는지 여부12
+	참고 자료
+1. Finch App Review: A Cute Daily Self‑Care & Goal Tracker I Actually, https://www.lemon8-app.com/experience/finch-app-home-screen-bird?region=us
+2. Finch App Design: Onboarding, Paywall & 227 Real Screens, https://www.marvlous.com/ios/finch
+3. What are the controls? — Cozy Grove: Camp Spirit Help Center, https://games-netflix.helpshift.com/hc/en/4-cozy-grove-camp-spirit/faq/255-what-are-the-controls/?p=ios
+4. Kind Words is a sweet game about supporting strangers - PC Gamer, https://www.pcgamer.com/kind-words-is-a-sweet-game-about-supporting-strangers/
+5. How Kind is Kind Words (lo-fi chill beats to write to)? - Indie Hive, https://indie-hive.com/kind-words/
+6. Animal Crossing: Pocket Camp UI Redesign - Julian Davis, https://julian-davis.com/projects/acpc_redesign/
+7. Exploring the Charming UI/UX Design of "Cats&Soup", https://dev.to/jpdengler/exploring-the-charming-uiux-design-of-catssoup-3l9a
+8. Finch App Screenshots, UI Screens & Design Inspiration | Uiland, https://uiland.design/screens/finch/screens/642ff69e-f4cc-4e5d-885e-0f9a1884be03
+9. The Kindness Game: A Review of “Kind Words” | Wonk Bridge, https://medium.com/wonk-bridge/the-kindness-game-a-review-of-kind-words-db367c66c0
+10. Steam의 Kind Words (lo fi chill beats to write to), https://store.steampowered.com/app/1070710/Kind_Words_lo_fi_chill_beats_to_write_to/?l=koreana&snr=1_1050_curatorsreviewing__suggested-curator-recommended&curator_clanid=35411526
+11. Kind Words' Free Update Brings New Room, New Stickers, and, https://www.heypoorplayer.com/2020/05/28/kind-words-new-update-brings-new-room-new-stickers-quality-life-improvements/
+12. Clothing Update is even worse than original method : r/CatsAndSoup, https://www.reddit.com/r/CatsAndSoup/comments/1q717bi/clothing_update_is_even_worse_than_original_method/
+13. Discover the Joys of Playing Cats&Soup: A Mobile Game Adventure, https://www.lemon8-app.com/@earthydraya/7403084822824108549?region=sg
+14. Cats&Soup: Relaxing Cozy Games - Info, Tip, Walkthrough, Glitch, https://www.iofreeonline.com/ios/game/cats-and-soup.html
+15. Version History - Stardew Valley Wiki, https://stardew-wiki-mirror.vercel.app/Version_History
+16. Simple UI Themes - Stardew Valley Mods - CurseForge, https://www.curseforge.com/stardewvalley/mods/simple-ui-themes
+17. Non-Monogamies and Queer Play in Digital Games CE Lyne Dwyer, https://spectrum.library.concordia.ca/988937/1/DWYER_MA_F2021.pdf
+18. Stardew Valley | Interface In Game | Video game UI, https://interfaceingame.com/games/stardew-valley/
+19. 버전 기록 - Stardew Valley Wiki, https://ko.stardewvalleywiki.com/%EB%B2%84%EC%A0%84_%EA%B8%B0%EB%A1%9D
+20. Kinder World: Daily Care APK for Android Download - APKPure, https://apkpure.com/kinder-world-daily-care/com.LumiInteractive.KinderWorldGreenLinearTest
+21. Kinder World App Review: My Favorite Fun Mental Health & Plant, https://www.lemon8-app.com/@sophia.b2007/7391513422552171014?region=us
+22. Virtual Cottage 2 - Steam Community, https://steamcommunity.com/app/2943180
+23. My Tiny Room: My Go-To Cozy Puzzle for Stress-Free Zen!, https://www.lemon8-app.com/@deathlykawaii/7528035961930826254?region=us
+24. My Favorite Cozy Game App Icons: Tsuki Odyssey & More!, https://www.lemon8-app.com/@valiantvelour/7579375442973458974?region=us
+25. Tsuki Odyssey: Cozy Village Life, Home Decor & Carrot Farm Fun!, https://www.lemon8-app.com/@nnrqeenn/7299131092009976326?region=us
+26. Here we go again : r/finch - Reddit, https://www.reddit.com/r/finch/comments/1m939em/here_we_go_again/
+27. screenshots : r/finch - Reddit, https://www.reddit.com/r/finch/comments/1ymvi4o/screenshots/
+28. Kind Words (lo fi chill beats to write to) - popcannibal - itch.io, https://popcannibal.itch.io/kindwords
+29. Turning off the HUD :: Cozy Grove General Discussions, https://steamcommunity.com/app/1458100/discussions/0/3200366575424117243/
+30. UI disappeared :: Cozy Grove General Discussions, https://steamcommunity.com/app/1458100/discussions/0/3200370471662825888/
+31. Cats & Soup Mobile: The Cozy Game App to Unwind & Relax, https://www.lemon8-app.com/@gabbienszer/7460688678881428011?region=us
+32. My Cozy Escape: Cats & Soup Mobile Game Review (Free & Cute!), https://www.lemon8-app.com/@yagirlmely/7473577428976419374?region=us
+33. Touch UI Enhanced - Android at Stardew Valley Nexus - Nexus Mods, https://www.nexusmods.com/stardewvalley/mods/43920?tab=logs&source_placement=requirements
+34. User Interface - Stardew Valley Mods - Nexus Mods, https://www.nexusmods.com/games/stardewvalley/mods?categoryName=User+Interface
+35. Stardew Valley 사용 중인 MOD 메모(1.6 이후 환경) - note, https://note.com/kyuuumi_comet/n/nce021bf457a0?hl=ko
