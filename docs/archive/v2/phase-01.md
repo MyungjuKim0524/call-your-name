@@ -26,6 +26,7 @@
 
 - 2026-12-20 Phase 1 종료 독립 검수(R32, 대상 `9b646e3`) **REVISE**. 단위·통합 36/36 및 Playwright 70/70 PASS. 320px 고민 선택 장면 넘침, S01 성격 안내 글자 크기, 명시 입력한 기본 호칭 저장, 온보딩 수동 확인 페이지 회귀로 Phase 종료 보류. V2-P1-07(L3) 배포 분리·v1 보존은 **PASS**. 근거와 재검수 범위는 [TEST_REPORT](../../testing/TEST_REPORT.md#v2-phase-1-종료-독립-검수-r32).
 - V2-P1-05·09·11 지적 4건을 수정했다. 단위·통합 36/36, Playwright 74/74, 수동 확인 페이지 4종 PASS. 수정본 Phase 종료 독립 재검수 대기. [로컬 재검증](../../testing/TEST_REPORT.md#지적-사항-수정-후-로컬-재검증)
+- 2026-12-20 수정본 독립 재검수(R32, 대상 `bcd9eba`) **REVISE**. 1차 지적 4건 해소 확인, S01 소개 단락 13.44px(최소 14px 미달) 신규 발견으로 Phase 종료 보류. [재검수 기록](../../testing/TEST_REPORT.md#수정본-독립-재검수-r32-2026-12-20--revise)
 
 - 해소(V2-P1-05): 전역 바 "안전 안내", S01, S02 메뉴 6개 연결, 화면 전환 시 포커스 이동(`NavigationController`), 이모지 깨짐 방지(코드 포인트 기준 20자 제한)는 V2-P1-05에서 반영 및 테스트로 확인했다. 남은 점: S09 본문·연락처는 V2-P0-06 확정 전 임시 화면이며, Phase 2의 S05 자리와 중단한 루틴의 기록 여부(V2-P0-15)는 미정. 기존 수동 확인 페이지(`browser-check.html`·`character-check.html`·`narrow-check.html`)는 S01 도입 직후 S02 시작을 전제로 한 확인이 실패(실제 Chrome 재실행에서 FAIL 확인)했으나, 시작 전 `firstVisitDone`을 심도록 고쳐 24/37/3건 PASS로 복구했다. V2-P1-06 Playwright E2E로 통합·제거 예정
 

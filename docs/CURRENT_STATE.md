@@ -19,6 +19,7 @@
 ## 완료 및 최근 검증 이력
 
 - V2 Phase 1 종료 독립 검수는 **REVISE**다. 지적 사항 4건의 수정과 로컬 검증 결과는 [TEST_REPORT](testing/TEST_REPORT.md#지적-사항-수정-후-로컬-재검증)에 기록했다.
+- 2026-12-20 수정본 독립 재검수(R32, 대상 `bcd9eba`) **REVISE**: 1차 지적 4건 해소, S01 소개 단락 13.44px(최소 14px 미달) 신규 발견([TEST_REPORT](testing/TEST_REPORT.md#수정본-독립-재검수-r32-2026-12-20--revise)).
 
 - 저장소 폴더·문서 구조 세팅 ([D-001](DECISIONS.md), [D-002](DECISIONS.md), [D-003](DECISIONS.md))
 - V2 배포 구조 결정: 별도 Vercel 프로젝트, v1 무변경 ([D-015](DECISIONS.md), V2-P1-01)
@@ -57,7 +58,7 @@
 ## 다음 작업
 
 1. V2 Phase 1 종료 독립 검수(R32, 대상 `9b646e3`) **REVISE**. 발견 사항과 재검수 기준은 [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-1-종료-독립-검수-r32). V2-P1-07(L3)은 **PASS**.
-2. 수정본을 독립 재검수한 뒤 Phase 1 종료와 첫 일정 추정을 진행한다. V2-P1-09의 사용자 연상 점검과 미리보기 확인 기록, CI 필수 검사 지정 결정은 [active.md](tasks/active.md) 참조.
+2. 수정본 재검수(대상 `bcd9eba`) **REVISE**. 별도 세션에서 S01 소개 단락 글자 크기(`.first-visit .intro-box p` 0.84rem)를 14px 이상으로 고치거나 사용자 예외 승인을 받고, S01 전체 글자 크기 회귀 검사를 추가한 뒤 다시 독립 재검수한다. 통과 후 Phase 1 종료와 첫 일정 추정을 진행한다. V2-P1-09의 사용자 연상 점검과 미리보기 확인 기록, CI 필수 검사 지정 결정은 [active.md](tasks/active.md) 참조.
    - 진행 방식: [D-019](DECISIONS.md)(Phase 2는 임시 콘텐츠로 흐름 먼저, Phase 3 선행 조사 V2-P0-19·20·26 지금 착수·구현은 점검선 1 이후)
 3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록(초안 2차, 방향 승인·요금 확인 후 확정), V2-P0-09·10(성격·관계·말투 확정 포함)·15(나머지 항목)·17
 4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
@@ -66,7 +67,7 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 
 ## 차단 요소
 
-- Phase 1 종료는 수정본 R32 독립 재검수 대기 중이다. 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
+- Phase 1 종료는 수정본 재검수 REVISE(S01 소개 단락 13.44px)로 보류 중이다. 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
 
 ## 미해결 위험
 
