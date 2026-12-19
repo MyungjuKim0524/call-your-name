@@ -93,6 +93,7 @@ test.describe("QA01 첫 방문(S01)", () => {
     await expect(screen(page, "S02")).toBeVisible();
     await expect(page.locator('[data-role="greeting"]')).toHaveText("지민, 오두막에 잘 왔어.");
 
+    await page.locator('[data-action="toggle-name-panel"]').click();
     await page.locator('[data-action="clear-name"]').click();
     await expect(page.locator('[data-role="greeting"]')).toHaveText("친구, 오두막에 잘 왔어.");
     expect(await storageValue(page, NAME_KEY)).toBeNull();

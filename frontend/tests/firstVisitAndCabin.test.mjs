@@ -182,9 +182,15 @@ function createFakeDocument() {
     },
   };
   doc.documentElement.ownerDocument = doc;
+  const settingsEl = doc.registerById("settings-nav-btn", doc.createElement("button"));
+  settingsEl.dataset.action = "menu-settings";
+  settingsEl.dataset.menu = "settings";
+  settingsEl.hidden = true;
   doc.registerById("sound-toggle-btn", doc.createElement("button"));
   doc.registerById("motion-toggle-btn", doc.createElement("button"));
-  doc.registerById("safety-guide-btn", doc.createElement("button"));
+  const safetyEl = doc.registerById("safety-guide-btn", doc.createElement("button"));
+  safetyEl.dataset.action = "menu-safety";
+  safetyEl.dataset.menu = "safety";
   return doc;
 }
 
@@ -277,16 +283,29 @@ test("S01 remembers name when opted in, renders via textContent, and handles emo
   assert.equal(greeting.textContent, `${payload}, 오두막에 잘 왔어.`);
   assert.equal(greeting.children.length, 0);
 
-  // S02에서 저장된 이름 지우기
+  // S02에서 접힘 이름 패널을 열고 저장된 이름 지우기 (L08·I03)
+  const namePanel = root.queryOne((el) => el.dataset.role === "name-panel");
+  assert.equal(namePanel.hidden, true);
+  const toggleBtn = root.queryOne((el) => el.dataset.action === "toggle-name-panel");
+  toggleBtn.dispatchEvent({ type: "click" });
+  assert.equal(namePanel.hidden, false);
+  assert.equal(root.queryOne((el) => el.id === "v2-name-input").focused, true);
+
   root.queryOne((el) => el.dataset.action === "clear-name").dispatchEvent({ type: "click" });
   assert.equal(storage.getItem("gureum_v2_userName"), null);
   assert.equal(storage.getItem("gureum_v2_firstVisitDone"), "true");
   assert.equal(greeting.textContent, "친구, 오두막에 잘 왔어.");
 
+  // Escape로 패널 닫기 → 연 버튼으로 포커스 복귀, document 리스너 잔류 0 (I03·I04)
+  doc.dispatchEvent({ type: "keydown", key: "Escape" });
+  assert.equal(namePanel.hidden, true);
+  assert.equal(toggleBtn.focused, true);
+  assert.equal(doc.listenerCount(), 0);
+
   app.destroy();
 });
 
-test("S02 exposes 6 menu slots and every non-S02 screen returns to S02 via button or Escape (SCREEN_DESIGN §1·§3.1)", () => {
+test("S02 exposes 6 menu slots (4 room + 2 bar) and every non-S02 screen returns to S02 via button or Escape (SCREEN_DESIGN §1·§3.1·§6.3)", () => {
   const storage = createFakeStorage({
     gureum_v2_firstVisitDone: "true",
     call_your_name_guestbook_v1: "keep-v1",
@@ -296,13 +315,38 @@ test("S02 exposes 6 menu slots and every non-S02 screen returns to S02 via butto
   const app = bootstrapApp({ root, env: createFakeEnv(doc), storage });
 
   assert.equal(app.navigation.currentScreenId, "S02");
-  const menuButtons = root.queryAll((el) => Boolean(el.dataset.menu));
-  assert.deepEqual(
-    menuButtons.map((b) => b.dataset.menu),
-    ["routine", "relief", "stories", "mailbox", "settings", "safety"]
-  );
+  const settingsBtn = doc.getElementById("settings-nav-btn");
+  const safetyBtn = doc.getElementById("safety-guide-btn");
+  assert.equal(settingsBtn.hidden, false, "S02 바에는 설정 버튼이 보여야 함 (L03)");
+  assert.equal(safetyBtn.hidden, false, "안전 안내 버튼은 항상 보여야 함 (L09)");
 
-  // S05, S11, S08, S10, S09 진입 후 Escape로 S02 복귀 및 document 리스너 잔류 0 확인
+  const roomMenuButtons = root.queryAll((el) => Boolean(el.dataset.menu));
+  const allMenuIds = [
+    ...roomMenuButtons.map((b) => b.dataset.menu),
+    settingsBtn.dataset.menu,
+    safetyBtn.dataset.menu,
+  ].sort();
+  assert.deepEqual(allMenuIds, ["mailbox", "relief", "routine", "safety", "settings", "stories"]);
+
+  // S02 강아지 역할 칩은 숨기고 aria-label에 역할을 유지한다 (L07)
+  assert.equal(root.queryAll((el) => el.className === "character-role").length, 0);
+  const pupCards = root.queryAll((el) => el.className === "character-card");
+  assert.equal(pupCards.length, 3);
+  assert.equal(pupCards.every((c) => c.getAttribute("aria-label")?.includes("(")), true);
+
+  // S05, S11, S08, S10, S09 진입 후 다른 화면 바에는 설정 숨김, Escape로 S02 복귀 및 document 리스너 잔류 0 확인
+  const triggerMenu = (action) => {
+    if (action === "menu-settings") {
+      settingsBtn.dispatchEvent({ type: "click" });
+      return;
+    }
+    if (action === "menu-safety") {
+      safetyBtn.dispatchEvent({ type: "click" });
+      return;
+    }
+    root.queryOne((el) => el.dataset.action === action).dispatchEvent({ type: "click" });
+  };
+
   const expectedTargets = [
     ["menu-relief", "S05"],
     ["menu-stories", "S11"],
@@ -312,18 +356,24 @@ test("S02 exposes 6 menu slots and every non-S02 screen returns to S02 via butto
   ];
 
   for (const [action, screenId] of expectedTargets) {
-    root.queryOne((el) => el.dataset.action === action).dispatchEvent({ type: "click" });
+    triggerMenu(action);
     assert.equal(app.navigation.currentScreenId, screenId);
+    assert.equal(settingsBtn.hidden, true, `${screenId} 바에는 설정 버튼이 숨겨져야 함 (L03)`);
     assert.ok(root.queryOne((el) => el.dataset.action === "go-home"), `${screenId}에 오두막으로 버튼이 있어야 함`);
     assert.equal(doc.listenerCount(), 1);
 
+    // L10: 사용자 화면에 개발 표기(화면 ID·Phase·작업 ID·샘플)가 노출되지 않는다
+    const screenText = root.textContent;
+    assert.equal(/(S0[1-9]|S1[01]|Phase\s*\d|V2-P\d|샘플)/.test(screenText), false, `${screenId} 개발 표기 없음`);
+
     doc.dispatchEvent({ type: "keydown", key: "Escape" });
     assert.equal(app.navigation.currentScreenId, "S02");
+    assert.equal(settingsBtn.hidden, false, "S02 복귀 시 설정 버튼이 다시 보여야 함");
     assert.equal(doc.listenerCount(), 0);
   }
 
   // S10 설정에서 안전 안내 진입·복귀(SAFE-03) 및 기기 데이터 삭제 → S01 복귀(SCREEN_DESIGN §3.1)
-  root.queryOne((el) => el.dataset.action === "menu-settings").dispatchEvent({ type: "click" });
+  triggerMenu("menu-settings");
   assert.equal(app.navigation.currentScreenId, "S10");
 
   root.queryOne((el) => el.dataset.action === "open-safety").dispatchEvent({ type: "click" });
@@ -333,6 +383,7 @@ test("S02 exposes 6 menu slots and every non-S02 screen returns to S02 via butto
 
   root.queryOne((el) => el.dataset.action === "clear-device-data").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S01");
+  assert.equal(settingsBtn.hidden, true);
   assert.equal(storage.getItem("gureum_v2_firstVisitDone"), null);
   assert.equal(storage.getItem("call_your_name_guestbook_v1"), "keep-v1");
 
@@ -355,9 +406,10 @@ test("S09 safety guide returns to exact prior step from global bar and S01 notic
   root.queryOne((el) => el.dataset.action === "open-safety").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S09");
 
-  // V2-P0-06 확정 전이므로 임시 안내만 표시하고 실제 연락처를 지어내지 않음
+  // V2-P0-06 확정 전이므로 준비 안내만 표시하고 실제 연락처를 지어내지 않으며, 개발 표기(V2-P0-06 등)도 노출하지 않는다(L10)
   const s09Text = root.textContent;
-  assert.equal(s09Text.includes("V2-P0-06"), true);
+  assert.equal(s09Text.includes("준비하고 있어요"), true);
+  assert.equal(s09Text.includes("V2-P0-06"), false);
   assert.equal(s09Text.includes("1577-0199"), false);
   assert.equal(s09Text.includes("109"), false);
 
@@ -427,10 +479,30 @@ test("remember-name with an empty name does not store the default '친구' as th
   app.destroy();
 });
 
-test("frontend/index.html global bar includes safety-guide-btn alongside sound and motion controls", () => {
+test("frontend/index.html global bar includes settings(S02-only), sound, motion, safety controls and cloud sky", () => {
   const html = fs.readFileSync(INDEX_HTML_PATH, "utf8");
+  assert.equal(html.includes('id="settings-nav-btn"'), true);
   assert.equal(html.includes('id="sound-toggle-btn"'), true);
   assert.equal(html.includes('id="motion-toggle-btn"'), true);
   assert.equal(html.includes('id="safety-guide-btn"'), true);
   assert.equal(html.includes("안전 안내"), true);
+  assert.equal(html.includes('class="cloud-sky"'), true);
+});
+
+test("S02 mailbox badge slot renders text+number when unreadReplyCount > 0 and stays hidden at 0 (L12)", () => {
+  const storage = createFakeStorage({ gureum_v2_firstVisitDone: "true" });
+  const doc = createFakeDocument();
+  const root = doc.createElement("main");
+  const app = bootstrapApp({ root, env: createFakeEnv(doc), storage });
+
+  const hiddenBadge = root.queryOne((el) => el.dataset.role === "mailbox-badge");
+  assert.ok(hiddenBadge);
+  assert.equal(hiddenBadge.hidden, true);
+
+  app.navigation.navigate("S02", { unreadReplyCount: 2 });
+  const visibleBadge = root.queryOne((el) => el.dataset.role === "mailbox-badge");
+  assert.equal(visibleBadge.hidden, false);
+  assert.equal(visibleBadge.textContent, "새 답장 2");
+
+  app.destroy();
 });
