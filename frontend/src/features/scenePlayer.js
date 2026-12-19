@@ -17,11 +17,16 @@ export function createScenePlayerScreen(scenario) {
         defaultReturnTarget: "S02",
         onExit: ({ reason, target, selectedChoices }) => {
           const lastChoice = selectedChoices.at(-1)?.choiceId ?? null;
+          audio.stopAll();
+          if (target === "S05") {
+            state.set({ lastChoiceId: lastChoice });
+            navigate("S05", { entry: "relief" });
+            return;
+          }
           state.set({
             lastExitReason: reason,
             lastChoiceId: lastChoice,
           });
-          audio.stopAll();
           navigate(target, { exitReason: reason });
         },
       });
@@ -40,7 +45,7 @@ export function createScenePlayerScreen(scenario) {
       section.setAttribute("aria-label", "이야기 장면");
       section.dataset.screenId = "S04-sample";
 
-      // 상단 바: 배지 + 건너뛰기 + 중단(S02 복귀)
+      // 상단 바: 장면 배지 + 오두막으로 (크기를 통일해 한 줄에 배치)
       const topBar = doc.createElement("header");
       topBar.className = "scene-topbar";
 
@@ -48,25 +53,18 @@ export function createScenePlayerScreen(scenario) {
       badgeEl.className = "scene-badge";
       badgeEl.dataset.role = "badge";
 
-      const controls = doc.createElement("div");
-      controls.className = "scene-controls";
-
-      const skipBtn = doc.createElement("button");
-      skipBtn.type = "button";
-      skipBtn.className = "btn btn-ghost";
-      skipBtn.dataset.action = "skip";
-      skipBtn.textContent = "건너뛰기";
-
       const abortBtn = doc.createElement("button");
       abortBtn.type = "button";
-      abortBtn.className = "btn btn-ghost";
+      abortBtn.className = "topbar-btn";
       abortBtn.dataset.action = "abort";
-      abortBtn.textContent = "오두막으로";
 
-      controls.appendChild(skipBtn);
-      controls.appendChild(abortBtn);
+      const abortPill = doc.createElement("span");
+      abortPill.className = "topbar-pill";
+      abortPill.textContent = "오두막으로";
+      abortBtn.appendChild(abortPill);
+
       topBar.appendChild(badgeEl);
-      topBar.appendChild(controls);
+      topBar.appendChild(abortBtn);
       section.appendChild(topBar);
 
       // 캐릭터 무대
@@ -84,9 +82,13 @@ export function createScenePlayerScreen(scenario) {
       speakerEl.className = "dialogue-speaker";
       speakerEl.dataset.role = "speaker";
 
+      const speechBubble = doc.createElement("div");
+      speechBubble.className = "speech-bubble speech-bubble--scene";
+
       const textEl = doc.createElement("p");
       textEl.className = "dialogue-text";
       textEl.dataset.role = "text";
+      speechBubble.appendChild(textEl);
 
       const hintEl = doc.createElement("p");
       hintEl.className = "dialogue-hint";
@@ -96,17 +98,29 @@ export function createScenePlayerScreen(scenario) {
       choicesEl.className = "choice-list";
       choicesEl.dataset.role = "choices";
 
+      const dialogueActions = doc.createElement("div");
+      dialogueActions.className = "dialogue-actions";
+
+      const skipBtn = doc.createElement("button");
+      skipBtn.type = "button";
+      skipBtn.className = "btn btn-secondary dialogue-skip";
+      skipBtn.dataset.action = "skip";
+      skipBtn.textContent = "건너뛰기";
+
       const nextBtn = doc.createElement("button");
       nextBtn.type = "button";
       nextBtn.className = "btn btn-primary dialogue-next";
       nextBtn.dataset.action = "next";
       nextBtn.textContent = "다음";
 
+      dialogueActions.appendChild(skipBtn);
+      dialogueActions.appendChild(nextBtn);
+
       dialogueCard.appendChild(speakerEl);
-      dialogueCard.appendChild(textEl);
+      dialogueCard.appendChild(speechBubble);
       dialogueCard.appendChild(choicesEl);
       dialogueCard.appendChild(hintEl);
-      dialogueCard.appendChild(nextBtn);
+      dialogueCard.appendChild(dialogueActions);
       section.appendChild(dialogueCard);
 
       container.appendChild(section);
@@ -123,8 +137,10 @@ export function createScenePlayerScreen(scenario) {
         // 모든 텍스트는 textContent로만 설정 (XSS 방지, v1 L1258 결함 비이월)
         badgeEl.textContent = node.badge || "";
         speakerEl.textContent = node.speaker || "";
+        speakerEl.hidden = !node.speaker;
         textEl.textContent = node.renderedText || "";
         hintEl.textContent = node.hint || "";
+        hintEl.hidden = !node.hint;
 
         // 캐릭터 영역 재구성 (replaceChildren 사용, innerHTML 미사용)
         stageEl.replaceChildren();
@@ -136,7 +152,7 @@ export function createScenePlayerScreen(scenario) {
               : [];
         for (const member of castList) {
           stageEl.appendChild(
-            createCharacterElement(doc, member.characterId, { pose: member.pose })
+            createCharacterElement(doc, member.characterId, { pose: member.pose, showRole: false })
           );
         }
 

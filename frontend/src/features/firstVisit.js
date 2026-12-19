@@ -39,7 +39,7 @@ export function createFirstVisitScreen() {
       section.setAttribute("aria-label", "첫 방문 안내");
       section.dataset.screenId = "S01";
 
-      // 상단 바: 배지 + 소개 건너뛰기 + 오두막으로 (SCREEN_DESIGN §1)
+      // 상단 바: 단계 배지 + 오두막으로 (중복 건너뛰기 버튼 통합, SCREEN_DESIGN §1)
       const topBar = doc.createElement("header");
       topBar.className = "scene-topbar";
 
@@ -47,25 +47,19 @@ export function createFirstVisitScreen() {
       badgeEl.className = "scene-badge";
       badgeEl.dataset.role = "badge";
 
-      const topControls = doc.createElement("div");
-      topControls.className = "scene-controls";
-
-      const skipIntroTopBtn = doc.createElement("button");
-      skipIntroTopBtn.type = "button";
-      skipIntroTopBtn.className = "btn btn-ghost";
-      skipIntroTopBtn.dataset.action = "skip-intro";
-      skipIntroTopBtn.textContent = "소개 건너뛰기";
-
       const goHomeBtn = doc.createElement("button");
       goHomeBtn.type = "button";
-      goHomeBtn.className = "btn btn-ghost";
+      goHomeBtn.className = "topbar-btn";
       goHomeBtn.dataset.action = "go-home";
-      goHomeBtn.textContent = "오두막으로";
+      goHomeBtn.setAttribute("aria-label", "소개 건너뛰고 오두막으로");
 
-      topControls.appendChild(skipIntroTopBtn);
-      topControls.appendChild(goHomeBtn);
+      const goHomePill = doc.createElement("span");
+      goHomePill.className = "topbar-pill";
+      goHomePill.textContent = "오두막으로";
+      goHomeBtn.appendChild(goHomePill);
+
       topBar.appendChild(badgeEl);
-      topBar.appendChild(topControls);
+      topBar.appendChild(goHomeBtn);
       section.appendChild(topBar);
 
       const bodyEl = doc.createElement("div");
@@ -119,7 +113,7 @@ export function createFirstVisitScreen() {
         section.dataset.step = currentStep;
 
         if (currentStep === "name") {
-          badgeEl.textContent = "S01 · 첫 방문 (1/2)";
+          badgeEl.textContent = "첫 방문 · 1 / 2";
 
           const heading = doc.createElement("h1");
           heading.className = "cabin-title";
@@ -178,14 +172,7 @@ export function createFirstVisitScreen() {
           nextBtn.dataset.action = "next-step";
           nextBtn.textContent = "오두막과 친구들 만나기";
 
-          const skipBtn = doc.createElement("button");
-          skipBtn.type = "button";
-          skipBtn.className = "btn btn-secondary";
-          skipBtn.dataset.action = "skip-intro-inline";
-          skipBtn.textContent = "소개 건너뛰고 오두막으로";
-
           actions.appendChild(nextBtn);
-          actions.appendChild(skipBtn);
 
           form.appendChild(label);
           form.appendChild(inputRow);
@@ -213,22 +200,15 @@ export function createFirstVisitScreen() {
             currentStep = "intro";
             renderStep();
           });
-
-          bindStepListener(skipBtn, "click", () => {
-            draftName = nameInput.value;
-            rememberName = Boolean(rememberCheckbox.checked);
-            audio.playChime(["G4", "B4"]);
-            finishFirstVisit("S02");
-          });
           return;
         }
 
         // 2단계: 오두막·친구 소개 + 서비스 성격 안내 + 첫 루틴 연결
-        badgeEl.textContent = "S01 · 첫 방문 (2/2)";
+        badgeEl.textContent = "첫 방문 · 2 / 2";
         const displayName = normalizeUserName(draftName || state.get("userName"));
 
         const heading = doc.createElement("h1");
-        heading.className = "cabin-title";
+        heading.className = "cabin-title speech-bubble speech-bubble--intro";
         heading.dataset.role = "intro-greeting";
         heading.textContent = `${displayName}, 오두막에 잘 왔어.`;
 
@@ -249,7 +229,7 @@ export function createFirstVisitScreen() {
         const castRow = doc.createElement("div");
         castRow.className = "character-stage character-stage--intro";
         for (const characterId of Object.keys(CHARACTERS)) {
-          castRow.appendChild(createCharacterElement(doc, characterId, { pose: "greet" }));
+          castRow.appendChild(createCharacterElement(doc, characterId, { pose: "greet", showRole: false }));
         }
 
         // ONB-03: 서비스 성격 안내 + 안전 안내 진입 경로
@@ -263,30 +243,23 @@ export function createFirstVisitScreen() {
 
         const noticeBody = doc.createElement("p");
         noticeBody.textContent =
-          "「구름에 기대」는 하루를 돌아보는 일상 쉼터이며 의료·심리 상담이나 치료가 아닙니다. 입력한 이름은 기기 밖으로 보내지 않습니다.";
-
-        const safetyLinkBtn = doc.createElement("button");
-        safetyLinkBtn.type = "button";
-        safetyLinkBtn.className = "btn btn-ghost text-link-btn";
-        safetyLinkBtn.dataset.action = "open-safety";
-        safetyLinkBtn.textContent = "안전 안내 보기";
+          "「구름에 기대」는 하루를 돌아보는 일상 쉼터이며 의료·심리 상담이나 치료가 아닙니다. 입력한 이름은 기기 밖으로 보내지 않으며, 도움이 필요할 때는 위쪽 바의 '안전 안내'를 언제든 열어 볼 수 있어요.";
 
         serviceNotice.appendChild(noticeTitle);
         serviceNotice.appendChild(noticeBody);
-        serviceNotice.appendChild(safetyLinkBtn);
 
         const actions = doc.createElement("div");
-        actions.className = "step-actions";
+        actions.className = "step-actions step-actions--equal";
 
         const startRoutineBtn = doc.createElement("button");
         startRoutineBtn.type = "button";
-        startRoutineBtn.className = "btn btn-primary";
+        startRoutineBtn.className = "btn btn-primary btn-equal";
         startRoutineBtn.dataset.action = "start-first-routine";
         startRoutineBtn.textContent = "첫 이야기 시작하기";
 
         const backBtn = doc.createElement("button");
         backBtn.type = "button";
-        backBtn.className = "btn btn-secondary";
+        backBtn.className = "btn btn-secondary btn-equal";
         backBtn.dataset.action = "prev-step";
         backBtn.textContent = "이름 다시 적기";
 
@@ -296,18 +269,8 @@ export function createFirstVisitScreen() {
         bodyEl.appendChild(heading);
         bodyEl.appendChild(introBox);
         bodyEl.appendChild(castRow);
-        bodyEl.appendChild(serviceNotice);
         bodyEl.appendChild(actions);
-
-        bindStepListener(safetyLinkBtn, "click", () => {
-          navigate("S09", {
-            origin: "S01-notice",
-            returnTo: {
-              screenId: "S01",
-              params: { step: "intro", draftName, rememberName },
-            },
-          });
-        });
+        bodyEl.appendChild(serviceNotice);
 
         bindStepListener(startRoutineBtn, "click", () => {
           audio.playChime(["C5", "E5", "G5"]);
@@ -320,12 +283,8 @@ export function createFirstVisitScreen() {
         });
       };
 
-      scope.addEventListener(skipIntroTopBtn, "click", () => {
-        audio.playChime(["G4", "B4"]);
-        finishFirstVisit("S02");
-      });
-
       scope.addEventListener(goHomeBtn, "click", () => {
+        audio.playChime(["G4", "B4"]);
         finishFirstVisit("S02");
       });
 

@@ -93,6 +93,7 @@ test.describe("QA01 첫 방문(S01)", () => {
     await expect(screen(page, "S02")).toBeVisible();
     await expect(page.locator('[data-role="greeting"]')).toHaveText("지민, 오두막에 잘 왔어.");
 
+    await page.locator('[data-action="toggle-name-panel"]').click();
     await page.locator('[data-action="clear-name"]').click();
     await expect(page.locator('[data-role="greeting"]')).toHaveText("친구, 오두막에 잘 왔어.");
     expect(await storageValue(page, NAME_KEY)).toBeNull();
@@ -106,23 +107,22 @@ test.describe("QA01 첫 방문(S01)", () => {
     expect(await storageValue(page, NAME_KEY)).toBeNull();
   });
 
-  test("소개 건너뛰기: 상단·인라인 버튼과 Escape 모두 S02로 가고 첫 방문 표시를 남긴다 (ONB-02)", async ({ page, pageErrors }) => {
-    for (const how of ["top", "inline", "escape"]) {
+  test("소개 건너뛰기: 상단 오두막으로 버튼과 Escape 모두 S02로 가고 첫 방문 표시를 남긴다 (ONB-02)", async ({ page, pageErrors }) => {
+    for (const how of ["top", "escape"]) {
       await page.evaluate(() => localStorage.clear()).catch(() => {});
       await page.goto("/");
       await expect(screen(page, "S01")).toBeVisible();
-      if (how === "top") await page.locator('[data-action="skip-intro"]').click();
-      if (how === "inline") await page.locator('[data-action="skip-intro-inline"]').click();
+      if (how === "top") await page.locator('[data-action="go-home"]').click();
       if (how === "escape") await page.keyboard.press("Escape");
       await expect(screen(page, "S02"), how).toBeVisible();
       expect(await storageValue(page, DONE_KEY), how).toBe("true");
     }
   });
 
-  test("S01 성격 안내의 안전 안내 링크는 S09로 갔다가 같은 단계로 돌아온다 (ONB-03)", async ({ page, pageErrors }) => {
+  test("S01 소개 단계에서 전역 바 안전 안내를 누르면 S09로 갔다가 같은 단계로 돌아온다 (ONB-03)", async ({ page, pageErrors }) => {
     await page.goto("/");
     await submitName(page, "민지");
-    await page.locator('[data-action="open-safety"]').click();
+    await page.locator("#safety-guide-btn").click();
     await expect(screen(page, "S09")).toBeVisible();
     await page.locator('[data-action="return"]').click();
     await expect(screen(page, "S01")).toHaveAttribute("data-step", "intro");
@@ -174,7 +174,7 @@ test.describe("QA01 화면 폭", () => {
       await submitName(page, "민지");
       expect(await scrollWidth(), "S01 소개 단계").toBeLessThanOrEqual(width);
 
-      await page.locator('[data-action="skip-intro"]').click();
+      await page.locator('[data-action="go-home"]').click();
       await expect(screen(page, "S02")).toBeVisible();
       expect(await scrollWidth(), "S02").toBeLessThanOrEqual(width);
     });

@@ -14,7 +14,7 @@ export const SAMPLE_SCENARIO_A = Object.freeze({
     welcome: Object.freeze({
       id: "welcome",
       type: "dialogue",
-      badge: "샘플 이야기 · 맞이",
+      badge: "오두막 이야기 · 맞이",
       speaker: "반짝이",
       characterId: "banjjak",
       cast: Object.freeze([{ characterId: "banjjak", pose: "greet" }]),
@@ -26,7 +26,7 @@ export const SAMPLE_SCENARIO_A = Object.freeze({
     ask: Object.freeze({
       id: "ask",
       type: "dialogue",
-      badge: "샘플 이야기 · 질문",
+      badge: "오두막 이야기 · 질문",
       speaker: "포근이",
       characterId: "pogeun",
       cast: Object.freeze([{ characterId: "pogeun", pose: "listen" }]),
@@ -38,7 +38,7 @@ export const SAMPLE_SCENARIO_A = Object.freeze({
     "worry-choice": Object.freeze({
       id: "worry-choice",
       type: "choice",
-      badge: "샘플 이야기 · 고민 고르기",
+      badge: "오두막 이야기 · 고민 고르기",
       speaker: "포근이",
       characterId: "pogeun",
       cast: Object.freeze([{ characterId: "pogeun", pose: "listen" }]),
@@ -57,13 +57,19 @@ export const SAMPLE_SCENARIO_A = Object.freeze({
           label: "오늘은 말하기 어려워 (짧은 마무리로)",
           next: "outro",
         }),
+        Object.freeze({
+          id: "relief",
+          axisId: "none",
+          label: "그냥 쉬러 왔어 (잠시 숨 고르기)",
+          next: "S05",
+        }),
       ]),
       onSkip: "S02",
     }),
     "a-encourage-1": Object.freeze({
       id: "a-encourage-1",
       type: "dialogue",
-      badge: "샘플 이야기 · 격려 1",
+      badge: "오두막 이야기 · 격려",
       speaker: "토닥이",
       characterId: "todak",
       cast: Object.freeze([{ characterId: "todak", pose: "cheer" }]),
@@ -75,7 +81,7 @@ export const SAMPLE_SCENARIO_A = Object.freeze({
     "a-encourage-2": Object.freeze({
       id: "a-encourage-2",
       type: "dialogue",
-      badge: "샘플 이야기 · 격려 2",
+      badge: "오두막 이야기 · 응원",
       speaker: "반짝이",
       characterId: "banjjak",
       cast: Object.freeze([{ characterId: "banjjak", pose: "fist" }]),
@@ -87,7 +93,7 @@ export const SAMPLE_SCENARIO_A = Object.freeze({
     outro: Object.freeze({
       id: "outro",
       type: "ending",
-      badge: "샘플 이야기 · 마무리",
+      badge: "오두막 이야기 · 마무리",
       speaker: "반짝이 · 포근이 · 토닥이",
       characterId: null,
       cast: Object.freeze([
@@ -96,7 +102,7 @@ export const SAMPLE_SCENARIO_A = Object.freeze({
         { characterId: "todak", pose: "wave" },
       ]),
       text: "{name}, 오늘 이야기 들려줘서 고마워.\n잠깐 숨 돌렸다가 언제든 다시 오두막으로 와.",
-      hint: "오두막으로 돌아가기를 누르면 홈(S02)으로 돌아가.",
+      hint: "오두막으로 돌아가기를 누르면 오두막으로 돌아가.",
       next: "S02",
       onSkip: "S02",
     }),

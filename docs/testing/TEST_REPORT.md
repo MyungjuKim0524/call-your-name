@@ -246,3 +246,40 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 - 모든 시안·화면에서 가로 넘침 없음, 44px 미만 눌림 요소 0개(D 포함, 현재 S02는 4개). 키보드: B 가방 열면 시트 안으로 포커스, Escape로 닫으면 가방 버튼 복귀(PASS).
 - 발견·수정한 시안 결함: 라벨 글자 중간 줄바꿈, 가방 배지가 글자를 가림, 벽난로가 강아지·소품을 가림, 바 두 줄 꺼짐, 320px 가로 넘침, 320px 바 잘림, 여백 29/21 어긋남. 시안 서버의 파일 읽기 실패 시 응답 오류(헤더 중복 전송)도 고침.
 - 한계: 글자 대비는 토큰 색 계산값만(실측 NOT RUN), Safari·Firefox·실기기·스크린리더 NOT RUN, 시안의 Jua 글꼴은 외부 로드(서비스 적용 전 RIGHTS 확인 필요), 소품 그림은 임시.
+
+## V2-P1-11 UI 개편 적용 (L2)
+
+- 일자: 2026-12-20. 구현 세션과 같은 세션에서 구현·검증했으며 **R32 독립 검수가 아니다**(Phase 1 종료 검수에 포함 예정). 사용자 육안 확인 6차례 반영 및 최종 승인을 마쳐 작업 상태를 `DONE`으로 전환함.
+- 실행 환경: Windows 11, Node.js, `@playwright/test` `1.65.2`(`npm ci --ignore-scripts`, 새 의존성 없음), 설치된 Google Chrome(`channel: "chrome"`, headless, 워커 3, 재시도 0), 정적 서버 `frontend/tests/e2e/server.mjs`(127.0.0.1:4173).
+- 대상: `frontend/index.html`, `frontend/assets/styles.css`, `frontend/src/main.js`, `frontend/src/content/{uiIcons,characters,sampleScenario}.js`, `frontend/src/features/{cabinHome,firstVisit,scenePlayer,safetyGuide}.js`, `frontend/tests/firstVisitAndCabin.test.mjs`, `frontend/tests/e2e/{ui-overhaul,cabin-background,first-visit,resource-release}.spec.mjs`.
+
+| 항목 | 실행 명령 | 결과 | 상세 |
+| --- | --- | --- | --- |
+| 단위·통합·정적 보안 | `node --test frontend/tests/*.test.mjs` | **PASS (36/36)** | S02 메뉴 5개(방 3+바 2), 고민 선택지 `relief → S05`, L10 개발 표기 제거, 접힘 이름 패널 포커스·Escape·`doc.listenerCount() === 0`, S02 전용 설정 버튼, 우편함 `새 답장 N` 배지 자리(L12), `innerHTML` 미사용 정적 검사 통과 |
+| 전체 Playwright E2E | `cd frontend/tests/e2e; npx playwright test` | **PASS (70/70, 4.1분)** | `desktop`(35/35) + `mobile`(35/35), 재시도 0(시맨틱 색 통일 및 S01 안전 안내 중복 제거 최종 반영 후). 기존 54건(`first-visit` 30 + `resource-release` 8 + `cabin-background` 16) + 신규 `ui-overhaul.spec.mjs` 16건 |
+| 해상도별 실측 (`ui-overhaul.spec.mjs`) | `CAPTURE_SCREENSHOTS=1 npx playwright test ui-overhaul --project=desktop` | **PASS** | 아래 최종 실측 표 참조. 390×844·375×667·1280×800 스크롤 0·방 정중앙 정렬, 320×568 한 줄 바(56px)·가로 넘침 0·겹침 0 |
+| 실제 렌더링 대비·글자 크기·터치 영역 | `ui-overhaul.spec.mjs` (X01~X03) | **PASS** | S02 글자 대비 8.16~11.76:1(전부 ≥ 4.5:1), 경계 대비 9.12~11.76:1(전부 ≥ 3:1), 이름표·버튼 ≥ 14px(고지 0.78rem 사용자 승인), 390·320px 전 화면 버튼 44×44px 미달 0개 |
+| 모션 줄임 (X04·M03·L13) | `cabin-background.spec.mjs` | **PASS** | `#motion-toggle-btn` 토글·시스템 `reducedMotion: "reduce"` 모두에서 `.cloud-shape`·`.fireplace-flame`·`.character-stage::after` 애니메이션 `none` 확인 |
+| 패널 포커스·Escape·강아지 가림 (I03·I04·X06·X08) | `ui-overhaul.spec.mjs` | **PASS** | 390·375·320px 모두 이름 바꾸기 열림 시 `#v2-name-input` 포커스, 강아지 3마리 얼굴 전부 노출(≥ 2마리 기준 충족), Escape로 패널만 닫히고 연 버튼으로 포커스 복귀 |
+| 육안 피드백 회귀 검사 | `ui-overhaul.spec.mjs` | **PASS** | 전역 바 자체 SVG 스피커·모션 아이콘, 순백(`#ffffff`) 발화 말풍선, 전 화면 역할 칩 제거, S01 1/2 세로 중앙·중복 버튼 제거, S01 2/2 버튼 크기 일치·서비스 성격 안내 위 배치, 장면 상단 배지/오두막으로 한 줄 높이 일치·건너뛰기/다음 나란히 배치, `worry-choice → S05` 이동 확인 |
+| 스크린샷 캡처 점검 | `docs/assets/screenshots-v2/v2-p1-11-*.png` (8장) | **확인 완료(작성자·사용자)** | S02(390×844·375×667·320×568·1280×800), S01(1·2단계), 장면 화면, 모션 줄임·복귀 배너 상태. 6차례 사용자 육안 피드백 반영 및 최종 승인 완료(2026-12-20) |
+| Safari·Firefox·실기기·스크린리더·OS 모션 줄임 | — | **NOT RUN** | 이 E2E 환경은 Windows 설치 Chrome 에뮬레이션만 대상 |
+| 수동 확인 HTML 페이지 4종(`frontend/tests/manual/*.html`) | — | **NOT RUN** | 이번 범위는 자동화 단위·Playwright E2E 중심. Phase 1 종료 검수/후속 정리 시 점검 필요 |
+
+### 해상도별 실측값 (S02, 실제 Chrome 렌더링 — 육안 피드백 반영 최종본)
+
+| 해상도 | scrollWidth / Height | 방 높이 | 바 높이 (줄 수) | 방 위/아래 여백(바~방 / 방~고지) | 44px 미만 | 소품·벽난로·강아지 겹침 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 390×844 | 390 / 844 (스크롤 없음) | 675px (80.0%) | 50px (한 줄) | 25px / 25px | 0 | 0 (복귀 배너 표시 상태 포함) |
+| 375×667 | 375 / 667 (스크롤 없음) | 534px (80.1%) | 50px (한 줄) | 15px / 15px | 0 | 0 |
+| 1280×800 | 1280 / 800 (스크롤 없음) | 640px (80.0%) | 50px (한 줄) | 20px / 20px | 0 | 0 |
+| 320×568 | 320 / 637 (세로 스크롤 허용) | 494px | 56px (한 줄) | 8px / 8px | 0 | 0 (패널 열림 시 강아지 얼굴 3마리 노출) |
+
+### 구현 중 발견·수정한 결함
+
+1. **S02 CTA 배경 흰색 덮어쓰기** (`cabin-background.spec.mjs` 감지): `.btn`이 `.btn-cta`보다 뒤에 선언되어 `#fcd34d`가 흰색으로 덮임 → `.btn.btn-cta`를 `.btn` 뒤로 이동해 해결.
+2. **360px 가로 넘침(368px)** (`first-visit.spec.mjs` 감지): 350~360px 한 줄 바의 내부 여백으로 8px 넘침 → 374px 이하 바 여백·간격 조정으로 360px 가로 넘침 0 달성.
+3. **375×667 책장↔벽난로 접촉** (`ui-overhaul.spec.mjs` 감지): 낮은 화면에서 우측 소품과 벽난로가 닿음 → 낮은 화면 `.cabin-wall` 최소 높이와 소품·벽난로 크기 조정으로 해소.
+4. **320×568 이름 패널 열림 시 강아지 얼굴 가림** (`ui-overhaul.spec.mjs` 감지): 패널 내부 입력·기억 행이 줄바꿈돼 높이가 커짐 → 패널 내 두 행을 한 줄 배치로 압축해 강아지 3마리 얼굴 노출 확보.
+5. **장면 중단 복귀(`.status-banner`) 시 벽난로 이름표↔책장 접촉** (캡처 육안 점검에서 발견): 복귀 배너가 대화창 높이를 늘려 `.cabin-wall`이 줄어들며 접촉 → 기본 `.cabin-wall` `min-height: 264px`·벽난로 `156×128` 조정 및 E2E 회귀 검사 추가로 해소.
+6. **초기 로드 시 방 전체 파란 포커스 테두리** (캡처 육안 점검에서 발견): 프로그래밍 `.screen[tabindex="-1"]` 포커스가 `:focus-visible`에 걸려 방 전체 외곽에 파란 테두리 표시 → `.screen:focus { outline: none; }`으로 정리(포커스 이동 I06과 모든 인터랙티브 요소의 3px `:focus-visible` X06은 유지).

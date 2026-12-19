@@ -3,6 +3,7 @@ import { NavigationController } from "./core/navigation.js";
 import { AudioManager } from "./audio/audioManager.js";
 import { LocalStore, STORAGE_KEYS } from "./storage/localStore.js";
 import { SAMPLE_SCENARIO_A } from "./content/sampleScenario.js";
+import { createUiIcon } from "./content/uiIcons.js";
 import { createFirstVisitScreen } from "./features/firstVisit.js";
 import { createCabinHomeScreen } from "./features/cabinHome.js";
 import { createScenePlayerScreen } from "./features/scenePlayer.js";
@@ -37,10 +38,26 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
     reducedMotion: prefersReducedMotion,
   });
 
-  // 전역 헤더 컨트롤 (소리 / 모션 감소 / 안전 안내)
+  // 전역 헤더 컨트롤 (S02 전용 설정 / 소리 / 모션 감소 / 안전 안내)
+  const settingsBtn = typeof doc.getElementById === "function" ? doc.getElementById("settings-nav-btn") : null;
   const soundBtn = typeof doc.getElementById === "function" ? doc.getElementById("sound-toggle-btn") : null;
   const motionBtn = typeof doc.getElementById === "function" ? doc.getElementById("motion-toggle-btn") : null;
   const safetyBtn = typeof doc.getElementById === "function" ? doc.getElementById("safety-guide-btn") : null;
+
+  const syncIconBarButton = (btn, text, iconName) => {
+    btn.setAttribute("aria-label", text);
+    btn.setAttribute("title", text);
+    const iconSlot = typeof btn.querySelector === "function" ? btn.querySelector(".bar-btn-icon-slot") : null;
+    const srEl = typeof btn.querySelector === "function" ? btn.querySelector(".bar-btn-sr") : null;
+    if (iconSlot && typeof iconSlot.replaceChildren === "function") {
+      iconSlot.replaceChildren(createUiIcon(doc, iconName));
+    }
+    if (srEl) {
+      srEl.textContent = text;
+    } else {
+      btn.textContent = text;
+    }
+  };
 
   const syncGlobalControls = () => {
     const soundOn = state.get("soundEnabled");
@@ -48,11 +65,11 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
 
     if (soundBtn) {
       soundBtn.setAttribute("aria-pressed", String(soundOn));
-      soundBtn.textContent = soundOn ? "소리 켜짐" : "소리 꺼짐";
+      syncIconBarButton(soundBtn, soundOn ? "소리 켜짐" : "소리 꺼짐", soundOn ? "soundOn" : "soundOff");
     }
     if (motionBtn) {
       motionBtn.setAttribute("aria-pressed", String(motionReduced));
-      motionBtn.textContent = motionReduced ? "모션 줄임" : "모션 보통";
+      syncIconBarButton(motionBtn, motionReduced ? "모션 줄임" : "모션 보통", motionReduced ? "motionOff" : "motionOn");
     }
     if (doc.documentElement) {
       doc.documentElement.dataset.reducedMotion = String(motionReduced);
@@ -90,34 +107,53 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
       "S04-sample": createScenePlayerScreen(SAMPLE_SCENARIO_A),
       S05: createPlaceholderScreen({
         screenId: "S05",
-        badge: "S05 · 덜어내기",
+        badge: "잠시 쉬어가기",
         title: "그냥 쉬러 왔어",
-        description: "감정에 맞춘 짧은 덜어내기 인터랙션은 Phase 4에서 연결될 예정입니다.",
+        description: "마음이 복잡할 때 잠시 숨을 고를 수 있는 쉬어가기 공간을 준비하고 있어요.",
       }),
       S08: createPlaceholderScreen({
         screenId: "S08",
-        badge: "S08 · 우편함",
+        badge: "우편함",
         title: "우편함",
-        description: "편지와 다음 날 답장을 모아 보는 우편함은 Phase 4에서 연결될 예정입니다.",
+        description: "친구들이 남긴 편지와 다음 날 도착하는 답장을 모아 둘 우편함을 준비하고 있어요.",
       }),
       S09: createSafetyGuideScreen(),
       S10: createPlaceholderScreen({
         screenId: "S10",
-        badge: "S10 · 설정",
+        badge: "설정",
         title: "설정",
-        description: "알림 시각 설정은 Phase 3에서, 기기 데이터 정책 확정은 V2-P0-15에서 연결될 예정입니다.",
+        description: "기기에 저장된 기록을 지우거나 안전 안내를 확인할 수 있어요. 알림 시각 설정은 차근차근 준비하고 있어요.",
         isSettings: true,
       }),
       S11: createPlaceholderScreen({
         screenId: "S11",
-        badge: "S11 · 친구들의 이야기",
+        badge: "친구들의 이야기",
         title: "친구들의 이야기",
-        description: "오두막 친구들의 이야기는 Phase 4에서 연결될 예정입니다.",
+        description: "반짝이, 포근이, 토닥이가 들려줄 작은 이야기들을 차근차근 준비하고 있어요.",
       }),
     },
     context: { state, audio, store },
     env,
   });
+
+  const syncScreenChrome = (screenId) => {
+    // 설정 버튼은 S02 바에만 둔다 (D-021, SCREEN_DESIGN §6.3 L03·§6.5).
+    if (settingsBtn) {
+      settingsBtn.hidden = screenId !== "S02";
+    }
+    if (doc.documentElement) {
+      doc.documentElement.dataset.screenId = screenId || "";
+    }
+  };
+
+  navigation.onNavigate(({ screenId }) => {
+    syncScreenChrome(screenId);
+  });
+
+  const onSettingsClick = () => {
+    if (navigation.currentScreenId !== "S02") return;
+    navigation.navigate("S10", {});
+  };
 
   const onSafetyClick = () => {
     if (navigation.currentScreenId === "S09") return;
@@ -128,6 +164,9 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
     });
   };
 
+  if (settingsBtn) {
+    settingsBtn.addEventListener("click", onSettingsClick);
+  }
   if (safetyBtn) {
     safetyBtn.addEventListener("click", onSafetyClick);
   }
@@ -140,6 +179,7 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
     store,
     navigation,
     destroy: () => {
+      if (settingsBtn) settingsBtn.removeEventListener("click", onSettingsClick);
       if (soundBtn) soundBtn.removeEventListener("click", onSoundClick);
       if (motionBtn) motionBtn.removeEventListener("click", onMotionClick);
       if (safetyBtn) safetyBtn.removeEventListener("click", onSafetyClick);
