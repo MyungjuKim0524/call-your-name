@@ -23,6 +23,51 @@
 | 2026-12-21 | V2-P2-05 `D-026` 실제 화면 피드백 반영 + `S07` 보완 (L2) | **PASS** (로컬: QA21 700건 `E01·E02`만 적용·A0·B0, 단위 48/48, E2E **110/110**) | 중간 톤·소수 이모지·선택지 교체·캐릭터 확대·`S07` 2화면 분리/따뜻한 표정/클로즈업·`잎콩` 중앙 배달 춤(`reducedMotion` 정지)·`S03` 시각 분리 PASS. **R32 독립 검수 대기**. 아래 절 참조 |
 | 2026-12-21 | V2 Phase 2 종료·점검선 1 독립 검수 (R32, 1차) | **REVISE** (점검선 1·Phase 2 종료 보류) | 대상 `298adef`(기준 `1847c06`). QA21 700건·단위 48/48·E2E 110/110 PASS, 안전 경로·미전송·날짜 경계·6축×12장면 PASS. S08 노후 메모리 안내·S10 삭제 후 모션 상태 잔류·수동 HTML 4종 전원 FAIL·RIGHTS/SCENARIO/QA06 사람 점검표 미동기화 지적. 아래 절 참조 |
 | 2026-12-21 | V2 Phase 2 R32 1차 REVISE 수정(차단 4건·비차단 정리) 후 로컬 재검증 (L2) | **PASS** (로컬: QA21 700건 `E01·E02`만·A0·B0, 단위 **51/51**, E2E **110/110**, 수동 HTML **4/4**) | 구현 세션 자체 검증이며 **R32 독립 재검수(2차) 대기**. 공식 점검선 1·Phase 2 종료 **미선언**. 수정 기준 `298adef`, 미커밋. 아래 "R32 1차 REVISE 수정 및 재검증" 절 참조 |
+| 2026-12-21 | V2 Phase 2 종료·점검선 1 독립 재검수 (R32, 2차) | **PASS** (점검선 1 로컬 검증 조건 충족) | 대상 `76ffc19`(제품 변경 `29e152e`, 기준 `298adef`). 1차 차단 4건 해소: `S08` 안내·`S10` 삭제 직후 모션/소리 즉시 복원(OS 보통·줄임 양쪽)·수동 HTML 4/4·RIGHTS/SCENARIO(381건 중 배지 패턴 외 불일치 0)/QA06·QA21 점검표. QA21 700건, 단위 51/51, E2E 110/110(재시도 0), 독립 결함 주입 3종 검출. CI·실기기 `tel:`·타 브라우저·운영 배포 NOT RUN. 아래 2차 절 참조 |
+
+## V2 Phase 2 종료·점검선 1 독립 재검수 (R32, 2차, 2026-12-21) — PASS
+
+- **대상 커밋 및 범위:** `76ffc19b4d99b81b432471e00e8c25d27307abfd` (`MyungjuKim0524/phase2-2nd-dev`, 로컬 커밋·미푸시). 제품·테스트 변경은 `29e152e`에 있고 `76ffc19`는 문서 2개(`CURRENT_STATE.md`·`TEST_REPORT.md`, ±4줄)만 바꾼다. 1차 대상 `298adef` 대비 `git diff 298adef..76ffc19`(29개 파일, +495/-164)를 직접 대조했다.
+- **대조 기준:** 아래 1차 절의 차단 발견 1~4·재검수 범위, [PRD_V2](../planning/PRD_V2.md) §4·§7(`QA06·QA07·QA21`, `LTR-07·LTR-08`, `SCN-01`)·§8(Phase 2 산출물·점검선 1), [DECISIONS](../DECISIONS.md) `D-014·D-019·D-024·D-025·D-026`, [SECURITY](../SECURITY.md) 기기 내 데이터 정책, [RIGHTS §1](../assets/RIGHTS.md#1-그래픽), [SCENARIO](../design/SCENARIO.md) "V2 루틴 콘텐츠".
+- **검수 원칙:** 구현·수정 세션 및 1차 검수 세션과 분리된 새 세션(`phase2-2nd-dev-check` 워크트리, `1847c06`에서 `git merge --ff-only 76ffc19`로 대상 일치)에서 수행했다. 구현 자체 검증 결과에 의존하지 않고 모든 명령을 다시 실행했으며, 재현 스크립트는 저장소 밖 scratch에 두었다. 구현 코드·테스트 소스는 수정하지 않았다(결함 주입 3종은 실행 후 `git checkout --`으로 원복, 작업 트리 깨끗함 확인).
+- **실행 환경:** Windows 11 Home / Node `v24.22.3` / Google Chrome `159.0.8154.108`(Playwright `channel: "chrome"`) / Playwright `1.65.2`(`frontend/tests/e2e`에서 `npm ci --offline --ignore-scripts --no-audit --no-fund --cache D:/dev/npm-cache`, 3패키지, 신규 의존성 0).
+- **판정: `PASS`** — 1차 차단 발견 1~4 모두 해소, 회귀 없음. Phase 2 종료 R32와 D-014 공식 점검선 1(최소 흐름 이름 → 상황 → 장면 → 편지 → 안전 경로)의 로컬 검증 조건을 충족한다. 단 아래 잔여 NOT RUN은 점검선 1 통과로 해소되지 않는다.
+
+### 직접 실행 결과
+
+| 항목 | 재현 명령 / 방법 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| 경계 파일 무변경 | `git diff --stat 1847c06 76ffc19 -- index.html supabase/ docs/archive/v1/ .github/ frontend/tests/e2e/package.json frontend/tests/e2e/package-lock.json` | **PASS** | 출력 0줄(`298adef..76ffc19` 범위도 같은 경로 0줄) |
+| diff 위생 | `git diff --check 298adef 76ffc19` | **PASS** | exit 0 |
+| QA21 | `node frontend/tests/qa21Checker.mjs` | **PASS** | exit 0. 700건(루틴 381 + 샘플/캐릭터 33 + 소스 286), `temporaryCount: 0`, 적용 예외 `A13`(`E02`)·`A11`(`E01`) 2건뿐, failures 0·warnings 0 |
+| 단위·통합 | `node --test frontend/tests/*.test.mjs` | **PASS** | **51/51**, 실패 0 |
+| Playwright E2E 전체 | `cd frontend/tests/e2e; CI=1 node node_modules/@playwright/test/cli.js test --reporter=line` | **PASS** | **110/110 passed (1.9m)**, desktop + Pixel 7, 워커 3, `retries: 0`, exit 0 |
+| 수동 확인 HTML 4종 | `E2E_PORT=4291 node frontend/tests/e2e/server.mjs`(이 세션에서 기동·종료) + 독립 스크립트로 Chrome에서 각 페이지 `document.title === "DONE"` 대기 후 `#out` 판독(`narrow-check`는 320×568 창) | **4/4 PASS** | `browser-check` PASS 28줄, `character-check` 38줄, `narrow-check` 3줄(390·360·320px, `S07` 2/2 포함), `onboarding-cabin-check` 36줄. 모두 `RESULT: PASS (실패 0건)`, 페이지 오류 0, 종료 후 `gureum_v2_*` 잔존 0. `29e152e` 이후 콘텐츠 문구 수정(사용자 결정 반영분)이 들어간 트리에서 실행했으므로 수정 세션의 NOT RUN(문구 수정 후 수동 HTML 미재실행)도 이것으로 해소 |
+| 임시 ID 잔존 | `grep -rn "temp-1\|-temp\|emo-medium\|sit-career\|start-sample\|medium" frontend/src frontend/tests/manual` | **PASS** | 0건 |
+
+### 1차 차단 발견별 재대조
+
+| 1차 발견 | 판정 | 독립 확인 근거 |
+| --- | --- | --- |
+| 1 `S08` 안내 문구가 D-025 영속 저장과 모순 | **해소** | 독립 Chrome(1280×800·320×568·390×844)에서 실제 루틴 완주 후 `S08` `[data-role="mailbox-notice"]` = `"편지와 다음 날 답장은 이 기기에만 보관돼요. 서버로 보내지 않고, 설정에서 언제든 모두 지울 수 있어요."`(14.72px). 새로고침 후에도 같은 문구와 `해냈어 · 2026-12-22` 기록 유지. `S10` 안내(`저장된 이름, 편지, 답장, 기록이 모두 지워져요`)·SECURITY 기기 내 저장 정책과 모순 없음. 구 문구(`이번 방문 동안`·`준비하고 있어요`)는 소스 0건. 회귀 검사: 구 문구를 되돌려 주입하면 `mailbox-replies.spec.mjs`가 `Expected substring: "이 기기에만 보관"`으로 FAIL |
+| 2 `S10` 삭제 직후 `reducedMotion`·전역 바 잔류 | **해소** | 독립 Chrome에서 S01 이름 기억 → 루틴 완주 → 다음 날 답장 열람·`[해냈어]` → 모션 토글·소리 켬으로 **`gureum_v2_*` 6키 전부 + v1 키** 상태를 만든 뒤 `[정말 지우기]`. **새로고침 전 즉시:** 키는 `["call_your_name_guestbook_v1"]`만(값 보존), `#motion-toggle-btn` `aria-pressed`·`aria-label`, `html[data-reduced-motion]`, `#sound-toggle-btn`(`false`/`소리 꺼짐`)이 OS 기본값으로 복원. OS 모션 보통(1280·320: `reducedMotion: true` 저장 → 삭제 직후 `false`/`모션 보통`)과 **OS 모션 줄임 에뮬레이션**(390: `reducedMotion: false` 저장 → 삭제 직후 `true`/`모션 줄임`) 둘 다 PASS. 같은 탭에서 S01을 계속 진행해도 `gureum_v2_prefs`·`userName` 재생성 없음, 새로고침 후 상태 일치, 페이지 오류·외부 요청 0. 코드 대조: `placeholderScreen.js`가 `clearAll()` 뒤 `audio.setEnabled(false)`·`stopAll()`·`soundEnabled: false`·`reducedMotion: defaults.reducedMotion`을 설정하고, `main.js` `state.subscribe`가 값 변화 시 `syncGlobalControls()` 호출(삭제 시 `savePrefs` 미호출이라 키 재생성 없음). 결함 주입: ⓐ `reducedMotion` 복원 제거 → 단위 2건 FAIL + E2E `Expected "false" / Received "true"` FAIL, ⓑ `main.js` 구독 동기화 무력화 → 단위 2건 FAIL + E2E 같은 단계 FAIL |
+| 3 수동 확인 HTML 4종 FAIL·임시 ID 잔존 | **해소** | 위 표 4/4 PASS, 임시 ID 0건. 갱신 diff를 읽어 검사 완화 여부를 확인: 기대값을 D-024 인사말·`line-1~4`·`emotion-choice`·`S07` 2화면(`letter-next`·`letter-enc`)으로 바꾸고, "저장 키는 `firstVisitDone`만" 검사를 D-025 허용 키 검사 + 이름 미기억 시 `userName` 부재 검사로 대체했으며, `S10` 취소·확정 삭제 검사를 추가했다(삭제된 검사 없음) |
+| 4(a) RIGHTS 미등록 | **해소** | [RIGHTS §1](../assets/RIGHTS.md#1-그래픽)에 `DELIVERY_LETTER_SVG` 행(자체, `letterFarewell.js`, 둥근 봉투·접힘선·하트 봉인)이 있고 소스(`letterFarewell.js:10-16`, path 3개·외부 참조 없음)와 일치. 1행은 `별둥·버몽·잎콩(구 가칭 …)`으로 정리. `frontend/src`의 `<svg`는 `characterSvg.js`·`svgDom.js`·`uiIcons.js`·`letterFarewell.js`뿐이며 모두 §1에 등록됨. 외부 URL·`@import`·이미지 참조 0건 |
+| 4(b) SCENARIO ↔ `routineContent.js` 불일치 | **해소** | 독립 스크립트(`collectRoutineContentTexts()` 381건을 `SCENARIO.md` 본문과 공백 정규화 후 부분 문자열 대조): **330건 정확 일치, 미일치 51건은 전부 상단 배지 `이야기 · {축 이름}`**(6종)이며 SCENARIO 373행에 패턴으로 명시됨. 배지 외 미일치 0건. 이모지는 `🌙2·🌿1·☕4·✨4·💛5·💌4`로 허용 6종 밖 0건, L209 구 "이모지 미사용" 규칙은 D-026 개정 문구로 교체됨, `🐾`는 코드·DECISIONS·CHARACTERS·RIGHTS에서 제외로 일치 |
+| 4(c) QA06·QA21 사람 점검표 | **해소(조건 기재)** | 아래 수정 절의 점검표가 D-024 + D-026 최종본(6축×12장면·편지·답장·배웅)을 대상으로 PLANNING_V2 §4.4 항목별 판정·근거·관찰을 남겼고, 점검 주체가 구현 에이전트라는 한계를 스스로 명시했다. 표본 대조: 이행 확인·의무형·`잘될 거야`·`완료율`·`오지 못한` 패턴 0건(`꼭` 3건은 `꼭 필요한`(주석)·`꼭꼭 담아서`·`꼭 챙겨 뒀어`로 의무형 아님), 관찰 반영 3건(`ltr.emo.2` `라고`, `enc.light.3` `될 수 있어`, `reply.body.1`)이 코드·SCENARIO에 같은 문자열로 들어감. PRD QA21의 "사람이 읽는 점검표(SCENARIO)"는 SCENARIO §7 자체 점검 + 이 표로 충족 |
+
+### 비차단 관찰 (판정에 영향 없음, 후속 정리 권장)
+
+1. 관찰 반영 문구 3건(`ltr.emo.2`·`enc.light.3`·`reply.body.1`)과 배웅 `사랑해 💛`·맺음 `잊지 않고 기억할게` 유지의 **사용자 결정 근거는 이 문서(구현 세션 기록)에만 있다.** D-026 승인 범위의 문구 다듬기라 DECISIONS 기록 대상은 아니라고 보지만, 검수자는 사용자 승인 자체를 독립 확인하지 못했다(기록 의존).
+2. 상단 요약 표 "R32 1차 REVISE 수정 … 후 로컬 재검증" 행의 비고에 `미커밋`이 남아 있다(실제로는 `29e152e`로 커밋됨, 아래 수정 절 본문은 갱신됨). 구현 세션이 닫을 때 정리.
+3. SCENARIO·`routineContent.js` `reply.body.3`의 `힘 들면`은 표준 띄어쓰기로 `힘들면`이 맞다(두 문서가 같은 문자열이라 SCN-01 불일치는 아님). 다음 문구 다듬기(V2-P0-05 후속)에서 사용자 확인.
+4. `frontend/tests/manual/*.html`은 종료 시 같은 출처의 `gureum_v2_*` 키를 모두 지운다. 로컬 테스트 서버 출처에서만 실행하도록 이미 안내되어 있어 영향은 없으나, 운영 주소에서 열지 않는다는 점은 OPERATIONS의 `frontend/tests/` 공개 노출 결정(미결)과 함께 보면 된다.
+
+### 구현 세션의 종료 처리에 필요한 근거와 잔여 NOT RUN
+
+- **근거:** 이 절(R32 2차 PASS, 대상 `76ffc19`)과 1차 절(`298adef`)의 안전 경로·미전송·날짜 경계·6축×12장면 320px PASS(대상 코드 변경 없는 범위라 재사용). 이를 근거로 구현 세션이 `CURRENT_STATE.md`·`active.md`·`archive/v2/phase-02.md`에 Phase 2 종료와 D-014 공식 점검선 1 통과를 기록할 수 있다. 이 검수 세션은 그 문서들을 수정하지 않았다.
+- **원격 반영 전 조건:** 대상 커밋은 **미푸시**다. push 전 R13 비밀값 검사, PR의 필수 검사 `secret-scan`·`frontend-tests`(D-022) 통과를 확인해야 한다. 머지 후 코드가 `76ffc19`와 다르면 그 차이만 재대조한다.
+- **NOT RUN(이번 검수 기준):** GitHub Actions CI(미푸시), `S09` `tel:` 링크 실기기 발신, 개발자 도구 Network 탭 수동 확인(대신 Playwright·독립 스크립트의 요청 기록으로 외부 요청 0 확인), Safari·Firefox·실기기·스크린리더·실제 OS 모션 줄임 설정(Playwright `reducedMotion` 에뮬레이션만 확인), 운영 배포 및 배포 후 스모크·v1 응답 불변 확인, 수동 HTML의 사람 육안 확인(자동 판독만).
 
 ## V2 Phase 2 종료·점검선 1 독립 검수 (R32, 1차, 2026-12-21) — REVISE
 
