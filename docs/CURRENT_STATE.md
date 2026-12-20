@@ -4,7 +4,7 @@
 
 ## 대상 버전·Phase
 
-- **V2 Phase 2 종료 · D-014 공식 점검선 1 통과(2026-12-21)** — 종료 독립 검수(R32) 1차 REVISE(대상 `298adef`) → 수정 `V2-P2-06`(`29e152e` / 문서 `76ffc19`) → **2차 PASS**(대상 `76ffc19`, 근거 [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-종료점검선-1-독립-재검수-r32-2차-2026-12-21--pass), 상세 [phase-02.md](archive/v2/phase-02.md)). 완료 `V2-P2-01~06`, `V2-P0-05·06(실기기 tel: 잔여)·09·10·15·27`. 원격 push·PR 머지·운영 배포 전(미푸시).
+- **V2 Phase 2 종료 · D-014 공식 점검선 1 통과(2026-12-21)** — 종료 독립 검수(R32) 1차 REVISE(대상 `298adef`) → 수정 `V2-P2-06`(`29e152e` / 문서 `76ffc19`) → **2차 PASS**(대상 `76ffc19`, 근거 [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-종료점검선-1-독립-재검수-r32-2차-2026-12-21--pass), 상세 [phase-02.md](archive/v2/phase-02.md)). **PR #28 머지(`ca1516b`)·CI·V2/v1 운영 배포·iOS Safari 실기기(`tel:`·효과음·플레이) 확인 완료**([TEST_REPORT](testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass)). 완료 `V2-P2-01~06`, `V2-P0-05·06·09·10·15·27`.
 - **V2 Phase 1 종료(2026-12-20)**: Phase 종료 독립 검수(R32) 1차·2차 REVISE → 3차 **PASS**(대상 `3eba924`, PR #25, [TEST_REPORT](testing/TEST_REPORT.md#v2-p1-12-독립-재검수-r32-3차-2026-12-20--pass)). 완료 V2-P1-01·03·04·05·06·07·09·10·11·12, 이관 V2-P1-02(잔여분)·08. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - [D-023](DECISIONS.md)에 따라 V2 Phase 5는 기술·운영 검증과 R32 PASS로 완료한다. V3는 V2 기술 완료 후 Phase 0 범위를 승인받아 합성 입력 기반 문구 비교부터 진행한다. 지인 테스트는 최종 검증 빌드의 선택 후속 검증이다.
@@ -14,11 +14,12 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | **Phase 2 종료 · 점검선 1 통과**(2026-12-21, R32 2차 PASS 대상 `76ffc19`, 미푸시). Phase 0·1·2 독립 검수 PASS. 다음: 일정 검토·Phase 3 선행 조사(`V2-P0-19·20·26`) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**(2026-12-21, CI·V2/v1 운영·iOS Safari 확인 PASS). Phase 0·1·2 독립 검수 PASS. 다음: Phase 3 선행 조사(`V2-P0-19·20·26`) 및 `V2-P1-08` 환경변수 마무리 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
 
+- 2026-12-21 **PR #28 머지(`ca1516b`) 후 CI·운영 배포·v1 불변·iOS Safari 실기기 확인 PASS:** PR #28·`main` push CI(`50672911127`) `secret-scan`·`frontend-tests` SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 핵심 6파일 HTTP 200·완전 일치, v1 `200`/`99,913B`/SHA-256 일치, 사용자 iOS Safari 실기기(효과음·플레이·`S09 도움받을 곳` `tel:` 발신 창) 확인 완료. PR #28 체크리스트 `[x]` 반영. D 드라이브는 **NTFS 931.5GB(여유 885.9GB)** 교체·`npm` 캐시(`D:\dev\npm-cache`) 확인(`FNM_DIR`·`GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH`·Docker 디스크 이미지 위치는 잔여 확인). 상세: [TEST_REPORT](testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass).
 - 2026-12-21 **V2 Phase 2 종료 · D-014 공식 점검선 1 통과(R32 2차 PASS):** 검수 브랜치 `MyungjuKim0524/phase2-2nd-dev-check`의 `6f813a6`을 `240c744`로 반영. 대상 `76ffc19`(제품·테스트 변경 `29e152e`, 비교 기준 `298adef`). 1차 차단 4건 해소·회귀 없음. 검수자 직접 재실행: `qa21Checker` **700건**(예외 `E01·E02`만, 실패 0), `node --test` **51/51**, Playwright E2E **110/110**(`CI=1`, 재시도 0), 수동 HTML **4/4** PASS, 경계 파일 diff 0줄, 독립 결함 주입 3종 검출. 근거: [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-종료점검선-1-독립-재검수-r32-2차-2026-12-21--pass). 미해결·`NOT RUN`은 아래 절 유지.
 - 2026-12-21 **Phase 2 R32 1차 REVISE 수정(`V2-P2-06`, L2, 로컬 검증, 커밋 `29e152e`):** 1차 R32(대상 `298adef`) REVISE 차단 4건(`S08` 안내 문구 D-025 정합화, `S10` 삭제 직후 모션·소리·전역 바 즉시 초기화, 수동 확인 HTML 4종 복구, RIGHTS·SCENARIO·QA06/QA21 사람 점검표 동기화)과 비차단 정리를 수정했다. 로컬 재검증: QA21 700건(`E01·E02`만·A0·B0), 단위 **51/51**, E2E **110/110**(재시도 0), 수동 HTML **4/4** PASS. *(이후 R32 2차 PASS로 종료 — 위 항목 참조)*([TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-r32-1차-revise-수정-및-재검증-l2-2026-12-21), [active.md](tasks/active.md#2-v2-phase-2-종료-2026-12-21--d-014-공식-점검선-1-통과)).
 - 2026-12-21 **V2-P2-05 `D-026` 실제 화면 피드백 반영 및 `S07` 후속 보완(L2, 로컬 검증):** 공감 우선 중간 톤·따뜻한 기본 이모지 소수(`💛`, `☕`, `🌿`, `✨`, `💌`, `🐾`, `🌙` — 금지 이모지 차단·`S09`/위기 문장 미사용), 부적절 선택지 교체(`ahead.interview` `설레`→`조마조마해`, `ahead.firstTime` `설레`→`막막해`, `exhausted.tears` `무감각해`→`버거워`, `career.leftBehind` `막연해`→`초조해`, `talk.alone` 한 걸음→`warmDrink`), 구도별 캐릭터 확대(단독 `204~220px`/320px `162px`, 3마리 `112~128px`, 오두막 `138~150px`), `S07` **`오늘의 편지 1/2`(`letter`) → `2/2`(`letter-enc`) 2화면 분리** + **따뜻하고 말똥한 표정(`comfort`, `smile: false`)** + **클로즈업 트리오(`.character-stage--close-trio`: `118/146/168px`, `버몽` 중앙 전진)** + **`잎콩` 중앙·자체 SVG 편지지·방방 뛰기/꼬리 살랑 배웅**(`reducedMotion` 정지), `S03` A안 시각적 분리(상시 노출 유지). '같이 하기' 단계는 Phase 4 backlog 등록. 검증: `QA21` **700건** PASS(`E01·E02`만 적용, A0·B0), `node --test` **48/48 PASS**, Playwright E2E **110/110 PASS**(1.6m, 재시도 0). 상세: [TEST_REPORT](testing/TEST_REPORT.md#v2-p2-05-d-026-실제-화면-피드백-반영-l2-2026-12-21).
@@ -71,12 +72,10 @@
 
 1. **V2 일정 첫 추정([D-019](DECISIONS.md), Phase 2~5):** `V2-start` 정합화 기준 21~39일(기준 30일, [active §4](tasks/active.md#4-v2-일정-첫-추정-2026-12-21))이 작성돼 있다. Phase 2 실적과 대조해 필요 시 갱신한다.
 2. **Phase 3 선행 조사([D-019](DECISIONS.md) (C)):** `V2-P0-19`(Web Push 지원 범위) · `V2-P0-20`(무료 백엔드 호스팅 선택 `[사용자]`) · `V2-P0-26`(발송 엔진 부하 측정 계획 `[사용자]` 도구 승인). **Phase 3 구현은 점검선 1 공식 통과(`240c744`, R32 2차 PASS) 및 선행 조사·승인 완료 후에만 시작**한다.
-3. **원격 반영·머지 후 확인 계획(사용자 승인 완료, 2026-12-21):**
-   - `MyungjuKim0524/phase2-2nd-dev` push 및 `main` 대상 PR 생성 진행.
-   - PR에서 필수 검사 `secret-scan`과 `frontend-tests`([D-022](DECISIONS.md)) 통과를 확인한다.
-   - 머지된 코드가 `76ffc19`와 다르면 그 차이만 검수자에게 다시 대조를 맡긴다.
-   - 문구 승인 재확인·수동 확인 완료(2026-12-21). 후속 문구 수정(`reply.body.3` `힘 들면`→`힘들면`, `S07` `ltr.close.banjjak.1` `— 별둥` 제거)은 머지 후 Phase 4에서 함께 반영([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
-4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
+3. **원격 반영·머지 후 확인 완료(2026-12-21, PR #28 `ca1516b`):**
+   - 필수 검사 `secret-scan`·`frontend-tests`([D-022](DECISIONS.md)) PR·`main` push 모두 SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 6/6 일치, v1 SHA-256 일치, iOS Safari 실기기(효과음·플레이·`S09` `tel:` 발신 창) 확인 완료.
+   - 후속 문구 수정(`reply.body.3` `힘 들면`→`힘들면`, `S07` `ltr.close.banjjak.1` `— 별둥` 제거)은 Phase 4에서 함께 반영([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
+4. [V2-P1-08](tasks/active.md) D 드라이브 환경변수 마무리(`FNM_DIR`, `GRADLE_USER_HOME`, `PLAYWRIGHT_BROWSERS_PATH`, Docker 디스크 이미지 위치 확인) `[사용자]` (D 드라이브 NTFS 1TB 교체 완료)
 
 Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 1: [archive/v2/phase-01.md](archive/v2/phase-01.md), Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)). 읽는 순서는 AGENTS.md 3.3.
 
@@ -86,13 +85,10 @@ Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 
 
 ## 미해결 위험
 
-- **Phase 2 R32 2차 검수 잔여 `NOT RUN` (2026-12-21, [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-종료점검선-1-독립-재검수-r32-2차-2026-12-21--pass)):** 아래 항목은 점검선 1 로컬 검증 통과로 해소되지 않으며 미실행(`NOT RUN`) 상태로 유지한다.
-  - GitHub Actions CI (PR 생성 후 확인)
-  - `S09` `tel:` 링크 실기기 발신 확인
+- **Phase 2 머지 후 잔여 `NOT RUN` (2026-12-21, [TEST_REPORT](testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass)):**
+  - *(해소 2026-12-21: PR·`main` push CI SUCCESS, 운영 배포 V2 6/6·v1 불변, `S09` `tel:` 발신 창·효과음·플레이 iOS Safari 실기기 확인, 수동 확인·`S07 2/2` 육안 확인)*
   - 개발자 도구 Network 탭 수동 확인(Playwright·독립 스크립트 요청 기록으로 외부 요청 0 확인은 완료)
-  - Safari·Firefox·실기기·스크린리더·실제 OS 모션 줄임 설정(Playwright `reducedMotion` 에뮬레이션만 확인)
-  - 운영 배포·배포 후 스모크·v1 응답 불변 확인
-  - *(해소 2026-12-21: 사용자가 수동 확인 완료 및 `S07` `오늘의 편지 2/2` 화면 육안 확인)*
+  - Android 실기기·Firefox·스크린리더(VoiceOver/TalkBack)·실제 OS 모션 줄임 설정(Playwright `reducedMotion` 에뮬레이션만 확인), iOS Safari 320~390px 실측
 - **Phase 2 R32 2차 검수 비차단 관찰 (처리·후속 현황, 2026-12-21):**
   - **(a) 해소 — 문구 승인 재확인 완료 (2026-12-21 사용자 직접 승인):** 관찰 반영 문구 3건(`ltr.emo.2`, `enc.light.3`, `reply.body.1`) 수정과 배웅 `사랑해 💛`·맺음 `잊지 않고 기억할게` 유지를 사용자가 재승인했다([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
   - **(b) Phase 4 문구 다듬기 이관:** ① `reply.body.3` `힘 들면` → `힘들면` ② `S07` 합동 발화 구도의 `ltr.close.banjjak.1` `"— 별둥"` 제거(다른 `ltr.close.*` 서명도 함께 점검). `76ffc19` 코드 동결 유지를 위해 머지 후 Phase 4에서 함께 반영한다([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
@@ -101,7 +97,7 @@ Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 
 - v1 캐릭터·제목이 실제 아티스트를 참조함. V2 화면·자산에 연상 요소가 남지 않도록 Phase 0 점검 필요 (D-004)
 - 부하 측정 결과는 로컬 합성 데이터 기준이며 운영 규모 성과가 아님. 측정 전이라 목표 수치 없음 (NFR-09)
 - 표현 금지 자동 검사(QA21): 2026-12-21(`V2-P2-05` `S07` 보완 포함, [D-024](DECISIONS.md)~[D-026](DECISIONS.md) 반영) `frontend/src`·`routineContent.js` **700건 PASS**(승인 예외 **`E01·E02`만 적용**, 허용 이모지 외 0건, A0·B0). 친구들의 이야기(`V2-P0-25`)·알림 문구 및 최종 출시 전 사람 점검표는 **NOT RUN**
-- 현재 D 드라이브는 USB 이동식 exFAT 디스크(238GB, 여유 약 15GB)라 Docker/WSL 데이터를 둘 수 없고 연결이 끊기면 저장소가 사라진다. NTFS 내장 SSD로 교체된 뒤 Docker·PostgreSQL·Gradle을 D로 설정 ([D-017](DECISIONS.md))
+- 해소(2026-12-21, `V2-P1-08` 디스크 교체): D 드라이브가 **NTFS 931.5GB(여유 885.9GB)**로 교체 완료되었고 `npm` 캐시는 `D:\dev\npm-cache`다. *(남은 환경변수: `FNM_DIR`=`C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정, Docker 디스크 이미지 위치 미확인 — Phase 3 도구 사용 전 확인 필요)*
 - `FNM_DIR`이 `C:\dev\fnm`을 가리키고 `D:\dev\fnm`도 있어 불일치 (V2-P1-08)
 - 알림(F16)은 예약 발송이 가능한 무료 백엔드가 필요하며, iOS Web Push는 홈 화면 추가 등 플랫폼 제약이 있음. 확인 전 (V2-P0-19·20)
 - PLANNING_V2 부록 A의 수치는 언론 보도 기준이며 원문 대조 전 (V2-P0-04)
