@@ -2,7 +2,7 @@
 <!--
   V2-P1-03 좁은 화면 가로 넘침 확인 (의존성 없음).
   headless Chrome은 창 너비에 최소값(약 512px)이 있어서, 실제 390·360·320px 레이아웃은
-  iframe 안에서 측정한다. 홈(S02)과 이야기 화면(선택지) 두 곳을 본다.
+  iframe 안에서 측정한다. 홈(S02), 감정 선택지 장면(S04), 오늘의 편지 1/2·2/2(S07) 네 곳을 본다(D-026).
 
   실행 (저장소 루트에서):
     python -I -m http.server 8080 --bind 127.0.0.1 --directory frontend
@@ -32,22 +32,31 @@ async function measure(width) {
   await wait(300);
   const win = f.contentWindow, d = win.document;
   const home = { inner: win.innerWidth, scroll: d.documentElement.scrollWidth, over: overflowing(win) };
-  d.querySelector('[data-action="start-sample"]').click(); await wait(40);
-  d.querySelector('[data-action="next"]').click(); await wait(40);
-  d.querySelector('[data-action="next"]').click(); await wait(80); // 선택지 화면
-  const scene = { scroll: d.documentElement.scrollWidth, over: overflowing(win) };
+  d.querySelector('[data-action="start-routine"]').click(); await wait(40);
+  const clickIn = async (sel, ms) => { const el = d.querySelector(sel); if (!el) throw new Error('missing: ' + sel); el.click(); await wait(ms || 40); };
+  const snap = () => ({ scroll: d.documentElement.scrollWidth, over: overflowing(win) });
+  await clickIn('[data-situation-id="scene.career.myPath"]');
+  for (let i = 0; i < 4; i += 1) await clickIn('[data-action="next"]', i === 3 ? 80 : 40); // 감정 선택지 화면(emotion-choice)
+  const scene = snap();
+  await clickIn('[data-choice-id="pick-emo.makmak"]'); // S05
+  await clickIn('[data-action="next"]'); // S06
+  await clickIn('[data-step-id="step.writeOne"]');
+  await clickIn('[data-action="step-now"]', 80); // S07 편지 1/2
+  const letter1 = snap();
+  await clickIn('[data-action="letter-next"]', 80); // S07 편지 2/2
+  const letter2 = snap();
   f.remove();
-  const ok = home.inner === width && home.scroll <= home.inner && home.over.length === 0 && scene.scroll <= home.inner && scene.over.length === 0;
+  const fits = (m) => m.scroll <= home.inner && m.over.length === 0;
+  const ok = home.inner === width && home.scroll <= home.inner && home.over.length === 0 && fits(scene) && fits(letter1) && fits(letter2);
   if (!ok) failed += 1;
-  rows.push((ok ? 'PASS ' : 'FAIL ') + width + 'px  home(scroll=' + home.scroll + ', overflow=' + JSON.stringify(home.over) + ')  scene(scroll=' + scene.scroll + ', overflow=' + JSON.stringify(scene.over) + ')');
+  rows.push((ok ? 'PASS ' : 'FAIL ') + width + 'px  home(scroll=' + home.scroll + ', overflow=' + JSON.stringify(home.over) + ')  scene(scroll=' + scene.scroll + ', overflow=' + JSON.stringify(scene.over) + ')  S07-1/2(scroll=' + letter1.scroll + ', overflow=' + JSON.stringify(letter1.over) + ')  S07-2/2(scroll=' + letter2.scroll + ', overflow=' + JSON.stringify(letter2.over) + ')');
 }
 
 (async () => {
   localStorage.setItem('gureum_v2_firstVisitDone', 'true'); // V2-P1-05 이후 앱은 첫 방문 시 S01에서 시작하므로 재방문 상태로 맞춘다
   try { for (const w of widths) { await measure(w); } }
   catch (e) { failed += 1; rows.push('FAIL 측정 중 예외: ' + e.message); }
-  localStorage.removeItem('gureum_v2_userName');
-  localStorage.removeItem('gureum_v2_firstVisitDone');
+  for (const k of Object.keys(localStorage)) { if (k.startsWith('gureum_v2_')) localStorage.removeItem(k); }
   rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
   document.getElementById('out').textContent = rows.join('\n');
   document.title = 'DONE';

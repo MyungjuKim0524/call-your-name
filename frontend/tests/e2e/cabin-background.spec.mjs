@@ -114,8 +114,11 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
       fireplaceClickThrough: true,
     });
 
-    await page.locator('[data-action="start-sample"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    await page.locator('[data-action="start-routine"]').click();
+    await expect(screen(page, "S03")).toBeVisible();
+    await checkStage("S03");
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await expect(screen(page, "S04")).toBeVisible();
     await checkStage("장면");
   });
 
@@ -138,7 +141,7 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
     // S02에서는 역할 칩을 숨기고 aria-label에만 유지한다 (L07)
     expect(await page.locator(".cabin-home .character-role").count()).toBe(0);
     const firstCardLabel = await page.locator(".cabin-home .character-card").first().getAttribute("aria-label");
-    expect(firstCardLabel).toContain("반짝이");
+    expect(firstCardLabel).toContain("별둥");
     expect(firstCardLabel).toContain("응원");
 
     // 주 버튼 배경이 흰색에 덮이지 않음
@@ -154,6 +157,7 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
     await page.locator("#settings-nav-btn").click();
     await expect(screen(page, "S10")).toBeVisible();
     await page.locator('[data-action="clear-device-data"]').click();
+    await page.locator('[data-action="confirm-clear-device-data"]').click();
     await expect(screen(page, "S01")).toBeVisible();
     await page.locator("#s01-name-input").fill("민지");
     await page.locator('[data-action="next-step"]').click();
@@ -181,8 +185,8 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
     expect(await cloudAnimation(page)).toBe("none");
 
     // 장면 화면의 난로도 모션 줄임에서 멈춘다
-    await page.locator('[data-action="start-sample"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    await page.locator('[data-action="start-routine"]').click();
+    await expect(screen(page, "S03")).toBeVisible();
     expect(await stagePseudoAnimation(page)).toBe("none");
     await page.locator('[data-action="abort"]').click();
 
@@ -206,13 +210,18 @@ test.describe("오두막 배경 (V2-P1-09·V2-P1-11)", () => {
     test(`${width}px에서 장면 화면도 가로로 넘치지 않고 무대가 캐릭터를 모두 담는다`, async ({ page, pageErrors }) => {
       await page.setViewportSize({ width, height: 900 });
       await startAsReturningVisitor(page);
-      await page.locator('[data-action="start-sample"]').click();
-      await expect(screen(page, "S04-sample")).toBeVisible();
+      await page.locator('[data-action="start-routine"]').click();
+      await expect(screen(page, "S03")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "고민 고르기").toBeLessThanOrEqual(width);
+      await page.locator('[data-situation-id="scene.career.myPath"]').click();
+      await expect(screen(page, "S04")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth), "장면").toBeLessThanOrEqual(width);
       await page.locator('[data-action="next"]').click();
       await page.locator('[data-action="next"]').click();
-      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "worry-choice");
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), "고민 고르기").toBeLessThanOrEqual(width);
+      await page.locator('[data-action="next"]').click();
+      await page.locator('[data-action="next"]').click();
+      await expect(screen(page, "S04")).toHaveAttribute("data-node-id", "emotion-choice");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), "마음 고르기").toBeLessThanOrEqual(width);
       const homeButton = await page.locator('[data-action="abort"]').boundingBox();
       expect(homeButton.x + homeButton.width, "오두막으로 버튼의 오른쪽 끝").toBeLessThanOrEqual(width);
 

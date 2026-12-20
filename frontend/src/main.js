@@ -2,20 +2,29 @@ import { AppState, DEFAULT_USER_NAME } from "./core/state.js";
 import { NavigationController } from "./core/navigation.js";
 import { AudioManager } from "./audio/audioManager.js";
 import { LocalStore, STORAGE_KEYS } from "./storage/localStore.js";
-import { SAMPLE_SCENARIO_A } from "./content/sampleScenario.js";
+import { loadPrefs, loadRoutineRecords, savePrefs, saveRoutineRecords } from "./storage/routineMemoryStore.js";
+import { ROUTINE_CONTENT } from "./content/routineContent.js";
 import { createUiIcon } from "./content/uiIcons.js";
 import { createFirstVisitScreen } from "./features/firstVisit.js";
 import { createCabinHomeScreen } from "./features/cabinHome.js";
+import { createWorryChoiceScreen } from "./features/worryChoice.js";
 import { createScenePlayerScreen } from "./features/scenePlayer.js";
+import { createReliefStepScreen } from "./features/routineRelief.js";
+import { createOneStepScreen } from "./features/oneStep.js";
+import { createLetterFarewellScreen } from "./features/letterFarewell.js";
+import { createMailboxScreen } from "./features/mailbox.js";
 import { createSafetyGuideScreen } from "./features/safetyGuide.js";
 import { createPlaceholderScreen } from "./features/placeholderScreen.js";
 
 /**
- * 구름에 기대 V2 프론트엔드 진입점 (V2-P1-03 · V2-P1-04 · V2-P1-05).
+ * 구름에 기대 V2 프론트엔드 진입점 (V2-P1-03~05 · V2-P2-01).
  *
  * - 기기에 첫 방문 완료 표시(gureum_v2_firstVisitDone)가 없으면 S01, 있으면 S02에서 시작한다.
  * - 이름(gureum_v2_userName)은 사용자가 기억을 선택한 경우에만 기기 저장소에서 불러온다.
- * - 전역 바의 소리·모션·안전 안내(S09)는 모든 화면에서 유지된다.
+ * - V2-P0-15 확정(D-025): 이름(선택)·첫 방문 표시·편지·답장·활동 요약·모션 설정 6종만
+ *   `gureum_v2_` 접두사로 기기 내 localStorage에 저장하며 서버로 전송하지 않는다.
+ * - `soundEnabled`는 자동 재생 제한(COMMON-01) 준수를 위해 매 방문 꺼짐으로 시작한다.
+ * - 전역 바의 소리·모션·도움받을 곳(S09)은 모든 화면에서 유지된다.
  */
 export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
   const doc = root.ownerDocument || env.document;
@@ -28,6 +37,10 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
   const savedName = store.get(STORAGE_KEYS.USER_NAME, null);
   const hasSavedName = typeof savedName === "string" && savedName.trim().length > 0;
   const firstVisitDone = store.get(STORAGE_KEYS.FIRST_VISIT_DONE, false) === true;
+  const initialMemoryRecords = loadRoutineRecords(store);
+  const savedPrefs = loadPrefs(store);
+  const initialReducedMotion =
+    typeof savedPrefs.reducedMotion === "boolean" ? savedPrefs.reducedMotion : prefersReducedMotion;
 
   const audio = new AudioManager(env);
   const state = new AppState({
@@ -35,10 +48,20 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
     rememberName: hasSavedName,
     firstVisitDone,
     soundEnabled: false,
-    reducedMotion: prefersReducedMotion,
+    reducedMotion: initialReducedMotion,
+    memoryRecords: initialMemoryRecords,
   });
 
-  // 전역 헤더 컨트롤 (S02 전용 설정 / 소리 / 모션 감소 / 안전 안내)
+  // memoryRecords가 변경될 때마다 LocalStore에 영속 동기화(V2-P0-15, 빈 초기 상태면 키 제거)
+  let lastPersistedRecords = initialMemoryRecords;
+  const unsubscribeRecords = state.subscribe((next) => {
+    if (next.memoryRecords !== lastPersistedRecords) {
+      lastPersistedRecords = next.memoryRecords;
+      saveRoutineRecords(store, next.memoryRecords);
+    }
+  });
+
+  // 전역 헤더 컨트롤 (S02 전용 설정 / 소리 / 모션 감소 / 도움받을 곳)
   const settingsBtn = typeof doc.getElementById === "function" ? doc.getElementById("settings-nav-btn") : null;
   const soundBtn = typeof doc.getElementById === "function" ? doc.getElementById("sound-toggle-btn") : null;
   const motionBtn = typeof doc.getElementById === "function" ? doc.getElementById("motion-toggle-btn") : null;
@@ -86,7 +109,9 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
   };
 
   const onMotionClick = () => {
-    state.set({ reducedMotion: !state.get("reducedMotion") });
+    const nextReduced = !state.get("reducedMotion");
+    state.set({ reducedMotion: nextReduced });
+    savePrefs(store, { reducedMotion: nextReduced });
     syncGlobalControls();
   };
 
@@ -99,40 +124,44 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
 
   syncGlobalControls();
 
+  // 화면 코드가 state의 소리·모션 값을 바꾸면(예: S10 전체 삭제) 전역 바를 즉시 동기화한다.
+  let syncedSound = state.get("soundEnabled");
+  let syncedMotion = state.get("reducedMotion");
+  const unsubscribeControls = state.subscribe((next) => {
+    if (next.soundEnabled !== syncedSound || next.reducedMotion !== syncedMotion) {
+      syncedSound = next.soundEnabled;
+      syncedMotion = next.reducedMotion;
+      syncGlobalControls();
+    }
+  });
+
   const navigation = new NavigationController({
     container: root,
     screens: {
       S01: createFirstVisitScreen(),
       S02: createCabinHomeScreen(),
-      "S04-sample": createScenePlayerScreen(SAMPLE_SCENARIO_A),
-      S05: createPlaceholderScreen({
-        screenId: "S05",
-        badge: "잠시 쉬어가기",
-        title: "그냥 쉬러 왔어",
-        description: "마음이 복잡할 때 잠시 숨을 고를 수 있는 쉬어가기 공간을 준비하고 있어요.",
-      }),
-      S08: createPlaceholderScreen({
-        screenId: "S08",
-        badge: "우편함",
-        title: "우편함",
-        description: "친구들이 남긴 편지와 다음 날 도착하는 답장을 모아 둘 우편함을 준비하고 있어요.",
-      }),
+      S03: createWorryChoiceScreen(ROUTINE_CONTENT),
+      S04: createScenePlayerScreen(ROUTINE_CONTENT, { screenId: "S04" }),
+      S05: createReliefStepScreen(ROUTINE_CONTENT),
+      S06: createOneStepScreen(ROUTINE_CONTENT),
+      S07: createLetterFarewellScreen(ROUTINE_CONTENT),
+      S08: createMailboxScreen(),
       S09: createSafetyGuideScreen(),
       S10: createPlaceholderScreen({
         screenId: "S10",
         badge: "설정",
         title: "설정",
-        description: "기기에 저장된 기록을 지우거나 안전 안내를 확인할 수 있어요. 알림 시각 설정은 차근차근 준비하고 있어요.",
+        description: "기기에 저장된 기록을 지우거나 도움받을 곳을 확인할 수 있어요. 알림 시각 설정은 차근차근 준비하고 있어요.",
         isSettings: true,
       }),
       S11: createPlaceholderScreen({
         screenId: "S11",
         badge: "친구들의 이야기",
         title: "친구들의 이야기",
-        description: "반짝이, 포근이, 토닥이가 들려줄 작은 이야기들을 차근차근 준비하고 있어요.",
+        description: "별둥, 버몽, 잎콩이 들려줄 작은 이야기들을 차근차근 준비하고 있어요.",
       }),
     },
-    context: { state, audio, store },
+    context: { state, audio, store, defaults: { reducedMotion: prefersReducedMotion } },
     env,
   });
 
@@ -179,6 +208,8 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
     store,
     navigation,
     destroy: () => {
+      unsubscribeRecords();
+      unsubscribeControls();
       if (settingsBtn) settingsBtn.removeEventListener("click", onSettingsClick);
       if (soundBtn) soundBtn.removeEventListener("click", onSoundClick);
       if (motionBtn) motionBtn.removeEventListener("click", onMotionClick);

@@ -58,7 +58,7 @@ test.describe("QA01 첫 방문(S01)", () => {
     await submitName(page, "민지");
     const chars = page.locator(".character-stage svg.svg-char");
     await expect(chars).toHaveCount(3);
-    await expect(chars.locator("title")).toHaveText(["반짝이", "포근이", "토닥이"]);
+    await expect(chars.locator("title")).toHaveText(["별둥", "버몽", "잎콩"]);
     for (const svg of await chars.all()) {
       await expect(svg).toHaveAttribute("role", "img");
       const box = await svg.boundingBox();
@@ -71,7 +71,7 @@ test.describe("QA01 첫 방문(S01)", () => {
     await page.goto("/");
     await submitName(page, "민지");
     await page.locator('[data-action="start-first-routine"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    await expect(screen(page, "S03")).toBeVisible();
 
     expect(await storageValue(page, NAME_KEY)).toBeNull();
     expect(await storageValue(page, DONE_KEY)).toBe("true");
@@ -79,23 +79,23 @@ test.describe("QA01 첫 방문(S01)", () => {
 
     await page.reload();
     await expect(screen(page, "S02")).toBeVisible();
-    await expect(page.locator('[data-role="greeting"]')).toHaveText("친구, 오두막에 잘 왔어.");
+    await expect(page.locator('[data-role="greeting"]')).toHaveText("친구, 오늘도 오두막에 들러 줘서 반가워.");
   });
 
   test("이름 기억을 고르면 재방문 시 S02에서 이름이 보이고, 지우면 삭제된다", async ({ page, pageErrors }) => {
     await page.goto("/");
     await submitName(page, "지민", { remember: true });
     await page.locator('[data-action="start-first-routine"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    await expect(screen(page, "S03")).toBeVisible();
     expect(await storageValue(page, NAME_KEY)).toBe(JSON.stringify("지민"));
 
     await page.reload();
     await expect(screen(page, "S02")).toBeVisible();
-    await expect(page.locator('[data-role="greeting"]')).toHaveText("지민, 오두막에 잘 왔어.");
+    await expect(page.locator('[data-role="greeting"]')).toHaveText("지민, 오늘도 오두막에 들러 줘서 반가워.");
 
     await page.locator('[data-action="toggle-name-panel"]').click();
     await page.locator('[data-action="clear-name"]').click();
-    await expect(page.locator('[data-role="greeting"]')).toHaveText("친구, 오두막에 잘 왔어.");
+    await expect(page.locator('[data-role="greeting"]')).toHaveText("친구, 오늘도 오두막에 들러 줘서 반가워.");
     expect(await storageValue(page, NAME_KEY)).toBeNull();
   });
 
@@ -103,7 +103,7 @@ test.describe("QA01 첫 방문(S01)", () => {
     await page.goto("/");
     await submitName(page, "", { remember: true });
     await page.locator('[data-action="start-first-routine"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    await expect(screen(page, "S03")).toBeVisible();
     expect(await storageValue(page, NAME_KEY)).toBeNull();
   });
 
@@ -168,23 +168,25 @@ test.describe("QA01 첫 방문(S01)", () => {
     await page.goto("/");
     await submitName(page, "민지");
     await page.locator('[data-action="start-first-routine"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    await expect(screen(page, "S03")).toBeVisible();
     await expect(page.locator('[data-role="text"]')).toContainText("민지");
 
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await expect(screen(page, "S04")).toBeVisible();
     await page.locator('[data-action="next"]').click();
-    const nodeId = await screen(page, "S04-sample").getAttribute("data-node-id");
+    const nodeId = await screen(page, "S04").getAttribute("data-node-id");
 
     await page.locator("#safety-guide-btn").click();
     await expect(screen(page, "S09")).toBeVisible();
     await page.locator('[data-action="return"]').click();
-    await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", nodeId);
+    await expect(screen(page, "S04")).toHaveAttribute("data-node-id", nodeId);
   });
 
   test("S01에서 S02까지 외부 요청이 없고 이름은 요청에 실리지 않는다 (R19, NFR-02)", async ({ page, requests, pageErrors }) => {
     await page.goto("/");
     await submitName(page, "비밀이름", { remember: true });
     await page.locator('[data-action="start-first-routine"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    await expect(screen(page, "S03")).toBeVisible();
     await page.locator('[data-action="abort"]').click();
     await expect(screen(page, "S02")).toBeVisible();
     await page.waitForLoadState("networkidle");

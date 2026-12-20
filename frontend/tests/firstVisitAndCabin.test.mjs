@@ -233,9 +233,9 @@ test("first visit starts at S01, proceeds without saving name, connects to first
   assert.equal(serviceNotice.textContent.includes("상담이나 치료가 아닙니다"), true);
   assert.equal(doc.getElementById("safety-guide-btn").hidden, false);
 
-  // 첫 이야기 시작 → S04-sample 진입
+  // 첫 이야기 시작 → S03 진입
   root.queryOne((el) => el.dataset.action === "start-first-routine").dispatchEvent({ type: "click" });
-  assert.equal(app.navigation.currentScreenId, "S04-sample");
+  assert.equal(app.navigation.currentScreenId, "S03");
   assert.equal(root.queryOne((el) => el.dataset.role === "text").textContent.includes("지민"), true);
 
   // 저장소 계약: firstVisitDone만 저장, userName은 미저장, v1 키 보존
@@ -250,7 +250,7 @@ test("first visit starts at S01, proceeds without saving name, connects to first
   const root2 = doc2.createElement("main");
   const revisit = bootstrapApp({ root: root2, env: createFakeEnv(doc2), storage });
   assert.equal(revisit.navigation.currentScreenId, "S02");
-  assert.equal(root2.queryOne((el) => el.dataset.role === "greeting").textContent, "친구, 오두막에 잘 왔어.");
+  assert.equal(root2.queryOne((el) => el.dataset.role === "greeting").textContent, "친구, 오늘도 오두막에 들러 줘서 반가워.");
   revisit.destroy();
 });
 
@@ -280,7 +280,7 @@ test("S01 remembers name when opted in, renders via textContent, and handles emo
   assert.equal(storage.getItem("gureum_v2_firstVisitDone"), "true");
 
   const greeting = root.queryOne((el) => el.dataset.role === "greeting");
-  assert.equal(greeting.textContent, `${payload}, 오두막에 잘 왔어.`);
+  assert.equal(greeting.textContent, `${payload}, 오늘도 오두막에 들러 줘서 반가워.`);
   assert.equal(greeting.children.length, 0);
 
   // S02에서 접힘 이름 패널을 열고 저장된 이름 지우기 (L08·I03)
@@ -294,7 +294,7 @@ test("S01 remembers name when opted in, renders via textContent, and handles emo
   root.queryOne((el) => el.dataset.action === "clear-name").dispatchEvent({ type: "click" });
   assert.equal(storage.getItem("gureum_v2_userName"), null);
   assert.equal(storage.getItem("gureum_v2_firstVisitDone"), "true");
-  assert.equal(greeting.textContent, "친구, 오두막에 잘 왔어.");
+  assert.equal(greeting.textContent, "친구, 오늘도 오두막에 들러 줘서 반가워.");
 
   // Escape로 패널 닫기 → 연 버튼으로 포커스 복귀, document 리스너 잔류 0 (I03·I04)
   doc.dispatchEvent({ type: "keydown", key: "Escape" });
@@ -305,7 +305,7 @@ test("S01 remembers name when opted in, renders via textContent, and handles emo
   app.destroy();
 });
 
-test("S02 exposes 5 menu slots (3 room + 2 bar), S05 opens from worry-choice, and every non-S02 screen returns to S02 via button or Escape", () => {
+test("S02 exposes 5 menu slots (3 room + 2 bar), S05 opens from S03, and every non-S02 screen returns to S02 via button or Escape", () => {
   const storage = createFakeStorage({
     gureum_v2_firstVisitDone: "true",
     call_your_name_guestbook_v1: "keep-v1",
@@ -371,13 +371,12 @@ test("S02 exposes 5 menu slots (3 room + 2 bar), S05 opens from worry-choice, an
     assert.equal(doc.listenerCount(), 0);
   }
 
-  // '그냥 쉬러 왔어(S05)'는 고민 선택 화면(worry-choice) 선택지로 진입 후 Escape로 S02 복귀 (2026-12-20 사용자 승인)
-  triggerMenu("start-sample");
-  root.queryOne((el) => el.dataset.action === "next").dispatchEvent({ type: "click" });
-  root.queryOne((el) => el.dataset.action === "next").dispatchEvent({ type: "click" });
-  const reliefChoice = root.queryOne((el) => el.dataset.choiceId === "relief");
+  // '그냥 쉬러 왔어(S05)'는 고민 고르기 화면(S03) 선택지로 진입 후 Escape로 S02 복귀 (2026-12-20 사용자 승인)
+  triggerMenu("start-routine");
+  assert.equal(app.navigation.currentScreenId, "S03");
+  const reliefChoice = root.queryOne((el) => el.dataset.choiceId === "relief-only");
   assert.ok(reliefChoice, "고민 선택지에 '그냥 쉬러 왔어'가 있어야 함");
-  root.queryOne((el) => el.dataset.role === "choices").dispatchEvent({ type: "click", target: reliefChoice });
+  root.queryOne((el) => el.dataset.role === "special-choices").dispatchEvent({ type: "click", target: reliefChoice });
   assert.equal(app.navigation.currentScreenId, "S05");
   assert.equal(settingsBtn.hidden, true);
   assert.ok(root.queryOne((el) => el.dataset.action === "go-home"));
@@ -394,7 +393,15 @@ test("S02 exposes 5 menu slots (3 room + 2 bar), S05 opens from worry-choice, an
   root.queryOne((el) => el.dataset.action === "return").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S10");
 
+  // S10 전체 삭제: 1회 인라인 확인(취소 시 유지, 확정 시 gureum_v2_* 전체 삭제 + v1 키 보존)
   root.queryOne((el) => el.dataset.action === "clear-device-data").dispatchEvent({ type: "click" });
+  assert.equal(root.queryOne((el) => el.dataset.role === "delete-confirm").hidden, false);
+  root.queryOne((el) => el.dataset.action === "cancel-clear-device-data").dispatchEvent({ type: "click" });
+  assert.equal(app.navigation.currentScreenId, "S10");
+  assert.equal(storage.getItem("gureum_v2_firstVisitDone"), "true");
+
+  root.queryOne((el) => el.dataset.action === "clear-device-data").dispatchEvent({ type: "click" });
+  root.queryOne((el) => el.dataset.action === "confirm-clear-device-data").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S01");
   assert.equal(settingsBtn.hidden, true);
   assert.equal(storage.getItem("gureum_v2_firstVisitDone"), null);
@@ -419,34 +426,43 @@ test("S09 safety guide returns to exact prior step from global bar and S01 notic
   doc.getElementById("safety-guide-btn").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S09");
 
-  // V2-P0-06 확정 전이므로 준비 안내만 표시하고 실제 연락처를 지어내지 않으며, 개발 표기(V2-P0-06 등)도 노출하지 않는다(L10)
+  // D-024·D-025: S09(나) 고정 안내·연락처(109 '마들랜' 공식 포스터 검증 문구·1577-0199·119, 1388 미노출) 및 개발 표기 미노출
   const s09Text = root.textContent;
-  assert.equal(s09Text.includes("준비하고 있어요"), true);
+  assert.equal(s09Text.includes("오두막은 쉬어 가는 곳이라"), true);
   assert.equal(s09Text.includes("V2-P0-06"), false);
-  assert.equal(s09Text.includes("1577-0199"), false);
-  assert.equal(s09Text.includes("109"), false);
+  assert.equal(s09Text.includes("109"), true);
+  assert.equal(s09Text.includes("마들랜"), true);
+  assert.equal(s09Text.includes("문자 109 무료"), true);
+  assert.equal(s09Text.includes("데이터 요금 발생 가능"), true);
+  assert.equal(s09Text.includes("1577-0199"), true);
+  assert.equal(s09Text.includes("119"), true);
+  assert.equal(s09Text.includes("1388"), false);
 
   root.queryOne((el) => el.dataset.action === "return").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S01");
   assert.equal(root.queryOne((el) => el.dataset.screenId === "S01").dataset.step, "intro");
   assert.equal(root.queryOne((el) => el.dataset.role === "intro-greeting").textContent, "수아, 오두막에 잘 왔어.");
 
-  // 첫 이야기(S04-sample) 진행 중 노드 'ask'에서 전역 바 안전 안내 → S09 → 돌아가기 → 노드 'ask' 유지
+  // 첫 이야기(S03 → S04) 진행 중 노드 'line-2'에서 전역 바 도움받을 곳 → S09 → 돌아가기 → 노드 'line-2' 유지
   root.queryOne((el) => el.dataset.action === "start-first-routine").dispatchEvent({ type: "click" });
+  assert.equal(app.navigation.currentScreenId, "S03");
+  const sitBtn = root.queryOne((el) => el.dataset.situationId === "scene.career.myPath");
+  root.queryOne((el) => el.dataset.role === "situation-choices").dispatchEvent({ type: "click", target: sitBtn });
+  assert.equal(app.navigation.currentScreenId, "S04");
   root.queryOne((el) => el.dataset.action === "next").dispatchEvent({ type: "click" });
-  assert.equal(root.queryOne((el) => el.dataset.screenId === "S04-sample").dataset.nodeId, "ask");
+  assert.equal(root.queryOne((el) => el.dataset.screenId === "S04").dataset.nodeId, "line-2");
 
   doc.getElementById("safety-guide-btn").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S09");
 
   root.queryOne((el) => el.dataset.action === "return").dispatchEvent({ type: "click" });
-  assert.equal(app.navigation.currentScreenId, "S04-sample");
-  assert.equal(root.queryOne((el) => el.dataset.screenId === "S04-sample").dataset.nodeId, "ask");
+  assert.equal(app.navigation.currentScreenId, "S04");
+  assert.equal(root.queryOne((el) => el.dataset.screenId === "S04").dataset.nodeId, "line-2");
 
   // 위기 선택지(origin: "crisis")로 진입한 S09는 돌아가기 시 S02로 이동
   app.navigation.navigate("S09", {
     origin: "crisis",
-    returnTo: { screenId: "S04-sample", params: { resumeNodeId: "ask" } },
+    returnTo: { screenId: "S04", params: { resumeNodeId: "empathize" } },
   });
   root.queryOne((el) => el.dataset.action === "return").dispatchEvent({ type: "click" });
   assert.equal(app.navigation.currentScreenId, "S02");
@@ -498,7 +514,7 @@ test("frontend/index.html global bar includes settings(S02-only), sound, motion,
   assert.equal(html.includes('id="sound-toggle-btn"'), true);
   assert.equal(html.includes('id="motion-toggle-btn"'), true);
   assert.equal(html.includes('id="safety-guide-btn"'), true);
-  assert.equal(html.includes("안전 안내"), true);
+  assert.equal(html.includes("도움받을 곳"), true);
   assert.equal(html.includes('class="cloud-sky"'), true);
 });
 

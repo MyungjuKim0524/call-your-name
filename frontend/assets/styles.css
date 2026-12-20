@@ -644,12 +644,11 @@ html[data-screen-id="S02"] #app-root {
   background: var(--bg-soft);
 }
 
-/* 우편함 새 답장 모서리 배지 (L12: 색 점이 아니라 글자·숫자) */
+/* 우편함 새 답장 모서리 배지 (L12: 색 점이 아니라 글자·숫자, 320px 벽 영역 안에서 잘리지 않게 배치) */
 .prop-badge {
   position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 0;
+  left: 0;
   padding: 2px 9px;
   background: var(--bg-badge-pink);
   border: 2px solid var(--ink-brown);
@@ -796,7 +795,120 @@ html[data-screen-id="S02"] #app-root {
 }
 
 .character-stage--intro .character-art {
-  max-width: 92px;
+  max-width: 112px;
+}
+
+.character-stage--solo .character-art {
+  max-width: 204px;
+}
+
+.character-stage--solo .character-card {
+  flex: 0 1 220px;
+}
+
+.character-stage--trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+  gap: 6px;
+}
+
+.character-stage--trio .character-card {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  gap: 4px;
+}
+
+.character-stage--trio .character-art {
+  max-width: 116px;
+}
+
+/* S07 오늘의 편지·격려 클로즈업 트리오: 세 친구가 가까이 다가와 눈 맞추는 구도 */
+.character-stage--close-trio {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 36px 4px 10px;
+}
+
+.character-stage--close-trio .character-card {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+  width: 146px;
+  padding: 0;
+  gap: 4px;
+  z-index: 1;
+}
+
+.character-stage--close-trio .character-card + .character-card {
+  margin-left: -52px;
+}
+
+.character-stage--close-trio .character-card:nth-child(2) {
+  z-index: 2;
+  transform: translateY(4px) scale(1.06);
+  transform-origin: bottom center;
+}
+
+.character-stage--close-trio .character-art {
+  width: 146px;
+  max-width: 146px;
+}
+
+.character-stage--close-trio .character-name {
+  padding: 2px 8px;
+}
+
+@media (min-width: 480px) {
+  .character-stage--solo .character-art {
+    max-width: 220px;
+  }
+
+  .character-stage--trio .character-art {
+    max-width: 128px;
+  }
+
+  .character-stage--close-trio .character-card {
+    width: 168px;
+  }
+
+  .character-stage--close-trio .character-card + .character-card {
+    margin-left: -58px;
+  }
+
+  .character-stage--close-trio .character-art {
+    width: 168px;
+    max-width: 168px;
+  }
+}
+
+@media (max-width: 349px) {
+  .character-stage--intro .character-art,
+  .character-stage--trio .character-art {
+    max-width: 94px;
+  }
+
+  .character-stage--solo .character-art {
+    max-width: 162px;
+  }
+
+  .character-stage--close-trio .character-card {
+    width: 118px;
+  }
+
+  .character-stage--close-trio .character-card + .character-card {
+    margin-left: -42px;
+  }
+
+  .character-stage--close-trio .character-art {
+    width: 118px;
+    max-width: 118px;
+  }
 }
 
 /* S02 바닥 위 무대: 벽·전구·벽난로는 .cabin-wall이 그리므로 투명 그리드로 배치 */
@@ -854,12 +966,12 @@ html[data-screen-id="S02"] #app-root {
 }
 
 .character-stage--home .character-art {
-  max-width: 124px;
+  max-width: 138px;
 }
 
 @media (min-width: 600px) {
   .character-stage--home .character-art {
-    max-width: 138px;
+    max-width: 150px;
   }
 }
 
@@ -1221,7 +1333,7 @@ html[data-screen-id="S02"] #app-root {
   font-size: 0.9rem;
 }
 
-/* 장면 화면 (S04-sample, §6.4 공용 스타일) */
+/* 장면 화면 (S03~S07, §6.4 공용 스타일) */
 .scene-player {
   background: var(--room-frame-bg);
   border: 4px solid var(--ink-brown);
@@ -1244,6 +1356,7 @@ html[data-screen-id="S02"] #app-root {
   min-height: 32px;
   height: auto;
   padding-block: 4px;
+  line-height: 1.2;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -1423,10 +1536,374 @@ input:focus-visible {
   box-shadow: 3px 3px 0 var(--ink-brown);
   line-height: 1.45;
   padding: 12px 14px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .btn-choice:hover {
   background: #ffefc2;
+}
+
+/* V2 Phase 2 루틴 화면 공용 스타일 (S03·S05·S06·S07·S09 위기 동행, V2-P2-01) */
+.axis-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-axis {
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--tone-action-sub);
+  border: 2px solid var(--ink-brown);
+  border-radius: var(--radius-pill);
+  box-shadow: 2px 2px 0 var(--ink-brown);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-brown);
+  word-break: keep-all;
+}
+
+.btn-axis:hover {
+  background: var(--tone-action-hover);
+}
+
+.btn-axis.is-selected,
+.btn-relief.is-selected,
+.btn-step.is-selected {
+  background: var(--tone-active);
+  border-width: 3px;
+}
+
+.btn-axis.is-selected:hover,
+.btn-relief.is-selected:hover,
+.btn-step.is-selected:hover {
+  background: var(--tone-active);
+}
+
+.choice-section-sep {
+  height: 0;
+  border-top: 1.5px dashed var(--border-strong);
+  margin: 2px 0;
+}
+
+.worry-topic-group,
+.worry-special-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-prop);
+  border: 2px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.worry-special-group {
+  background: rgba(255, 250, 238, 0.85);
+  border-style: dashed;
+}
+
+.worry-group-label {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink-brown);
+}
+
+.relief-options,
+.step-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-mode-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.step-mode-actions .btn {
+  flex: 1 1 140px;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  word-break: keep-all;
+}
+
+.step-mode-actions .dialogue-skip {
+  flex: 0 0 auto;
+}
+
+.letter-paper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.letter-paragraph {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ink-brown);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.step-note-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-prop);
+  background: var(--tone-action-sub);
+  border: 2px solid var(--ink-brown);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.step-note-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--ink-brown);
+}
+
+.step-note-body {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-brown);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.farewell-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.farewell-card.is-entering {
+  opacity: 0.85;
+  transform: translateY(3px);
+}
+
+.safety-companion-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.safety-companion-card .dialogue-text {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.safety-contact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.safety-contact-item {
+  margin: 0;
+  padding: 0;
+}
+
+.safety-contact-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-prop);
+  border: 2px solid var(--ink-brown);
+  background: #ffffff;
+  color: var(--ink-brown);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  box-shadow: 2px 2px 0 var(--ink-brown);
+}
+
+.safety-contact-link:hover {
+  background: var(--tone-safety-hover);
+}
+
+.safety-contact-link:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.safety-limit-notice {
+  margin: 12px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-brown);
+  word-break: keep-all;
+}
+
+.settings-confirm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-confirm-card[hidden] {
+  display: none;
+}
+
+.settings-confirm-text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-brown);
+  word-break: keep-all;
+}
+
+.settings-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-confirm-actions .btn {
+  flex: 1 1 120px;
+  min-height: 44px;
+}
+
+/* S08 우편함 화면 (V2-P2-02, 모든 글자 >=14px·버튼 >=44px·색 의존 금지) */
+.mailbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mailbox-card {
+  padding: 14px;
+  border-radius: var(--radius-prop);
+  background: #ffffff;
+  border: 2.5px solid var(--ink-brown);
+  box-shadow: 3px 3px 0 var(--ink-brown);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mailbox-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mailbox-date {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink-brown);
+}
+
+.mailbox-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-location);
+  border: 2px solid var(--ink-brown);
+  color: var(--ink-brown);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mailbox-status--arrived {
+  background: var(--bg-badge-pink);
+  border-width: 2.5px;
+}
+
+.mailbox-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mailbox-paragraph {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-brown);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.mailbox-step-row,
+.mailbox-reply-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-prop);
+  background: var(--tone-info);
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mailbox-step-label {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-brown);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.mailbox-done-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-safety);
+  border: 2px solid var(--ink-brown);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-brown);
+}
+
+.mailbox-action-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+.mailbox-reaction {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-prop);
+  background: var(--tone-active);
+  border: 2px solid var(--ink-brown);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-brown);
+}
+
+.mailbox-reaction[hidden] {
+  display: none;
 }
 
 .dialogue-actions {
@@ -1526,7 +2003,7 @@ html[data-screen-id="S02"] .app-footer {
   }
 
   .character-stage--home .character-art {
-    max-width: 96px;
+    max-width: 102px;
   }
 
   .cabin-dialogue {
@@ -1666,7 +2143,7 @@ html[data-screen-id="S02"] .app-footer {
   }
 
   .character-stage--home .character-art {
-    max-width: 86px;
+    max-width: 92px;
   }
 }
 
@@ -1697,6 +2174,7 @@ html[data-screen-id="S02"] .app-footer {
   }
 
   .dialogue-card,
+  .farewell-card,
   .btn,
   .btn-cta,
   .bar-btn-pill,
@@ -1707,7 +2185,8 @@ html[data-screen-id="S02"] .app-footer {
     transition: none !important;
   }
 
-  .dialogue-card.is-entering {
+  .dialogue-card.is-entering,
+  .farewell-card.is-entering {
     opacity: 1;
     transform: none;
   }
@@ -1721,6 +2200,7 @@ html[data-reduced-motion="true"] .name-panel {
 }
 
 html[data-reduced-motion="true"] .dialogue-card,
+html[data-reduced-motion="true"] .farewell-card,
 html[data-reduced-motion="true"] .btn,
 html[data-reduced-motion="true"] .btn-cta,
 html[data-reduced-motion="true"] .bar-btn-pill,
@@ -1731,7 +2211,8 @@ html[data-reduced-motion="true"] .btn-panel-close-pill {
   transition: none !important;
 }
 
-html[data-reduced-motion="true"] .dialogue-card.is-entering {
+html[data-reduced-motion="true"] .dialogue-card.is-entering,
+html[data-reduced-motion="true"] .farewell-card.is-entering {
   opacity: 1;
   transform: none;
 }

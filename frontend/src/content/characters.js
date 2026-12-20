@@ -2,23 +2,23 @@ import { buildStandaloneCharacterSvg, getCharSVG } from "./characterSvg.js";
 import { svgStringToElement } from "./svgDom.js";
 
 /**
- * V2 캐릭터 3총사 메타데이터와 렌더 계약 (D-012, docs/design/CHARACTERS.md).
+ * V2 캐릭터 3총사 메타데이터와 렌더 계약 (D-012·D-020·D-024, docs/design/CHARACTERS.md).
  * 그림은 characterSvg.js(확정본, 2026-12-18)가 만들고 DOM 삽입은 svgDom.js의 안전 변환기만 쓴다.
  */
 export const CHARACTERS = Object.freeze({
   banjjak: Object.freeze({
     characterId: "banjjak",
-    name: "반짝이",
+    name: "별둥",
     role: "이름 · 응원",
   }),
   pogeun: Object.freeze({
     characterId: "pogeun",
-    name: "포근이",
+    name: "버몽",
     role: "위로",
   }),
   todak: Object.freeze({
     characterId: "todak",
-    name: "토닥이",
+    name: "잎콩",
     role: "격려 · 편지",
   }),
 });

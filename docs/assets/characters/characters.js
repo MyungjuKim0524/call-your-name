@@ -7,7 +7,7 @@
 export const CHARACTERS = [
   {
     id: 'pogeun',
-    name: '포근이',
+    name: '버몽',
     role: '위로 담당',
     propName: '연하늘 담요 · 버터색 머그컵',
     palette: [
@@ -20,7 +20,7 @@ export const CHARACTERS = [
   },
   {
     id: 'todak',
-    name: '토닥이',
+    name: '잎콩',
     role: '격려 · 편지 배달',
     propName: '하트 단추 우편 가방 · 세잎클로버',
     palette: [
@@ -33,7 +33,7 @@ export const CHARACTERS = [
   },
   {
     id: 'banjjak',
-    name: '반짝이',
+    name: '별둥',
     role: '이름 부르기 · 응원',
     propName: '별 지팡이 · 작은 응원 깃발',
     palette: [
@@ -109,7 +109,7 @@ function renderNoseMouth(y, openSmile, sleepyDot) {
 }
 
 /**
- * 1. 포근이 (비숑·푸들 몽글 곱슬 실루엣, 앉은 자세, 연하늘 담요 + 버터색 머그컵)
+ * 1. 버몽 (구 포근이, 비숑·푸들 몽글 곱슬 실루엣, 앉은 자세, 연하늘 담요 + 버터색 머그컵)
  */
 function buildPogeun(pose, smile, showProp) {
   const fur = '#FAF0DC';
@@ -161,7 +161,7 @@ function buildPogeun(pose, smile, showProp) {
 }
 
 /**
- * 2. 토닥이 (웰시코기: 큰 둥근 삼각 귀, 낮고 통통한 체형, 짧은 다리, 크림+주황 투톤, 우편 가방 + 세잎클로버)
+ * 2. 잎콩 (구 토닥이, 웰시코기: 큰 둥근 삼각 귀, 낮고 통통한 체형, 짧은 다리, 크림+주황 투톤, 우편 가방 + 세잎클로버)
  */
 function buildTodak(pose, smile, showProp) {
   const orange = '#EFA962';
@@ -220,7 +220,7 @@ function buildTodak(pose, smile, showProp) {
 }
 
 /**
- * 3. 반짝이 (흰 털 스피츠: 짝짝이 귀, 서서 두 팔 든 활기찬 자세, 별 지팡이 + 작은 응원 깃발)
+ * 3. 별둥 (구 반짝이, 흰 털 스피츠: 짝짝이 귀, 서서 두 팔 든 활기찬 자세, 별 지팡이 + 작은 응원 깃발)
  */
 function buildBanjjak(pose, smile, showProp) {
   const fur = '#FFFCF8';

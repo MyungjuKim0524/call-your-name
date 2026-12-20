@@ -81,28 +81,37 @@
 
 | 경로 | 책임 |
 | --- | --- |
-| `frontend/index.html` | V2 진입점. 전역 바(소리·모션 감소·안전 안내 `#safety-guide-btn`), `#app-root` 마운트 영역, 서비스 성격 안내 문구, 캐릭터 공용 defs(`#crayonBrush`·`#blushPink`·`#blushPeach`, `SHARED_SVG_DEFS`와 같아야 하며 테스트가 검사) |
+| `frontend/index.html` | V2 진입점. 전역 바(소리·모션 감소·도움받을 곳 `#safety-guide-btn`), `#app-root` 마운트 영역, 서비스 성격 안내 문구, 캐릭터 공용 defs(`#crayonBrush`·`#blushPink`·`#blushPeach`, `SHARED_SVG_DEFS`와 같아야 하며 테스트가 검사) |
 | `frontend/sw.js` | 서비스 워커 최소 스텁 (Phase 3 Web Push 수신 구현 자리) |
 | `frontend/assets/styles.css` | 크림·베이지·브라운 팔레트 스타일, 모바일·PC 반응형, `prefers-reduced-motion` 및 수동 모션 감소 지원 |
-| `frontend/src/main.js` | 앱 부트스트랩(`bootstrapApp`), 첫 방문 판정(S01/S02 분기), 전역 컨트롤(소리·모션·안전 안내)과 `NavigationController` 초기화 |
+| `frontend/src/main.js` | 앱 부트스트랩(`bootstrapApp`), 첫 방문 판정(S01/S02 분기), 루틴(S03~S07)·우편함(S08)·도움받을 곳(S09)·전역 컨트롤(소리·모션)과 `NavigationController` 초기화. `V2-P0-15` 승인 6종(`D-025`)은 `LocalStore`에 영속화하고 `soundEnabled`는 미저장 |
 | `frontend/src/core/lifecycle.js` | `ResourceScope`: 화면 단위 `setTimeout`·`setInterval`·`requestAnimationFrame`·`EventTarget` 리스너·커스텀 disposer 추적 및 일괄 해제(RTN-05), 활성 리소스 계측(`getActiveCounts`) |
 | `frontend/src/core/validator.js` | `validateScenarioGraph()`: 노드 `id`·`type`(`dialogue`·`choice`·`ending`)·`next`·`onSkip`·`choices[].next` 참조 유효성, self-loop 차단, 도달 불가 노드 경고 검사 |
-| `frontend/src/core/sceneEngine.js` | `SceneEngine`: v1 `SCENARIO_GRAPH`·`renderFSMNode` 방식 계승. 생성 시 그래프 검증, `start`/`next`/`selectChoice`/`skip`/`abort`/`dispose` 전이, 순수 문자열 `{name}` 치환 및 `resolveJosa()` |
+| `frontend/src/core/routineValidator.js` | `validateRoutineContent()` (V2-P2-01): 축↔상황 양방향 참조, 상황→장면·한 걸음, 장면 그래프·감정 3종 이상, 감정→덜어내기, 편지 조각 ID 유일성·변형 2개 이상, 특수 선택지(`quick-30s`→S07, `relief`→S05, `crisis`→S09), 임시 표기(`isTemporary: true`) 일관성 검증 |
+| `frontend/src/core/routineDomain.js` | 루틴 순수 도메인 로직 (V2-P2-01): 로컬 날짜 계산(`formatLocalDate`·`addDaysToLocalDate`·`daysBetweenLocalDates`), 7일+ 공백 환영(`buildCabinGreeting`), 무게별 세기(`WEIGHT_TO_INTENSITY`), 편지·답장 예정 레코드 조합(`composeRoutineLetter`), 한 걸음 응원 선택(`selectStepEncouragement`), 안전 경로 편지 생성 차단 |
+| `frontend/src/core/sceneEngine.js` | `SceneEngine`: v1 `SCENARIO_GRAPH`·`renderFSMNode` 방식 계승. 생성 시 그래프 검증, `start`/`next`/`selectChoice`(`emotionId` 기록 포함)/`skip`/`abort`/`dispose` 전이, 순수 문자열 `{name}`·`{name:받침있음/받침없음}` 치환 및 `resolveJosa()` |
 | `frontend/src/core/navigation.js` | `NavigationController`: 화면 전환 시 이전 화면 cleanup 및 `ResourceScope.dispose()`를 먼저 실행해 자원 누수 방지, 직전 화면 상태 스냅샷(`getCurrentSnapshot`) 및 화면 전환 포커스 이동 |
-| `frontend/src/core/state.js` | `AppState`: 기기 메모리 내 상태(이름, 이름 기억 여부, 첫 방문 완료 여부, 소리, 모션 감소, 최근 복귀 사유). 이름 정규화(빈 값 → `"친구"`, 코드 포인트 기준 최대 20자) |
+| `frontend/src/core/state.js` | `AppState`: 기기 메모리 내 상태(이름, 이름 기억 여부, 첫 방문 완료 여부, 소리, 모션 감소, 최근 복귀 사유, `memoryRecords`·`routineVariationSeed`·`routineSessionSeq`). 이름 정규화(빈 값 → `"친구"`, 코드 포인트 기준 최대 20자) |
 | `frontend/src/content/characters.js` | V2 캐릭터 3총사(`banjjak`·`pogeun`·`todak`, D-012) 메타데이터와 `createCharacterElement(doc, id, options)`(그림 + 이름·역할 카드, `role="img"`·`aria-label`), 장면 포즈 이름 → 그림 포즈 변환(`resolveCharacterPose`), 이미지 변환용 `createStandaloneCharacterSvg` |
 | `frontend/src/content/characterSvg.js` | 확정 캐릭터 SVG 문자열 생성기(원본 `docs/assets/characters/characters.js`와 출력 동일, 테스트로 검사). 더한 것: `extraClass` 고정 목록 필터, 공용 defs 마크업 `SHARED_SVG_DEFS`, 단독 SVG 생성 `buildStandaloneCharacterSvg` |
 | `frontend/src/content/svgDom.js` | 자체 생성 SVG 문자열 → DOM 노드 변환기(`createElementNS` + `setAttribute`만 사용, 허용 태그·속성 목록 밖과 `on*`·엔티티·짝이 안 맞는 태그는 오류) |
 | `frontend/assets/characters.css` | 캐릭터 SVG 스타일: `svg-char`·`char-idle`, 부위 모션 `pup-anim-*` 키프레임, 시스템 설정과 "모션 줄임" 버튼 모두 반영하는 모션 끄기 |
-| `frontend/src/content/sampleScenario.js` | Phase 1 검증용 샘플 경로 1개(v1 A 경로 대사 재사용, V2 캐릭터 역할 임시 연결) |
-| `frontend/src/features/firstVisit.js` | S01 첫 방문 화면 (오프닝·이름 입력·이름 기억 선택·오두막/친구 소개·서비스 성격 안내·안전 안내 링크·첫 루틴 연결·소개 건너뛰기) |
-| `frontend/src/features/cabinHome.js` | S02 오두막 홈 화면 (이름 입력·기억 선택/삭제, 복귀 사유 안내, 오두막 메뉴 6개 연결) |
-| `frontend/src/features/scenePlayer.js` | 데이터 주도 장면 플레이어 (`textContent` 전용 렌더링, 다음/선택지 이벤트 위임/스킵/중단·`Escape` S02 복귀, S09 복귀 시 진행 노드 복원) |
-| `frontend/src/features/safetyGuide.js` | S09 안전 안내 임시 화면 (V2-P0-06 확정 전 임시 안내, 진입 경로별 돌아가기 규칙 및 `Escape` S02 복귀) |
-| `frontend/src/features/placeholderScreen.js` | 후속 Phase 예정 화면(S05·S08·S10·S11) 연결 자리 (`오두막으로`·`Escape` 복귀, S10 안전 안내 진입 및 기기 저장 초기화) |
-| `frontend/src/storage/localStore.js` | `LocalStore`: `gureum_v2_` 접두사로 v1 키와 격리된 `localStorage` 래퍼 및 메모리 폴백 (`STORAGE_KEYS`: `userName`, `firstVisitDone`) |
+| `frontend/src/content/routineContent.js` | V2-P2-03~05(`D-024`~`D-026`) 루틴 콘텐츠(`contentStatus: "v2-confirmed-2"`, `isTemporary: false`). 6축 × 12장면, 한 걸음 12개, 감정 단어·덜어내기 3종·편지/답장/배웅 조각 세트·특수 선택지 3종(공감 우선 중간 톤·따뜻한 소수 이모지, `S09`·위기 문장 이모지 미사용) |
+| `frontend/src/content/sampleScenario.js` | 단위/통합 테스트용 중립 V2 픽스처 경로 1개(`V2-P2-03`에서 `v1 A` 대사 제거 완료, `V2-P0-09`) |
+| `frontend/src/features/firstVisit.js` | S01 첫 방문 화면 (오프닝·이름 입력·이름 기억 선택·오두막/친구 소개·서비스 성격 안내·첫 루틴 S03 연결·건너뛰기) |
+| `frontend/src/features/cabinHome.js` | S02 오두막 홈 화면 (접힘 이름 바꾸기 패널, 7일+ 공백 환영 문구, 복귀 사유 안내, 방 메뉴 3개+바 메뉴 2개, `start-routine` → S03) |
+| `frontend/src/features/worryChoice.js` | S03 고민 고르기 (루틴 1단계: 고민 축·상황 문장 → S04, 30초 모드 → S07, 그냥 쉬러 왔어 → S05, 위기 선택지 → S09(crisis), 건너뛰기·중단·Escape → S02) |
+| `frontend/src/features/scenePlayer.js` | S04 이야기 장면 플레이어 (Phase 1 단일 시나리오 `S04-sample` 호환 + Phase 2 루틴 콘텐츠 모드 `S04`, 감정 단어 전달, `textContent` 전용, S09 복귀 시 노드·드래프트 복원) |
+| `frontend/src/features/routineRelief.js` | S05 덜어내기 (`entry: "routine"` 시 감정 추천·다른 방법 선택·건너뛰기/다음 → S06, `entry: "relief"` 시 S02로만 복귀) |
+| `frontend/src/features/oneStep.js` | S06 한 걸음 (루틴 4단계: 무게별 응원·조건부 기록 근거 응원, 후보 선택, 지금 바로/생각만 해 두기/건너뛰기 → S07) |
+| `frontend/src/features/letterFarewell.js` | S07 편지·배웅 (루틴 5단계 및 `quick-30s`: `오늘의 편지 1/2`(`letter`) → `2/2`(`letter-enc`) 2화면 분리, `comfort`·`smile: false` 근접 트리오 구도, `잎콩` 중앙 편지지 배달 춤·꼬리 살랑 배웅(`reducedMotion` 정지), 레코드 1회 기록·다음 날 답장 안내 → S02) |
+| `frontend/src/features/safetyGuide.js` | S09 도움받을 곳 화면 (`D-024`·`D-025` 확정: `109` 전화·문자 무료·카톡/앱 `'마들랜'` 데이터 요금 발생 가능, `1577-0199` 요금 미기재, `119`, `1388` 미노출, `tel:` 링크. `origin: "crisis"` 시 `버몽` 등 3마리 동행 고정 대사·이름 치환 없음·편지/응원 미생성·S02 복귀) |
+| `frontend/src/features/placeholderScreen.js` | 후속 Phase 예정 화면(S10·S11) 연결 자리 (`오두막으로`·`Escape` 복귀, S10 도움받을 곳 진입 및 **1회 인라인 삭제 확인** 후 `gureum_v2_*`·메모리 기록 전체 초기화) |
+| `frontend/src/features/mailbox.js` | S08 우편함 화면 (`V2-P2-02`·`04`, `LocalStore` 영속 연동): 최신순 편지·다음 날 답장 목록, 대기/도착/열람 글자 상태, 도착 답장 열람(멱등), `[해냈어]` 자기 보고(1회·완료율 미표시), `오두막으로`·`Escape` 복귀 |
+| `frontend/src/storage/localStore.js` | `LocalStore`: `gureum_v2_` 접두사로 v1 키와 격리된 `localStorage` 래퍼 및 메모리 폴백 (`STORAGE_KEYS`: 승인 6종 `userName`, `firstVisitDone`, `letters`, `replies`, `activity`, `prefs`) |
+| `frontend/src/storage/routineMemoryStore.js` | 루틴·편지·답장 저장소 및 영속 어댑터 (`V2-P2-02`·`04`, `D-025`): `evaluateReplies`(해금·무만료·시계 역행 무오류), `listLettersWithReplies`, `markReplyOpened`, `markStepDone`, `createRoutineMemoryStore`, `MAX_LETTER_REPLY_PAIRS = 200`(미열람 답장 보호), 손상 JSON 안전 복구 |
 | `frontend/src/audio/audioManager.js` | `AudioManager`: 브라우저 내장 Web Audio API 기반 효과음·전역 음소거·`stopAll()`/`dispose()` 해제 |
-| `frontend/tests/` | Node 내장 `node:test` 기반 단위·통합·정적 보안 테스트 (`validator.test.mjs`, `sceneEngine.test.mjs`, `lifecycleAndRenderer.test.mjs`, `characterSvg.test.mjs`, `svgDom.test.mjs`, `characters.test.mjs`, `firstVisitAndCabin.test.mjs`). 실제 브라우저 수동 확인 페이지는 `tests/manual/` |
+| `frontend/tests/` | Node 내장 `node:test` 기반 단위·통합·정적 보안·QA21·QA06·QA07·QA14 테스트 (`qa21Checker.mjs`, `qa21.test.mjs`, `routineFlow.test.mjs`, `routineMemoryAndReplies.test.mjs`) 및 Playwright E2E(`routine-flow.spec.mjs`, `mailbox-replies.spec.mjs`). 수동 확인 페이지는 `tests/manual/` |
 
 ### 주요 설계 결정과 트레이드오프 (L2 검토)
 
@@ -114,6 +123,89 @@
 | 대사 템플릿 형식 | 순수 문자열 `{name}` 템플릿 (v1 `getText` 함수도 호환) | 함수형만 유지하면 JSON 직렬화 및 Phase 2 금지어 자동 검사(QA21)가 번거로움. 문자열 템플릿은 데이터 검증·정적 스캔에 유리함 |
 | 오디오 기반 | 브라우저 내장 Web Audio API (`AudioManager`) | v1의 Tone.js CDN은 외부 의존성이며([RIGHTS](assets/RIGHTS.md) §5, V2에서 쓰지 않음) 화면별 정리 제어가 번거로움. Web Audio API는 외부 의존성 없이 `stopAll()` 해제를 보장하며, Phase 2·4에서 환경음 요구 시 자산 권리 확인 후 확장 가능 |
 | 자원 해제 구조 | 화면별 `ResourceScope` + `NavigationController` 강제 정리 | 각 화면이 수동으로 `clearTimeout`/`removeEventListener`를 호출하면 누락 위험이 큼. 중앙 스코프로 추적하면 재진입 시 타이머·리스너·rAF·오디오 잔류를 0으로 유지하고 개수를 테스트로 검증 가능 |
+
+## Phase 2 루틴·편지·답장 데이터 형식 계약 (저장·답장 인계용, V2-P2-01)
+
+> 아래 레코드는 `AppState.memoryRecords`에 두고 `main.js`가 변경 때마다 `LocalStore`(`localStorage`, `gureum_v2_` 접두사)로 동기화한다(`V2-P0-15` 확정, [D-025](DECISIONS.md)). 기기 저장 키는 승인 6종(`userName`(이름 기억 선택 시)·`firstVisitDone`·`letters`·`replies`·`activity`·`prefs`(`reducedMotion`)) 외에 쓰지 않으며 `soundEnabled`·고른 고민·감정 단어는 저장하지 않고 서버로 전송하지 않는다. 데이터 정책 상세는 [SECURITY](SECURITY.md#v2-기기-내-데이터-정책-v2-p0-15-부분-확정)를 따른다.
+
+### 1. `RoutineSessionDraft` (S03 → S04 → S05 → S06 → S07 전달)
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `sessionId` | `number` | 메모리 세션 순번(`routineSessionSeq`) |
+| `entrySource` | `"S01" \| "S02"` | 루틴 진입 출처 |
+| `createdLocalDate` | `string (YYYY-MM-DD)` | 로컬 시간대 기준 시작 날짜 |
+| `variationSeed` | `number` | 조각 변형 시드(`LTR-01`) |
+| `mode` | `"full" \| "quick-30s" \| "crisis"` | 일반 루틴 / 30초 모드 / 안전 경로(`crisis`는 편지 생성 차단) |
+| `axisId`, `situationId`, `sceneId` | `string \| null` | S03에서 선택한 고민 축·상황·장면 참조 |
+| `emotionId` | `string \| null` | S04에서 선택한 감정 단어 ID(스킵 시 `null`) |
+| `emotionWeight` | `"heavy" \| "normal" \| "light" \| null` | 감정 무게(응원 세기 매핑 기준) |
+| `recommendedReliefId`, `selectedReliefId` | `string \| null` | S05 추천/선택 덜어내기 ID |
+| `reliefSkipped` | `boolean` | S05 건너뛰기 여부 |
+| `selectedStepId` | `string \| null` | S06에서 선택한 한 걸음 후보 ID |
+| `stepMode` | `"now" \| "think" \| "skipped" \| "none"` | 한 걸음 선택 방식 |
+
+### 2. `LetterRecord` (`schemaVersion: "v2-letter-record.1"`)
+
+```json
+{
+  "schemaVersion": "v2-letter-record.1",
+  "letterId": "ltr-2026-12-21-1",
+  "createdLocalDate": "2026-12-21",
+  "mode": "full",
+  "axisId": "career",
+  "situationId": "scene.career.myPath",
+  "emotionId": "emo.noConf",
+  "emotionWeight": "heavy",
+  "intensity": "permit",
+  "reliefId": "pet",
+  "reliefSkipped": false,
+  "stepId": "step.water",
+  "stepMode": "now",
+  "stepLabel": "물 한 컵 천천히 마셔 보기",
+  "doneAtLocalDate": null,
+  "pieceIds": ["ltr.open.1", "ltr.sit.1", "ltr.emo.1", "ltr.enc.heavy", "ltr.close.banjjak.1", "bye.step.1"],
+  "paragraphs": ["..."],
+  "farewellText": "...",
+  "replyId": "rpl-2026-12-21-1",
+  "isTemporaryContent": false
+}
+```
+
+- `intensity`: `heavy → "permit"`, `normal → "suggest"`, `light → "nudge"`, `quick-30s → "quick"`(`routineDomain.js` `WEIGHT_TO_INTENSITY`). 예시 값은 `composeRoutineLetter`의 실제 출력 형태이며 `paragraphs`·`farewellText`는 생략 표기했다.
+- `doneAtLocalDate`: 우편함(S08) `[해냈어]` 버튼(`V2-P2-02`)을 사용자가 직접 눌렀을 때 그 로컬 날짜를 채운다. 완료율·미완료 횟수 필드는 두지 않는다(`LTR-04·07`).
+- `isTemporaryContent`: 콘텐츠 `meta.isTemporary`를 그대로 옮긴 표시다. `V2-P2-03`~`05`의 확정 콘텐츠(`v2-confirmed-2`)에서는 `false`다.
+
+### 3. `PendingReplyRecord` (`schemaVersion: "v2-reply-record.1"`)
+
+```json
+{
+  "schemaVersion": "v2-reply-record.1",
+  "replyId": "rpl-2026-12-21-1",
+  "letterId": "ltr-2026-12-21-1",
+  "createdLocalDate": "2026-12-21",
+  "unlockLocalDate": "2026-12-22",
+  "openedAtLocalDate": null,
+  "mode": "full",
+  "situationId": "scene.career.myPath",
+  "emotionId": "emo.noConf",
+  "previewText": "오늘 편지는 우편함에 잘 넣어 뒀어. 내일 긴 답장도 정성껏 준비할게!",
+  "bodyText": "...",
+  "noticePieceId": "reply.notice.1",
+  "bodyPieceId": "reply.body.1",
+  "characterId": "todak",
+  "isTemporaryContent": false
+}
+```
+
+- `unlockLocalDate`는 `addDaysToLocalDate(createdLocalDate, 1)`로 UTC 달력 기준 월말·연말·윤년 안전 계산.
+- 영속화는 `routineMemoryStore.js`의 `loadRoutineRecords`·`saveRoutineRecords`·`loadPrefs`·`savePrefs`가 `LocalStore`에 연결하며(`V2-P2-04`, D-025), 메서드 계약(`evaluateReplies`, `listLettersWithReplies`, `markReplyOpened`, `markStepDone`)은 메모리 시절과 같다. `S10` 전체 삭제는 `store.clearAll()` 뒤 메모리 상태(`memoryRecords`·`reducedMotion`(OS 기본값)·`soundEnabled`(`false`))를 초기화하고 전역 바를 즉시 동기화한다.
+- V2-P2-02에서 `S02`의 미열람 배지(`새 답장 N`, `.prop-badge`)와 `S08` 우편함을 연결하고 배지가 보이는 상태로 `font-size.spec.mjs` 통과를 확인했다.
+
+### 4. `RoutineActivitySummary`
+
+- `{ visitCount: number, doneCount: number, lastVisitLocalDate: string | null }`
+- S07 배웅 완료 시 `visitCount += 1`, `lastVisitLocalDate` 갱신. 기록 근거 응원(`LTR-04`)은 `visitCount > 1` 또는 `doneCount > 0`만 사용하며 공백 일수·미완료 항목은 계산하거나 문구에 쓰지 않는다.
 
 ## 백엔드
 

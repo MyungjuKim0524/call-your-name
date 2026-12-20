@@ -137,7 +137,7 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
           bar: rect(".global-bar"),
           room: rect(".cabin-room"),
           footer: rect(".app-footer"),
-          cta: rect('[data-action="start-sample"]'),
+          cta: rect('[data-action="start-routine"]'),
           safety: rect("#safety-guide-btn"),
           mailbox: rect(".cabin-prop--mailbox"),
           stories: rect(".cabin-prop--stories"),
@@ -284,9 +284,11 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
     }
     await page.keyboard.press("Escape");
 
-    // 장면 화면(S04-sample) 대비 확인
-    await page.locator('[data-action="start-sample"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    // 장면 화면(S03 → S04) 대비 확인
+    await page.locator('[data-action="start-routine"]').click();
+    await expect(screen(page, "S03")).toBeVisible();
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await expect(screen(page, "S04")).toBeVisible();
     const sceneChecks = await measureContrasts(page, [
       { label: "장면 배지", selector: ".scene-badge" },
       { label: "장면 화자", selector: ".dialogue-speaker" },
@@ -351,6 +353,7 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
     await page.locator("#settings-nav-btn").click();
     await expect(screen(page, "S10")).toBeVisible();
     await page.locator('[data-action="clear-device-data"]').click();
+    await page.locator('[data-action="confirm-clear-device-data"]').click();
     await expect(screen(page, "S01")).toBeVisible();
 
     const s01Step1Center = await page.evaluate(() => {
@@ -426,9 +429,15 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
       }
       await page.keyboard.press("Escape");
 
-      // S04-sample 장면 화면
-      await page.locator('[data-action="start-sample"]').click();
-      await expect(screen(page, "S04-sample")).toBeVisible();
+      // S03 고민 고르기 / S04 장면 화면
+      await page.locator('[data-action="start-routine"]').click();
+      await expect(screen(page, "S03")).toBeVisible();
+      for (const b of await measureVisibleButtons(page)) {
+        expect(b.width, `S03 ${vp.width}px ${b.label} 폭`).toBeGreaterThanOrEqual(TOUCH_MIN - 0.5);
+        expect(b.height, `S03 ${vp.width}px ${b.label} 높이`).toBeGreaterThanOrEqual(TOUCH_MIN - 0.5);
+      }
+      await page.locator('[data-situation-id="scene.career.myPath"]').click();
+      await expect(screen(page, "S04")).toBeVisible();
       for (const b of await measureVisibleButtons(page)) {
         expect(b.width, `장면 ${vp.width}px ${b.label} 폭`).toBeGreaterThanOrEqual(TOUCH_MIN - 0.5);
         expect(b.height, `장면 ${vp.width}px ${b.label} 높이`).toBeGreaterThanOrEqual(TOUCH_MIN - 0.5);
@@ -476,7 +485,7 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
   });
 
   test("L03·L09·L10: 설정 버튼은 S02 바에만 보이고, 소리·모션·안전 안내 순서 불변, 개발 표기 0건", async ({ page, pageErrors }) => {
-    const DEV_PATTERN = /(S0[1-9]|S1[01]|Phase\s*\d|V2-P\d|샘플)/;
+    const DEV_PATTERN = /(S0[1-9]|S1[01]|Phase\s*\d|V2-P\d|샘플|임시)/;
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
@@ -523,7 +532,7 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
     await expect(page.locator("#motion-toggle-btn")).toHaveAttribute("aria-label", "모션 보통");
 
     for (const [action, screenId] of [
-      ["start-sample", "S04-sample"],
+      ["start-routine", "S03"],
       ["menu-stories", "S11"],
       ["menu-mailbox", "S08"],
       ["menu-settings", "S10"],
@@ -536,13 +545,41 @@ test.describe("V2-P1-11 UI 개편 배치·접근성 실측 (L01~L13, X01~X08)", 
       await expect(screen(page, "S02")).toBeVisible();
     }
 
-    // 고민 고르기(worry-choice)의 '그냥 쉬러 왔어' 선택지 → S05 이동 및 바 설정 숨김·개발 표기 0건 확인
-    await page.locator('[data-action="start-sample"]').click();
+    // S03 고민 고르기 → S04 → S05(routine) → S06 → S07(letter/farewell) 및 S05(relief)·S09(crisis) 바·개발 표기 0건
+    await page.locator('[data-action="start-routine"]').click();
+    await page.locator('[data-choice-id="relief-only"]').click();
+    await expect(screen(page, "S05")).toHaveAttribute("data-entry", "relief");
+    await checkBarAndCopy("S05(relief)", { expectSettings: false });
+    await page.keyboard.press("Escape");
+    await expect(screen(page, "S02")).toBeVisible();
+
+    await page.locator('[data-action="start-routine"]').click();
+    await page.locator('[data-choice-id="crisis-support"]').click();
+    await expect(screen(page, "S09")).toHaveAttribute("data-origin", "crisis");
+    await checkBarAndCopy("S09(crisis)", { expectSettings: false });
+    await page.keyboard.press("Escape");
+    await expect(screen(page, "S02")).toBeVisible();
+
+    await page.locator('[data-action="start-routine"]').click();
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await expect(screen(page, "S04")).toBeVisible();
+    await checkBarAndCopy("S04", { expectSettings: false });
+    await page.locator('[data-action="skip"]').click();
+    await page.locator('[data-action="skip"]').click();
+    await expect(screen(page, "S05")).toHaveAttribute("data-entry", "routine");
+    await checkBarAndCopy("S05(routine)", { expectSettings: false });
     await page.locator('[data-action="next"]').click();
-    await page.locator('[data-action="next"]').click();
-    await page.locator('[data-choice-id="relief"]').click();
-    await expect(screen(page, "S05")).toBeVisible();
-    await checkBarAndCopy("S05", { expectSettings: false });
+    await expect(screen(page, "S06")).toBeVisible();
+    await checkBarAndCopy("S06", { expectSettings: false });
+    await page.locator('[data-action="step-now"]').click();
+    await expect(screen(page, "S07")).toHaveAttribute("data-phase", "letter");
+    await checkBarAndCopy("S07(letter)", { expectSettings: false });
+    await page.locator('[data-action="letter-next"]').click();
+    await expect(screen(page, "S07")).toHaveAttribute("data-phase", "letter-enc");
+    await checkBarAndCopy("S07(letter-enc)", { expectSettings: false });
+    await page.locator('[data-action="farewell"]').click();
+    await expect(screen(page, "S07")).toHaveAttribute("data-phase", "farewell");
+    await checkBarAndCopy("S07(farewell)", { expectSettings: false });
     await page.keyboard.press("Escape");
     await expect(screen(page, "S02")).toBeVisible();
   });

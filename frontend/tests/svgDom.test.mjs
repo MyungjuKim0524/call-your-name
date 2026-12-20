@@ -73,9 +73,9 @@ test("확정 SVG 전 조합이 오류 없이 DOM 노드로 변환되고 태그 �
 test("title 텍스트와 접근성 속성이 그대로 들어간다", () => {
   const doc = createFakeSvgDocument();
   const root = svgStringToElement(doc, getCharSVG("pogeun", { extraClass: "" }));
-  assert.equal(root.getAttribute("aria-label"), "포근이");
+  assert.equal(root.getAttribute("aria-label"), "버몽");
   assert.equal(root.children[0].tagName, "title");
-  assert.equal(root.children[0].textContent, "포근이");
+  assert.equal(root.children[0].textContent, "버몽");
 });
 
 test("허용하지 않는 입력은 오류로 거부한다", () => {
