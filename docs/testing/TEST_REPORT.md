@@ -24,6 +24,24 @@
 | 2026-12-21 | V2 Phase 2 종료·점검선 1 독립 검수 (R32, 1차) | **REVISE** (점검선 1·Phase 2 종료 보류) | 대상 `298adef`(기준 `1847c06`). QA21 700건·단위 48/48·E2E 110/110 PASS, 안전 경로·미전송·날짜 경계·6축×12장면 PASS. S08 노후 메모리 안내·S10 삭제 후 모션 상태 잔류·수동 HTML 4종 전원 FAIL·RIGHTS/SCENARIO/QA06 사람 점검표 미동기화 지적. 아래 절 참조 |
 | 2026-12-21 | V2 Phase 2 R32 1차 REVISE 수정(차단 4건·비차단 정리) 후 로컬 재검증 (L2) | **PASS** (로컬: QA21 700건 `E01·E02`만·A0·B0, 단위 **51/51**, E2E **110/110**, 수동 HTML **4/4**) | 구현 세션 자체 검증이며 **R32 독립 재검수(2차) 대기**. 공식 점검선 1·Phase 2 종료 **미선언**. 수정 기준 `298adef`, `29e152e`로 커밋. 아래 "R32 1차 REVISE 수정 및 재검증" 절 참조 |
 | 2026-12-21 | V2 Phase 2 종료·점검선 1 독립 재검수 (R32, 2차) | **PASS** (점검선 1 로컬 검증 조건 충족) | 대상 `76ffc19`(제품 변경 `29e152e`, 기준 `298adef`). 1차 차단 4건 해소: `S08` 안내·`S10` 삭제 직후 모션/소리 즉시 복원(OS 보통·줄임 양쪽)·수동 HTML 4/4·RIGHTS/SCENARIO(381건 중 배지 패턴 외 불일치 0)/QA06·QA21 점검표. QA21 700건, 단위 51/51, E2E 110/110(재시도 0), 독립 결함 주입 3종 검출. CI·실기기 `tel:`·타 브라우저·운영 배포 NOT RUN. 아래 2차 절 참조 |
+| 2026-12-21 | PR #28 머지 후 CI·운영 배포·v1 불변·iOS Safari 실기기 확인 | **PASS** | 머지 `ca1516b`. PR·main push CI(`50672911127`) `secret-scan`·`frontend-tests` SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 6/6 일치, v1 응답 SHA-256 일치, iOS Safari 실기기(효과음·플레이·`S09` `tel:` 발신 창) 사용자 확인 완료. 아래 절 참조 |
+
+## PR #28 머지 후 CI·운영 반영·실기기 확인 (2026-12-21) — PASS
+
+- **머지 커밋:** `ca1516b440be5f12d4306de11a3ccfce6bb21383` (`main`, PR #28, `2026-12-20T19:59:55Z` = `2026-12-21 04:59:55 KST`).
+- **PR #28 체크리스트:** `gh pr edit 28`로 3개 항목 모두 `[x]` 반영 완료(서식 깨짐도 함께 수정).
+
+| 항목 | 확인 방법 / 대상 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| PR #28 필수 CI | `gh pr view 28 --json statusCheckRollup` | **PASS** | `secret-scan` SUCCESS, `frontend-tests` SUCCESS, Vercel 프리뷰(`call-your-name`·`gureume-gidae`) SUCCESS |
+| `main` push CI | `gh run view 50672911127` (`ca1516b`) | **PASS** | `secret-scan` SUCCESS, `frontend-tests` SUCCESS (단위 테스트·Playwright E2E 전체 통과) |
+| 머지 코드 일치 | `git diff --stat 76ffc19 origin/main -- frontend/ index.html supabase/ docs/archive/v1/ .github/` | **PASS** | 출력 **0줄** (R32 2차 PASS 대상 `76ffc19`과 동일, 재대조 불필요) |
+| v1 운영 응답 불변 | `GET https://call-your-name.vercel.app/` | **PASS** | HTTP `200`, `99,913` bytes, SHA-256 `f86b6b2ebf070653c20356955b651153a1956779914059e48c1ae0732535564e` (기준값 일치) |
+| V2 운영 배포 파일 일치 | `GET https://gureume-gidae.vercel.app/` 핵심 6파일(`index.html`, `routineContent.js`, `letterFarewell.js`, `safetyGuide.js`, `mailbox.js`, `placeholderScreen.js`) | **PASS** | **6/6 HTTP 200**, 개행 정규화 후 저장소와 완전 일치 |
+| iOS Safari 실기기 스모크 | 사용자 휴대폰(iOS Safari) 직접 실행 | **PASS (사용자 확인)** | 효과음 정상 재생, 루틴 플레이 정상 동작, `S09 도움받을 곳` 클릭 시 각 도움처 발신 창(`tel:`) 정상 표시 |
+| D 드라이브 교체(`V2-P1-08`) | `Get-Volume C,D` + 사용자 환경변수/`npm config get cache` | **PARTIAL** | `D:\` **NTFS 931.5GB(여유 885.9GB)** 교체 완료, `npm` 캐시 **`D:\dev\npm-cache`**, `D:\dev\{call-your-name,fnm,npm-cache,npm-global}` 존재, `docker` 설치 확인. **미설정/미확인:** `FNM_DIR`=`C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정, Docker 디스크 이미지 위치 미확인 |
+
+- **잔여 `NOT RUN`:** 개발자 도구 Network 탭 수동 확인, Android 실기기·Firefox·스크린리더(VoiceOver/TalkBack)·실제 OS 모션 줄임 설정, iOS Safari 320~390px 실측.
 
 ## V2 Phase 2 종료·점검선 1 독립 재검수 (R32, 2차, 2026-12-21) — PASS
 

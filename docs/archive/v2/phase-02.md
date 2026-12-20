@@ -21,6 +21,6 @@
 
 - **종료·점검선 1 통과 근거:** R32 1차 REVISE(`298adef`) → 2차 PASS(`76ffc19`, `6f813a6`→`240c744`). 1차에서 확인된 안전 경로·미전송·날짜 경계·6축×12장면 320px PASS는 코드 무변경 범위로 재사용했다. `V2-P0-05·10` 후속 문구 다듬기는 [backlog](../../tasks/backlog.md#phase-2-종료-후속-2026-12-21)로 분리했다.
 - **비차단 관찰(처리·후속 현황):** (a) 관찰 반영 문구 3건(`ltr.emo.2`, `enc.light.3`, `reply.body.1`)과 배웅 `사랑해 💛`·맺음 `잊지 않고 기억할게` 유지: 2026-12-21 사용자 재승인 완료. (b) `reply.body.3` `힘 들면` → `힘들면` 및 `S07` 합동 발화 구도의 `ltr.close.banjjak.1` `"— 별둥"` 제거(다른 `ltr.close.*` 서명도 함께 점검): `76ffc19` 코드 동결 유지를 위해 머지 후 Phase 4 문구 다듬기에서 반영(`backlog.md`). (c) `frontend/tests/manual/*.html`은 종료 시 같은 출처 `gureum_v2_*`를 삭제하므로 로컬 테스트 서버에서만 실행.
-- **잔여 `NOT RUN` (점검선 1 통과로 해소되지 않음):** GitHub Actions CI(PR 확인 진행), `S09` `tel:` 링크 실기기 발신, 개발자 도구 Network 탭 수동 확인, Safari·Firefox·실기기·스크린리더·실제 OS 모션 줄임 설정, 운영 배포·스모크·v1 응답 불변 확인. *(수동 확인은 2026-12-21 사용자 완료)*
-- **원격 반영 후 확인:** push 승인 후 PR 필수 검사(`secret-scan`·`frontend-tests`, [D-022](../../DECISIONS.md)) 통과를 확인하며, 머지된 코드가 `76ffc19`와 다르면 차이만 검수자에게 재대조를 맡긴다.
+- **잔여 `NOT RUN` (머지 후 갱신 2026-12-21):** 개발자 도구 Network 탭 수동 확인, Android 실기기·Firefox·스크린리더(VoiceOver/TalkBack)·실제 OS 모션 줄임 설정, iOS Safari 320~390px 실측. *(해소: PR·`main` push CI `50672911127` SUCCESS, V2 운영 6/6 일치·v1 응답 SHA-256 불변, iOS Safari 실기기 효과음·플레이·`S09` `tel:` 발신 창 사용자 확인 완료, 수동 확인·`S07 2/2` 육안 확인 완료)*
+- **원격 반영 후 확인(완료 2026-12-21):** PR #28 머지(`ca1516b`), 필수 검사 `secret-scan`·`frontend-tests`([D-022](../../DECISIONS.md)) PR·`main` push 모두 SUCCESS, `76ffc19` 대비 코드 diff 0줄(재대조 불필요). 상세: [TEST_REPORT](../../testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass).
 

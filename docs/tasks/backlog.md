@@ -17,7 +17,7 @@
 ## Phase 1 종료 후속 (2026-12-20, 사용자 승인)
 
 - [ ] 우편함 `새 답장 N` 배지(`.prop-badge`) 글자 크기 재측정: Phase 1에서는 개수가 항상 0이라 숨겨져 V2-P1-12 전수 E2E가 측정하지 못함. 답장 기능(Phase 2)을 구현하는 작업의 수용 기준에 "배지가 보이는 상태로 `font-size.spec.mjs` 통과"를 넣는다 ([TEST_REPORT](../testing/TEST_REPORT.md#v2-p1-12-독립-재검수-r32-3차-2026-12-20--pass))
-- [ ] 출시 전 실기기·다른 브라우저 점검: Phase 5 기술 완료 전에 사용자 휴대폰(iOS Safari 또는 Android Chrome)에서 S01 → 첫 이야기 → S02 → S09 동선, 320~390px 넘침, 소리·모션 줄임을 수동 확인하고 TEST_REPORT에 기록. Firefox·WebKit 자동 E2E는 브라우저 추가 설치가 필요해(D-018은 설치된 Chrome 사용) 도입 시 승인. 스크린리더(VoiceOver·TalkBack)는 같은 시점에 기본 동선만 확인
+- [ ] 출시 전 실기기·다른 브라우저 점검: Phase 5 기술 완료 전에 사용자 휴대폰(iOS Safari 또는 Android Chrome)에서 S01 → 첫 이야기 → S02 → S09 동선, 320~390px 넘침, 소리·모션 줄임을 수동 확인하고 TEST_REPORT에 기록. *(2026-12-21 부분 확인: **iOS Safari**에서 효과음·루틴 플레이·`S09 도움받을 곳` `tel:` 발신 창 사용자 확인 완료. 잔여: 320~390px 실기기 넘침·Android·Firefox·스크린리더(VoiceOver/TalkBack)·실제 OS 모션 줄임 설정.)* Firefox·WebKit 자동 E2E는 브라우저 추가 설치가 필요해(D-018은 설치된 Chrome 사용) 도입 시 승인. 스크린리더(VoiceOver·TalkBack)는 같은 시점에 기본 동선만 확인
 
 ## Phase 2 R32 1차 REVISE 수정 후속 (2026-12-21)
 
