@@ -1,10 +1,10 @@
 # 현재 상태
 
-> 마지막 갱신: 2026-12-21 (R32 1차 REVISE 수정 반영)
+> 마지막 갱신: 2026-12-21 (Phase 2 종료 · D-014 공식 점검선 1 통과)
 
 ## 대상 버전·Phase
 
-- **V2 Phase 2 진행 중** — `V2-P2-01~05`(`D-024`·`D-025` 확정분 + **`D-026` 실제 화면 피드백 반영: 중간 톤·따뜻한 소수 이모지·부적절 선택지 교체·캐릭터 확대·`S07` `잎콩` 중앙 배달 배웅·`S03` 시각 분리**) 로컬 구현·검증 **완료**(2026-12-21, [active.md](tasks/active.md#2-v2-phase-2-진행-중-2026-12-21) · [phase-02.md](archive/v2/phase-02.md)). **공식 점검선 1([D-014](DECISIONS.md))은 별도 세션 R32 독립 검수 PASS 전(대기)**이다.
+- **V2 Phase 2 종료 · D-014 공식 점검선 1 통과(2026-12-21)** — 종료 독립 검수(R32) 1차 REVISE(대상 `298adef`) → 수정 `V2-P2-06`(`29e152e` / 문서 `76ffc19`) → **2차 PASS**(대상 `76ffc19`, 근거 [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-종료점검선-1-독립-재검수-r32-2차-2026-12-21--pass), 상세 [phase-02.md](archive/v2/phase-02.md)). 완료 `V2-P2-01~06`, `V2-P0-05·06(실기기 tel: 잔여)·09·10·15·27`. 원격 push·PR 머지·운영 배포 전(미푸시).
 - **V2 Phase 1 종료(2026-12-20)**: Phase 종료 독립 검수(R32) 1차·2차 REVISE → 3차 **PASS**(대상 `3eba924`, PR #25, [TEST_REPORT](testing/TEST_REPORT.md#v2-p1-12-독립-재검수-r32-3차-2026-12-20--pass)). 완료 V2-P1-01·03·04·05·06·07·09·10·11·12, 이관 V2-P1-02(잔여분)·08. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
 - [D-023](DECISIONS.md)에 따라 V2 Phase 5는 기술·운영 검증과 R32 PASS로 완료한다. V3는 V2 기술 완료 후 Phase 0 범위를 승인받아 합성 입력 기반 문구 비교부터 진행한다. 지인 테스트는 최종 검증 빌드의 선택 후속 검증이다.
@@ -14,12 +14,13 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | Phase 2 진행 중(`V2-P2-01~05` · `D-024~D-026` 반영·로컬 검증 PASS, 공식 점검선 1은 별도 세션 R32 독립 검수 대기). Phase 1·Phase 0 독립 검수 PASS | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | **Phase 2 종료 · 점검선 1 통과**(2026-12-21, R32 2차 PASS 대상 `76ffc19`, 미푸시). Phase 0·1·2 독립 검수 PASS. 다음: 일정 검토·Phase 3 선행 조사(`V2-P0-19·20·26`) | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
 
-- 2026-12-21 **Phase 2 R32 1차 REVISE 수정(`V2-P2-06`, L2, 로컬 검증, 커밋 `29e152e`):** 1차 R32(대상 `298adef`) REVISE 차단 4건(`S08` 안내 문구 D-025 정합화, `S10` 삭제 직후 모션·소리·전역 바 즉시 초기화, 수동 확인 HTML 4종 복구, RIGHTS·SCENARIO·QA06/QA21 사람 점검표 동기화)과 비차단 정리를 수정했다. 로컬 재검증: QA21 700건(`E01·E02`만·A0·B0), 단위 **51/51**, E2E **110/110**(재시도 0), 수동 HTML **4/4** PASS. **구현 세션 자체 검증이며 R32 2차 재검수 대기, 공식 점검선 1·Phase 2 종료 미선언**([TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-r32-1차-revise-수정-및-재검증-l2-2026-12-21), [active.md](tasks/active.md#2-v2-phase-2-진행-중-2026-12-21)).
+- 2026-12-21 **V2 Phase 2 종료 · D-014 공식 점검선 1 통과(R32 2차 PASS):** 검수 브랜치 `MyungjuKim0524/phase2-2nd-dev-check`의 `6f813a6`을 `240c744`로 반영. 대상 `76ffc19`(제품·테스트 변경 `29e152e`, 비교 기준 `298adef`). 1차 차단 4건 해소·회귀 없음. 검수자 직접 재실행: `qa21Checker` **700건**(예외 `E01·E02`만, 실패 0), `node --test` **51/51**, Playwright E2E **110/110**(`CI=1`, 재시도 0), 수동 HTML **4/4** PASS, 경계 파일 diff 0줄, 독립 결함 주입 3종 검출. 근거: [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-종료점검선-1-독립-재검수-r32-2차-2026-12-21--pass). 미해결·`NOT RUN`은 아래 절 유지.
+- 2026-12-21 **Phase 2 R32 1차 REVISE 수정(`V2-P2-06`, L2, 로컬 검증, 커밋 `29e152e`):** 1차 R32(대상 `298adef`) REVISE 차단 4건(`S08` 안내 문구 D-025 정합화, `S10` 삭제 직후 모션·소리·전역 바 즉시 초기화, 수동 확인 HTML 4종 복구, RIGHTS·SCENARIO·QA06/QA21 사람 점검표 동기화)과 비차단 정리를 수정했다. 로컬 재검증: QA21 700건(`E01·E02`만·A0·B0), 단위 **51/51**, E2E **110/110**(재시도 0), 수동 HTML **4/4** PASS. *(이후 R32 2차 PASS로 종료 — 위 항목 참조)*([TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-r32-1차-revise-수정-및-재검증-l2-2026-12-21), [active.md](tasks/active.md#2-v2-phase-2-종료-2026-12-21--d-014-공식-점검선-1-통과)).
 - 2026-12-21 **V2-P2-05 `D-026` 실제 화면 피드백 반영 및 `S07` 후속 보완(L2, 로컬 검증):** 공감 우선 중간 톤·따뜻한 기본 이모지 소수(`💛`, `☕`, `🌿`, `✨`, `💌`, `🐾`, `🌙` — 금지 이모지 차단·`S09`/위기 문장 미사용), 부적절 선택지 교체(`ahead.interview` `설레`→`조마조마해`, `ahead.firstTime` `설레`→`막막해`, `exhausted.tears` `무감각해`→`버거워`, `career.leftBehind` `막연해`→`초조해`, `talk.alone` 한 걸음→`warmDrink`), 구도별 캐릭터 확대(단독 `204~220px`/320px `162px`, 3마리 `112~128px`, 오두막 `138~150px`), `S07` **`오늘의 편지 1/2`(`letter`) → `2/2`(`letter-enc`) 2화면 분리** + **따뜻하고 말똥한 표정(`comfort`, `smile: false`)** + **클로즈업 트리오(`.character-stage--close-trio`: `118/146/168px`, `버몽` 중앙 전진)** + **`잎콩` 중앙·자체 SVG 편지지·방방 뛰기/꼬리 살랑 배웅**(`reducedMotion` 정지), `S03` A안 시각적 분리(상시 노출 유지). '같이 하기' 단계는 Phase 4 backlog 등록. 검증: `QA21` **700건** PASS(`E01·E02`만 적용, A0·B0), `node --test` **48/48 PASS**, Playwright E2E **110/110 PASS**(1.6m, 재시도 0). 상세: [TEST_REPORT](testing/TEST_REPORT.md#v2-p2-05-d-026-실제-화면-피드백-반영-l2-2026-12-21).
 
 - 2026-12-21 **V2-P2-04 `D-025` 확정 반영 — `V2-P0-27` KIPRIS 0건·`V2-P0-06` `'마들랜'` 교차 검증·`V2-P0-15` 기기 저장 영속화(L2, 로컬 검증):** `별둥·버몽·잎콩` KIPRIS 9·41·42·44류 0건 확인(사용자), `https://www.129.go.kr/etc/madlan` 내 공식 포스터(`madlan_pc.png`) 직접 열람 교차 검증 후 `S09`에 **`문자 109 무료, 카카오톡·앱 '마들랜'은 데이터 요금 발생 가능`** 문구 반영(`E01` 동기화). `V2-P0-15` 기기 저장 6종(`userName`, `firstVisitDone`, `letters`, `replies`, `activity`, `prefs.reducedMotion`) 영속 어댑터, 편지·답장 **200통 상한(미열람 보호)**, `S10` **인라인 삭제 확인 1회**(`[정말 지우기]`/`[취소]`, `Escape` 취소) 구현. 검증: `QA21` **688건** PASS(`E01·E02`만 적용, A0·B0), `node --test` **48/48 PASS**, Playwright E2E **110/110 PASS**(1.6m, 재시도 0, 새로고침 유지·삭제 취소/확정 포함). 상세: [TEST_REPORT](testing/TEST_REPORT.md#v2-p2-04-d-025-확정-반영--v2-p0-270615-영속화-l2-2026-12-21).
@@ -68,21 +69,33 @@
 
 ## 다음 작업
 
-1. **Phase 2 승인 대기 및 후속 작업**([active.md](tasks/active.md#2-v2-phase-2-진행-중-2026-12-21)):
-   - `[사용자]` 실제 화면 둘러보기(2차 문구 다듬기, `D-019 (B)`) 및 `S09` `tel:` 링크 실기기 확인.
-   - **별도 새 세션 R32 독립 재검수(2차)** 실행 → PASS 시 **공식 점검선 1([D-014](DECISIONS.md))** 통과 및 Phase 2 종료. 1차는 REVISE였고(대상 `298adef`) 수정은 `V2-P2-06`·로컬 커밋 `29e152e`(미푸시)에 있다. 재검수 범위는 [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-r32-1차-revise-수정-및-재검증-l2-2026-12-21) 참조.
-   - 문구 관찰 5건·이모지 6종 통일은 사용자 결정으로 처리 완료([backlog](tasks/backlog.md#phase-2-r32-1차-revise-수정-후속-2026-12-21)).
-   - `frontend-tests`는 main 필수 검사([D-022](DECISIONS.md)). 원격 push·운영 배포는 별도 승인.
-2. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
+1. **V2 일정 첫 추정([D-019](DECISIONS.md), Phase 2~5):** `V2-start` 정합화 기준 21~39일(기준 30일, [active §4](tasks/active.md#4-v2-일정-첫-추정-2026-12-21))이 작성돼 있다. Phase 2 실적과 대조해 필요 시 갱신한다.
+2. **Phase 3 선행 조사([D-019](DECISIONS.md) (C)):** `V2-P0-19`(Web Push 지원 범위) · `V2-P0-20`(무료 백엔드 호스팅 선택 `[사용자]`) · `V2-P0-26`(발송 엔진 부하 측정 계획 `[사용자]` 도구 승인). **Phase 3 구현은 점검선 1 공식 통과(`240c744`, R32 2차 PASS) 및 선행 조사·승인 완료 후에만 시작**한다.
+3. **원격 반영·머지 후 확인 계획(사용자 승인 완료, 2026-12-21):**
+   - `MyungjuKim0524/phase2-2nd-dev` push 및 `main` 대상 PR 생성 진행.
+   - PR에서 필수 검사 `secret-scan`과 `frontend-tests`([D-022](DECISIONS.md)) 통과를 확인한다.
+   - 머지된 코드가 `76ffc19`와 다르면 그 차이만 검수자에게 다시 대조를 맡긴다.
+   - 문구 승인 재확인·수동 확인 완료(2026-12-21). 후속 문구 수정(`reply.body.3` `힘 들면`→`힘들면`, `S07` `ltr.close.banjjak.1` `— 별둥` 제거)은 머지 후 Phase 4에서 함께 반영([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
+4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
 
-Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-01.md](archive/v2/phase-01.md)(Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)).
+Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 1: [archive/v2/phase-01.md](archive/v2/phase-01.md), Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)). 읽는 순서는 AGENTS.md 3.3.
 
 ## 차단 요소
 
-- 없음. Phase 1 종료(2026-12-20). 사용자 결정이 필요한 항목은 [active.md](tasks/active.md)의 `[사용자]` 표시 참조
+- 없음. Phase 2 종료·점검선 1 통과(2026-12-21). 원격 push·PR 생성 승인 완료(2026-12-21). 운영 배포 확인은 PR 머지 후 진행.
 
 ## 미해결 위험
 
+- **Phase 2 R32 2차 검수 잔여 `NOT RUN` (2026-12-21, [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-2-종료점검선-1-독립-재검수-r32-2차-2026-12-21--pass)):** 아래 항목은 점검선 1 로컬 검증 통과로 해소되지 않으며 미실행(`NOT RUN`) 상태로 유지한다.
+  - GitHub Actions CI (PR 생성 후 확인)
+  - `S09` `tel:` 링크 실기기 발신 확인
+  - 개발자 도구 Network 탭 수동 확인(Playwright·독립 스크립트 요청 기록으로 외부 요청 0 확인은 완료)
+  - Safari·Firefox·실기기·스크린리더·실제 OS 모션 줄임 설정(Playwright `reducedMotion` 에뮬레이션만 확인)
+  - 운영 배포·배포 후 스모크·v1 응답 불변 확인
+  - *(해소 2026-12-21: 사용자가 수동 확인 완료 및 `S07` `오늘의 편지 2/2` 화면 육안 확인)*
+- **Phase 2 R32 2차 검수 비차단 관찰 (처리·후속 현황, 2026-12-21):**
+  - **(a) 해소 — 문구 승인 재확인 완료 (2026-12-21 사용자 직접 승인):** 관찰 반영 문구 3건(`ltr.emo.2`, `enc.light.3`, `reply.body.1`) 수정과 배웅 `사랑해 💛`·맺음 `잊지 않고 기억할게` 유지를 사용자가 재승인했다([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
+  - **(b) Phase 4 문구 다듬기 이관:** ① `reply.body.3` `힘 들면` → `힘들면` ② `S07` 합동 발화 구도의 `ltr.close.banjjak.1` `"— 별둥"` 제거(다른 `ltr.close.*` 서명도 함께 점검). `76ffc19` 코드 동결 유지를 위해 머지 후 Phase 4에서 함께 반영한다([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
 - 해소: `index.html` 이동·Vercel Root Directory 변경으로 v1이 중단될 위험은 D-015(별도 Vercel 프로젝트)로 해소됨. 남은 점: v1 프로젝트가 저장소 루트를 공개로 서비스하므로 `frontend/`가 v1 주소 아래에서도 보임(수용), push마다 두 프로젝트가 빌드되어 일일 배포 한도(Hobby 100회)에 영향이 있는지는 측정 전
 - v1의 클라이언트 → Supabase 직접 공개 쓰기가 v1에 그대로 남아 있음. V2는 방명록을 쓰지 않으며 v1은 보존 대상이라 별도 작업을 두지 않음. 운영 스키마와 `supabase/schema.sql`의 일치 여부는 검증하지 않음(NOT RUN)
 - v1 캐릭터·제목이 실제 아티스트를 참조함. V2 화면·자산에 연상 요소가 남지 않도록 Phase 0 점검 필요 (D-004)
