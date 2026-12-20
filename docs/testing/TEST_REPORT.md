@@ -92,7 +92,7 @@
 ## V2 Phase 2 R32 1차 REVISE 수정 및 재검증 (L2, 2026-12-21)
 
 - **상태:** 위 1차 R32 REVISE의 차단 발견 1~4와 비차단 항목을 수정하고 로컬 전체 검증을 마쳤다. **구현 세션의 자체 검증이며 R32 독립 재검수(2차)가 아니다.** R32 2차 PASS 전까지 Phase 2 DONE·공식 점검선 1 통과를 선언하지 않는다.
-- **R32 2차 재검수 대상:** 브랜치 `MyungjuKim0524/phase2-2nd-dev`(작업 트리, **미커밋**). 기준 커밋 `298adef`(1차 검수 대상과 동일, 이 워크트리는 `1847c06`에서 `git merge --ff-only 298adef`로 맞춤). 재검수 diff는 `git diff 298adef`(커밋 후에는 `git diff 298adef..<수정 커밋>`). 변경 파일 목록은 `git status --short` 기준(코드·테스트 14개, 문서·수동 HTML 외 포함).
+- **R32 2차 재검수 대상:** 브랜치 `MyungjuKim0524/phase2-2nd-dev`(로컬 커밋 `29e152e`, 미푸시). 기준 커밋 `298adef`(1차 검수 대상과 동일, 이 워크트리는 `1847c06`에서 `git merge --ff-only 298adef`로 맞춤). 재검수 diff는 `git diff 298adef..29e152e`(29개 파일, +495/-164). 변경 파일 목록은 `git status --short` 기준(코드·테스트 14개, 문서·수동 HTML 외 포함).
 - **실행 환경:** Windows 11 Home / Node `v24.22.3` / Google Chrome `159.0.8154.108`(Playwright `channel: "chrome"`) / Playwright `1.65.2`(`frontend/tests/e2e`에서 `npm ci --offline --ignore-scripts --no-audit --no-fund --cache D:/dev/npm-cache`, 신규 의존성 0, `package*.json` 무변경).
 
 ### 발견별 수정 내용
@@ -148,7 +148,7 @@
 ### 잔여 `NOT RUN`·위험
 
 - **R32 독립 재검수(2차)**, 공식 점검선 1([D-014](../DECISIONS.md)) 판정, GitHub Actions CI(미푸시), `S09` `tel:` 실기기 발신, 개발자 도구 Network 탭 수동 확인, Safari·Firefox·실기기·스크린리더·실제 OS 모션 줄임 설정, 운영 배포.
-- 이 수정은 작업 트리에 있고 **커밋·푸시하지 않았다.**
+- 이 수정은 로컬 커밋 `29e152e`에 있고 **푸시하지 않았다.** 커밋 후에는 QA21·단위·E2E를 다시 실행하지 않았으며 위 결과는 커밋 직전 동일 트리의 결과다.
 - 허용 이모지 목록 표기 불일치(코드·D-026 7종 / 보고서 6종)는 2026-12-21 사용자 결정으로 미사용 `🐾`를 제외해 6종으로 통일했다.
 
 ### 사용자 결정 반영 후 재검증 (2026-12-21)
