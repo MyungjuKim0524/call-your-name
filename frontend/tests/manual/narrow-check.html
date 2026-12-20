@@ -32,9 +32,10 @@ async function measure(width) {
   await wait(300);
   const win = f.contentWindow, d = win.document;
   const home = { inner: win.innerWidth, scroll: d.documentElement.scrollWidth, over: overflowing(win) };
-  d.querySelector('[data-action="start-sample"]').click(); await wait(40);
+  d.querySelector('[data-action="start-routine"]').click(); await wait(40);
+  d.querySelector('[data-situation-id="sit-career-temp-1"]').click(); await wait(40);
   d.querySelector('[data-action="next"]').click(); await wait(40);
-  d.querySelector('[data-action="next"]').click(); await wait(80); // 선택지 화면
+  d.querySelector('[data-action="next"]').click(); await wait(80); // 감정 선택지 화면
   const scene = { scroll: d.documentElement.scrollWidth, over: overflowing(win) };
   f.remove();
   const ok = home.inner === width && home.scroll <= home.inner && home.over.length === 0 && scene.scroll <= home.inner && scene.over.length === 0;

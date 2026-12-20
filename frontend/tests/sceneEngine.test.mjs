@@ -17,7 +17,7 @@ test("walks through SAMPLE_SCENARIO_A path A and returns to S02", () => {
 
   snap = engine.next();
   assert.equal(snap.nodeId, "ask");
-  assert.equal(snap.node.renderedText, "\"지민, 무슨 고민있어?\"");
+  assert.equal(snap.node.renderedText, "지민, 오늘 하루는 어땠어?");
 
   snap = engine.next();
   assert.equal(snap.nodeId, "worry-choice");
@@ -29,11 +29,11 @@ test("walks through SAMPLE_SCENARIO_A path A and returns to S02", () => {
 
   snap = engine.selectChoice("A");
   assert.equal(snap.nodeId, "a-encourage-1");
-  assert.equal(snap.node.renderedText, "\"지민! 기 죽지마!\n연습하면 다 돼 진짜아\"");
+  assert.equal(snap.node.renderedText, "지민, 지금 당장 답을 다 정하지 않아도 괜찮아.");
 
   snap = engine.next();
   assert.equal(snap.nodeId, "a-encourage-2");
-  assert.equal(snap.node.renderedText, "\"조금만 더 해보자!\n내가 응원할게\"");
+  assert.equal(snap.node.renderedText, "조금씩 해 보는 사이에 네 속도도 보일 거야. 내가 옆에서 응원할게.");
 
   snap = engine.next();
   assert.equal(snap.nodeId, "outro");

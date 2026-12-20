@@ -279,20 +279,20 @@ test("renders malicious userName strictly via textContent and releases timers/li
     container: root,
     screens: {
       S02: createCabinHomeScreen(),
-      "S04-sample": createScenePlayerScreen(SAMPLE_SCENARIO_A),
+      S03: createScenePlayerScreen(SAMPLE_SCENARIO_A, { screenId: "S03" }),
     },
     context: { state, audio },
   });
 
   navigation.navigate("S02");
   const greeting = root.queryOne((el) => el.dataset.role === "greeting");
-  assert.equal(greeting.textContent, `${payload}, 오두막에 잘 왔어.`);
+  assert.equal(greeting.textContent, `${payload}, 오늘도 오두막에 들러 줘서 반가워.`);
   assert.equal(greeting.children.length, 0);
 
-  // S02 → S04-sample 진입
-  const startBtn = root.queryOne((el) => el.dataset.action === "start-sample");
+  // S02 → S03 진입
+  const startBtn = root.queryOne((el) => el.dataset.action === "start-routine");
   startBtn.dispatchEvent({ type: "click" });
-  assert.equal(navigation.currentScreenId, "S04-sample");
+  assert.equal(navigation.currentScreenId, "S03");
 
   const sceneScope = navigation.currentScope;
   assert.ok(sceneScope.getActiveCounts().total > 0);
@@ -319,7 +319,7 @@ test("renders malicious userName strictly via textContent and releases timers/li
 
   // 반복 진입·이탈 5회 후에도 누수 없음 확인
   for (let i = 0; i < 5; i += 1) {
-    const btn = root.queryOne((el) => el.dataset.action === "start-sample");
+    const btn = root.queryOne((el) => el.dataset.action === "start-routine");
     btn.dispatchEvent({ type: "click" });
     const capturedScope = navigation.currentScope;
     const abortBtn = root.queryOne((el) => el.dataset.action === "abort");
@@ -345,13 +345,13 @@ test("UI integration: walks path A via clicks, skips via button, and returns to 
     container: root,
     screens: {
       S02: createCabinHomeScreen(),
-      "S04-sample": createScenePlayerScreen(SAMPLE_SCENARIO_A),
+      S03: createScenePlayerScreen(SAMPLE_SCENARIO_A, { screenId: "S03" }),
     },
     context: { state, audio },
   });
 
   navigation.navigate("S02");
-  root.queryOne((el) => el.dataset.action === "start-sample").dispatchEvent({ type: "click" });
+  root.queryOne((el) => el.dataset.action === "start-routine").dispatchEvent({ type: "click" });
 
   // welcome → ask → worry-choice
   root.queryOne((el) => el.dataset.action === "next").dispatchEvent({ type: "click" });
@@ -377,7 +377,7 @@ test("UI integration: walks path A via clicks, skips via button, and returns to 
   assert.ok(root.queryOne((el) => el.dataset.exitReason === "complete"));
 
   // 다시 진입해서 skip 버튼 2회로 outro → S02 복귀 확인
-  root.queryOne((el) => el.dataset.action === "start-sample").dispatchEvent({ type: "click" });
+  root.queryOne((el) => el.dataset.action === "start-routine").dispatchEvent({ type: "click" });
   root.queryOne((el) => el.dataset.action === "skip").dispatchEvent({ type: "click" });
   assert.equal(root.queryOne((el) => el.dataset.nodeId === "outro") !== null, true);
 

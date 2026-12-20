@@ -116,27 +116,67 @@ const MENU_ROUND_TRIPS = [
 ];
 
 async function sceneRoundTrip(page, how) {
-  await page.locator('[data-action="start-sample"]').click();
-  await expect(screen(page, "S04-sample")).toBeVisible();
-  await page.locator('[data-action="next"]').click();
-  if (how === "abort") await page.locator('[data-action="abort"]').click();
-  if (how === "escape") await page.keyboard.press("Escape");
+  await page.locator('[data-action="start-routine"]').click();
+  await expect(screen(page, "S03")).toBeVisible();
+  if (how === "abort") {
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await expect(screen(page, "S04")).toBeVisible();
+    await page.locator('[data-action="next"]').click();
+    await page.locator('[data-action="abort"]').click();
+  }
+  if (how === "escape") {
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await expect(screen(page, "S04")).toBeVisible();
+    await page.locator('[data-action="next"]').click();
+    await page.keyboard.press("Escape");
+  }
   if (how === "skip") {
-    await page.locator('[data-action="skip"]').click(); // 마무리 장면으로
-    await page.locator('[data-action="skip"]').click(); // 마무리에서 S02로
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await page.locator('[data-action="skip"]').click();
+    await page.locator('[data-action="skip"]').click();
+    await expect(screen(page, "S05")).toBeVisible();
+    await page.locator('[data-action="skip"]').click();
+    await expect(screen(page, "S06")).toBeVisible();
+    await page.locator('[data-action="skip"]').click();
+    await expect(screen(page, "S07")).toBeVisible();
+    await page.locator('[data-action="skip"]').click();
+  }
+  if (how === "complete") {
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await page.locator('[data-action="next"]').click();
+    await page.locator('[data-action="next"]').click();
+    await page.locator('[data-action="next"]').click();
+    await page.locator('[data-action="next"]').click();
+    await page.locator('[data-choice-id="pick-emo.makmak"]').click();
+    await expect(screen(page, "S05")).toBeVisible();
+    await page.locator('[data-action="next"]').click();
+    await expect(screen(page, "S06")).toBeVisible();
+    await page.locator('[data-action="step-now"]').click();
+    await expect(screen(page, "S07")).toHaveAttribute("data-phase", "letter");
+    await page.locator('[data-action="letter-next"]').click();
+    await expect(screen(page, "S07")).toHaveAttribute("data-phase", "letter-enc");
+    await page.locator('[data-action="farewell"]').click();
+    await expect(screen(page, "S07")).toHaveAttribute("data-phase", "farewell");
+    await page.locator('[data-action="finish-routine"]').click();
   }
   if (how === "relief") {
-    await page.locator('[data-action="next"]').click(); // 고민 선택지로
-    await page.locator('[data-choice-id="relief"]').click(); // 그냥 쉬러 왔어(S05)
-    await expect(screen(page, "S05")).toBeVisible();
+    await page.locator('[data-choice-id="relief-only"]').click();
+    await expect(screen(page, "S05")).toHaveAttribute("data-entry", "relief");
     await page.keyboard.press("Escape");
   }
   if (how === "safety") {
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
+    await expect(screen(page, "S04")).toBeVisible();
     await page.locator("#safety-guide-btn").click();
     await expect(screen(page, "S09")).toBeVisible();
     await page.locator('[data-action="return"]').click();
-    await expect(screen(page, "S04-sample")).toBeVisible();
+    await expect(screen(page, "S04")).toBeVisible();
     await page.locator('[data-action="abort"]').click();
+  }
+  if (how === "crisis") {
+    await page.locator('[data-choice-id="crisis-support"]').click();
+    await expect(screen(page, "S09")).toHaveAttribute("data-origin", "crisis");
+    await page.locator('[data-action="return"]').click();
   }
   await expect(screen(page, "S02")).toBeVisible();
 }
@@ -166,7 +206,7 @@ test.describe("QA12 자원 해제", () => {
     const baseline = await readResources(page, cdp);
 
     for (let i = 0; i < 4; i += 1) {
-      for (const how of ["abort", "escape", "skip", "relief", "safety"]) {
+      for (const how of ["abort", "escape", "skip", "complete", "relief", "safety", "crisis"]) {
         await sceneRoundTrip(page, how);
       }
       await menuRoundTrips(page);
@@ -198,8 +238,10 @@ test.describe("QA12 자원 해제", () => {
     await expect(page.locator("#sound-toggle-btn")).toHaveAttribute("aria-pressed", "true");
 
     for (let i = 0; i < 6; i += 1) {
-      await page.locator('[data-action="start-sample"]').click();
-      await expect(screen(page, "S04-sample")).toBeVisible();
+      await page.locator('[data-action="start-routine"]').click();
+      await expect(screen(page, "S03")).toBeVisible();
+      await page.locator('[data-situation-id="scene.career.myPath"]').click();
+      await expect(screen(page, "S04")).toBeVisible();
       await page.locator('[data-action="next"]').click();
       // 효과음이 울리는 도중에 나간다
       await (i % 2 === 0 ? page.locator('[data-action="abort"]').click() : page.keyboard.press("Escape"));
@@ -243,7 +285,8 @@ test.describe("QA12 자원 해제", () => {
     await page.locator("#sound-toggle-btn").click();
     await expect(page.locator("#sound-toggle-btn")).toHaveAttribute("aria-pressed", "false");
     const before = (await page.evaluate(() => window.__probe.audio)).oscillators;
-    await page.locator('[data-action="start-sample"]').click();
+    await page.locator('[data-action="start-routine"]').click();
+    await page.locator('[data-situation-id="scene.career.myPath"]').click();
     await page.locator('[data-action="next"]').click();
     await page.keyboard.press("Escape");
     await expect(screen(page, "S02")).toBeVisible();

@@ -1,22 +1,33 @@
 # 현재 상태
 
-> 마지막 갱신: 2026-12-20
+> 마지막 갱신: 2026-12-21
 
 ## 대상 버전·Phase
 
-- **V2 Phase 1 종료(2026-12-20)**, 다음은 Phase 2 착수 준비([active.md](tasks/active.md) · [phase-01.md](archive/v2/phase-01.md)). Phase 종료 독립 검수(R32) 1차·2차 REVISE → 3차 **PASS**(대상 `3eba924`, PR #25, [TEST_REPORT](testing/TEST_REPORT.md#v2-p1-12-독립-재검수-r32-3차-2026-12-20--pass)). 완료 V2-P1-01·03·04·05·06·07·09·10·11·12, 이관 V2-P1-02(잔여분)·08. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
+- **V2 Phase 2 진행 중** — `V2-P2-01~05`(`D-024`·`D-025` 확정분 + **`D-026` 실제 화면 피드백 반영: 중간 톤·따뜻한 소수 이모지·부적절 선택지 교체·캐릭터 확대·`S07` `잎콩` 중앙 배달 배웅·`S03` 시각 분리**) 로컬 구현·검증 **완료**(2026-12-21, [active.md](tasks/active.md#2-v2-phase-2-진행-중-2026-12-21) · [phase-02.md](archive/v2/phase-02.md)). **공식 점검선 1([D-014](DECISIONS.md))은 별도 세션 R32 독립 검수 PASS 전(대기)**이다.
+- **V2 Phase 1 종료(2026-12-20)**: Phase 종료 독립 검수(R32) 1차·2차 REVISE → 3차 **PASS**(대상 `3eba924`, PR #25, [TEST_REPORT](testing/TEST_REPORT.md#v2-p1-12-독립-재검수-r32-3차-2026-12-20--pass)). 완료 V2-P1-01·03·04·05·06·07·09·10·11·12, 이관 V2-P1-02(잔여분)·08. V2 Phase 0은 2026-12-17 종료: P0 범위 확정([D-014](DECISIONS.md)), 독립 검수(R32) 1차 REVISE → 2차 PASS([TEST_REPORT](testing/TEST_REPORT.md))
 - 2026-12-17 서비스 재정의([D-009](DECISIONS.md)): 대학 ~ 첫 취업 전환기 청년이 오두막 친구들에게 털어놓고, 덜어 내고, 응원받아 다시 나아가는 3분 루틴
-- V3는 V2 지인 테스트 이후 범위 확정
+- [D-023](DECISIONS.md)에 따라 V2 Phase 5는 기술·운영 검증과 R32 PASS로 완료한다. V3는 V2 기술 완료 후 Phase 0 범위를 승인받아 합성 입력 기반 문구 비교부터 진행한다. 지인 테스트는 최종 검증 빌드의 선택 후속 검증이다.
 
 ## 버전별 상태
 
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | Phase 1 종료(2026-12-20, 종료 독립 검수 3차 PASS, V2-P1-07 배포 독립 검수 PASS), Phase 2 착수 준비. Phase 0 독립 검수 PASS | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
-| v3 | AI 개인화 범위 후보(DRAFT). V2 결과를 보고 확정 | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
+| v2 | Phase 2 진행 중(`V2-P2-01~05` · `D-024~D-026` 반영·로컬 검증 PASS, 공식 점검선 1은 별도 세션 R32 독립 검수 대기). Phase 1·Phase 0 독립 검수 PASS | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
+
+- 2026-12-21 **V2-P2-05 `D-026` 실제 화면 피드백 반영 및 `S07` 후속 보완(L2, 로컬 검증):** 공감 우선 중간 톤·따뜻한 기본 이모지 소수(`💛`, `☕`, `🌿`, `✨`, `💌`, `🐾`, `🌙` — 금지 이모지 차단·`S09`/위기 문장 미사용), 부적절 선택지 교체(`ahead.interview` `설레`→`조마조마해`, `ahead.firstTime` `설레`→`막막해`, `exhausted.tears` `무감각해`→`버거워`, `career.leftBehind` `막연해`→`초조해`, `talk.alone` 한 걸음→`warmDrink`), 구도별 캐릭터 확대(단독 `204~220px`/320px `162px`, 3마리 `112~128px`, 오두막 `138~150px`), `S07` **`오늘의 편지 1/2`(`letter`) → `2/2`(`letter-enc`) 2화면 분리** + **따뜻하고 말똥한 표정(`comfort`, `smile: false`)** + **클로즈업 트리오(`.character-stage--close-trio`: `118/146/168px`, `버몽` 중앙 전진)** + **`잎콩` 중앙·자체 SVG 편지지·방방 뛰기/꼬리 살랑 배웅**(`reducedMotion` 정지), `S03` A안 시각적 분리(상시 노출 유지). '같이 하기' 단계는 Phase 4 backlog 등록. 검증: `QA21` **700건** PASS(`E01·E02`만 적용, A0·B0), `node --test` **48/48 PASS**, Playwright E2E **110/110 PASS**(1.6m, 재시도 0). 상세: [TEST_REPORT](testing/TEST_REPORT.md#v2-p2-05-d-026-실제-화면-피드백-반영-l2-2026-12-21).
+
+- 2026-12-21 **V2-P2-04 `D-025` 확정 반영 — `V2-P0-27` KIPRIS 0건·`V2-P0-06` `'마들랜'` 교차 검증·`V2-P0-15` 기기 저장 영속화(L2, 로컬 검증):** `별둥·버몽·잎콩` KIPRIS 9·41·42·44류 0건 확인(사용자), `https://www.129.go.kr/etc/madlan` 내 공식 포스터(`madlan_pc.png`) 직접 열람 교차 검증 후 `S09`에 **`문자 109 무료, 카카오톡·앱 '마들랜'은 데이터 요금 발생 가능`** 문구 반영(`E01` 동기화). `V2-P0-15` 기기 저장 6종(`userName`, `firstVisitDone`, `letters`, `replies`, `activity`, `prefs.reducedMotion`) 영속 어댑터, 편지·답장 **200통 상한(미열람 보호)**, `S10` **인라인 삭제 확인 1회**(`[정말 지우기]`/`[취소]`, `Escape` 취소) 구현. 검증: `QA21` **688건** PASS(`E01·E02`만 적용, A0·B0), `node --test` **48/48 PASS**, Playwright E2E **110/110 PASS**(1.6m, 재시도 0, 새로고침 유지·삭제 취소/확정 포함). 상세: [TEST_REPORT](testing/TEST_REPORT.md#v2-p2-04-d-025-확정-반영--v2-p0-270615-영속화-l2-2026-12-21).
+
+- 2026-12-21 **V2-P2-03 `V2-session-B` 11개 문서·[D-024](DECISIONS.md) 1차 확정분 반영 및 QA 재실행(L2, 로컬 검증):** `V2-session-B`의 결정(`D-023` → `vendace`에서 `V2-start` `D-023` 충돌 방지를 위해 **`D-024`**로 재번호)을 문서·`docs/assets/characters/`·`frontend/`·테스트에 전면 반영했다. 캐릭터 이름 **`별둥·버몽·잎콩`**(`방긋·뭉게·총총` 폐기), 전역 바·메뉴 **`"도움받을 곳"`**, `S09-B` 고정 문구(`109` 무료·24시간 / `1577-0199` 요금 미기재 / `119`, `1388`·`'마들랜'` 화면 미노출, `tel:` 링크), `6축×12장면`·`11` 한 걸음·`greet/enc/ltr/short/reply/bye`, `S05` 동행(`별둥` 숨쉬기 / `버몽` 쓰다듬기·차 / `잎콩` 걱정 태우기), `sampleScenario.js`의 `v1 A` 대사 제거(`V2-P0-09`), `QA21` 승인 예외 **`E01·E02`** 및 이모지 규칙(`AE01·BE01`) 반영. 검증: `QA21` **684건** PASS(`E01·E02`만 적용, A0·B0), `node --test` **48/48 PASS**, Playwright E2E 초기 102/110 → 4대사 장면 헬퍼 2곳 수정 후 재실행 **24/24 PASS**(합계 **110/110** 시나리오 통과, 재시도 0). 잔여: `V2-P0-15` 영속화, KIPRIS 9·41·42·44류 점검, `'마들랜'` 공식 원문 1회 대조, Phase 2 R32 독립 검수. 상세: [TEST_REPORT](testing/TEST_REPORT.md#v2-p2-03-v2-session-b-11개-문서d-024-반영-및-qa-재실행-l2-2026-12-21).
+
+- 2026-12-21 **V2-P2-02 메모리 전용 다음 날 답장·우편함(`S08`) 및 D-023·일정 추정 정합화(L2, 로컬 검증)**: `V2-P0-15`는 2종(`userName`, `firstVisitDone`)만 승인됨을 확인하고 미승인 항목은 `localStorage` 미저장(메모리 전용 `routineMemoryStore.js`·`S08` 우편함)으로 구현했다. `S02` `새 답장 1` 배지 가시 상태 14px·벽 영역 안 배치(`320~390px`)·`page.clock` 기반 다음 날 해금/무만료/시계 역행/`[해냈어]` 멱등/전체 삭제(`QA14·07` 메모리 범위), `QA06` 임시 콘텐츠 응원 원칙 자동·사람 점검, `QA21` 370건(임시 100건) A0·B0 PASS, `node --test` **48/48 PASS**, Playwright E2E **110/110 PASS**(재시도 0). `V2-start`의 `D-023`·일정 첫 추정(21~39일/기준 30일)을 정합화했다. `V2-session-B` 작업본 변경 0건(B 승인 근거 미확인). 공식 점검선 1 미통과. 상세: [TEST_REPORT](testing/TEST_REPORT.md#v2-p2-02-메모리-기반-다음-날-답장우편함-s08-및-d-023-정합화-l2-2026-12-21).
+
+- 2026-12-21 **V2-P2-01 임시 콘텐츠 1세트 루틴 0~5단계·안전 경로 연결 완료(L2, 로컬 검증)**: [D-019](DECISIONS.md) (B)에 따라 `routineContent.js`(`contentStatus: "temporary"`, `isTemporary: true`)·`routineValidator.js`·`routineDomain.js`·`S03~S07`·`S09(crisis)`·`qa21Checker.mjs`를 구현하고 S01·S02 정상 진입점에서 연결했다(`S04-sample` 라우트 제거). 미승인 저장 항목은 메모리(`AppState.memoryRecords`)에만 두고 `localStorage` 허용 키 2개를 유지했다. 검증: QA21 354건(임시 100건) A0·B0 PASS, `node --test` **45/45 PASS**, Playwright E2E **98/98 PASS**(QA01·02·03·04·08·12·배경·UI·글자 크기 전수, desktop+Pixel 7, 재시도 0). 저장·답장 인계 형식은 [ARCHITECTURE](ARCHITECTURE.md#phase-2-루틴편지답장-데이터-형식-계약-저장답장-인계용-v2-p2-01), 결과는 [TEST_REPORT](testing/TEST_REPORT.md#v2-p2-01-임시-콘텐츠-루틴-05단계-연결검증-l2-2026-12-21). 공식 점검선 1은 미통과(확정 콘텐츠·저장 정책·R32 대기).
 
 - 2026-12-20 **V2 Phase 1 종료**: 종료 독립 검수(R32) 1차 REVISE(`9b646e3`, 지적 4건 → `04049d3` 수정) → 2차 REVISE(`bcd9eba`, S01 소개 단락 13.44px → 사용자 예외 승인, [SCREEN_DESIGN §6.4](design/SCREEN_DESIGN.md#64-공용-스타일-기준-s01s02장면-화면바-공통)) → V2-P1-12 화면 전체 글자 크기 전수 E2E(`frontend/tests/e2e/font-size.spec.mjs`) 추가 → 3차 **PASS**(`3eba924`, 단위 36/36·Playwright 78/78·독립 결함 주입 3종 검출, [TEST_REPORT](testing/TEST_REPORT.md#v2-p1-12-독립-재검수-r32-3차-2026-12-20--pass)). PR #25 머지(`d4efc29`) 후 CI PASS, 수정본 V2 운영 반영·v1 응답 불변 확인([TEST_REPORT](testing/TEST_REPORT.md#pr-25-머지-후-ci운영-반영-확인-2026-12-20--pass)). 일정 추정 순서 변경·V2-P1-09 배포 확인 대체는 사용자 승인([D-019](DECISIONS.md) 개정).
 
@@ -56,11 +67,11 @@
 
 ## 다음 작업
 
-1. **V2 일정 첫 추정**(D-019 (A) Phase 1 닫기 항목, Phase 1 종료 후 첫 작업으로 이관, 사용자 승인 2026-12-20): Phase 0·1의 실제 소요(2026-12-17 ~ 12-20)를 근거로 Phase 2~5 추정
-2. Phase 2 착수: [D-019](DECISIONS.md) (B) 임시 콘텐츠 1세트로 루틴 0~5단계·편지·기기 저장·안전 경로 연결을 먼저 구현. `frontend-tests`는 2026-12-20 main 필수 검사로 지정함([D-022](DECISIONS.md))
-   - 진행 방식: [D-019](DECISIONS.md)(Phase 2는 임시 콘텐츠로 흐름 먼저, Phase 3 선행 조사 V2-P0-19·20·26 지금 착수·구현은 점검선 1 이후)
-3. Phase 2 착수 전까지: [V2-P0-05](tasks/active.md) 루틴 콘텐츠, [V2-P0-06](tasks/active.md) 안전 경로·금지어 목록(초안 2차, 방향 승인·요금 확인 후 확정), V2-P0-09·10(성격·관계·말투 확정 포함)·15(나머지 항목)·17
-4. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
+1. **Phase 2 승인 대기 및 후속 작업**([active.md](tasks/active.md#2-v2-phase-2-진행-중-2026-12-21)):
+   - `[사용자]` 실제 화면 둘러보기(2차 문구 다듬기, `D-019 (B)`) 및 `S09` `tel:` 링크 실기기 확인.
+   - **별도 새 세션 R32 독립 검수** 실행 → PASS 시 **공식 점검선 1([D-014](DECISIONS.md))** 통과 및 Phase 2 종료.
+   - `frontend-tests`는 main 필수 검사([D-022](DECISIONS.md)). 원격 push·운영 배포는 별도 승인.
+2. [V2-P1-08](tasks/active.md) D 드라이브 개발 환경 정리 `[사용자]` (새 SSD 교체 계획과 함께)
 
 Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 3.3, 상세 이력은 [archive/v2/phase-01.md](archive/v2/phase-01.md)(Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)).
 
@@ -74,7 +85,7 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - v1의 클라이언트 → Supabase 직접 공개 쓰기가 v1에 그대로 남아 있음. V2는 방명록을 쓰지 않으며 v1은 보존 대상이라 별도 작업을 두지 않음. 운영 스키마와 `supabase/schema.sql`의 일치 여부는 검증하지 않음(NOT RUN)
 - v1 캐릭터·제목이 실제 아티스트를 참조함. V2 화면·자산에 연상 요소가 남지 않도록 Phase 0 점검 필요 (D-004)
 - 부하 측정 결과는 로컬 합성 데이터 기준이며 운영 규모 성과가 아님. 측정 전이라 목표 수치 없음 (NFR-09)
-- 표현 금지 자동 검사(QA21)는 실제 콘텐츠가 생기는 Phase 2·4 전까지 NOT RUN (독립 검수 기록)
+- 표현 금지 자동 검사(QA21): 2026-12-21(`V2-P2-05` `S07` 보완 포함, [D-024](DECISIONS.md)~[D-026](DECISIONS.md) 반영) `frontend/src`·`routineContent.js` **700건 PASS**(승인 예외 **`E01·E02`만 적용**, 허용 이모지 외 0건, A0·B0). 친구들의 이야기(`V2-P0-25`)·알림 문구 및 최종 출시 전 사람 점검표는 **NOT RUN**
 - 현재 D 드라이브는 USB 이동식 exFAT 디스크(238GB, 여유 약 15GB)라 Docker/WSL 데이터를 둘 수 없고 연결이 끊기면 저장소가 사라진다. NTFS 내장 SSD로 교체된 뒤 Docker·PostgreSQL·Gradle을 D로 설정 ([D-017](DECISIONS.md))
 - `FNM_DIR`이 `C:\dev\fnm`을 가리키고 `D:\dev\fnm`도 있어 불일치 (V2-P1-08)
 - 알림(F16)은 예약 발송이 가능한 무료 백엔드가 필요하며, iOS Web Push는 홈 화면 추가 등 플랫폼 제약이 있음. 확인 전 (V2-P0-19·20)
@@ -83,15 +94,15 @@ Phase 1 구현은 Antigravity에서 진행합니다. 읽는 순서는 AGENTS.md 
 - V3 AI 개인화(태그 전송)는 R19 "고민 선택·감정 정보는 클라이언트에서만 처리"와 충돌. V3 착수 전 R19 개정 승인 필요 (PLANNING_V3 §3)
 - 재방문 장치(답장·이야기 포함)의 효과는 미검증. 지인 테스트에서 다시 온 이유를 함께 확인 (PLANNING_V2 §8)
 - 캐릭터 그래픽은 Gemini로 생성했고 권리 상태는 `확인(조건)`: 상업 이용 명시 문구·유사 결과 안내·이용 책임 조항은 확인하지 못했고 AI 생성물 보호 범위는 미확인이며 독점 권리를 전제하지 않는다. 수익·상업 배포 시 재확인, 캐릭터를 AI 생성물로 표기해야 한다([RIGHTS](assets/RIGHTS.md) §8)
-- 서비스 제목 「구름에 기대」 상표(KIPRIS): 2026-12-18 사용자가 KIPRIS 상표 탭에서 「구름에 기대」를 띄어쓰기 있음·없음(`구름에기대`) 둘 다 검색해 동일·유사 상표 없음(결과 0건)을 확인(사전 점검이며 법적 유사 판단은 아님). 남은 것: 캐릭터 이름 3종(반짝이·포근이·토닥이)은 상표 점검 결과 변경하기로 결정(D-020, V2-P0-27)했고 새 이름은 미정이라 새 이름 점검 NOT RUN([RIGHTS](assets/RIGHTS.md) §6 항목 10). 유사 영역 앱 "구름모드 - 감정 기록 일기"와의 혼동 여부 출시 전 재검토 ([CHARACTERS](design/CHARACTERS.md))
-- S09 안전 안내는 V2-P1-05에서 임시 화면(문구·연락처 없음)만 연결됨. 문구·연락처 초안(2차)과 공식 출처 확인(2026-12-18)은 끝났으나 사용자 확정 전이며 구현 전이라 V2를 사용자에게 공개하기 전 확정·반영이 필요함. 109·1577-0199·1388 요금과 1577-0199 운영 시간은 공식 페이지에서 확인하지 못해 문구에 쓰지 않음([SECURITY](SECURITY.md#안전-안내-연락처-출처-v2-p0-06)). (해소 2026-12-20, V2-P1-11: 임시 화면·메뉴의 `V2-P0-06`·`Phase 4 연결 예정`·`S02` 등 내부 개발 표기를 모두 제거하고 다정한 안내 문구로 교체함, E2E L10 자동 검증 PASS)
+- 서비스 제목 「구름에 기대」 상표(KIPRIS): 2026-12-18 동일·유사 0건 확인. 캐릭터 이름 **`별둥·버몽·잎콩`** 도 2026-12-21 사용자가 KIPRIS 9·41·42·44류 동일 명칭 등록·출원 **0건 확인 완료**([D-020](DECISIONS.md)·[D-025](DECISIONS.md), [RIGHTS](assets/RIGHTS.md) §6 항목 10, 법적 유사 판단은 변리사 소관). 유사 영역 앱 "구름모드 - 감정 기록 일기"와의 혼동 여부 출시 전 재검토 ([CHARACTERS](design/CHARACTERS.md))
+- S09 도움받을 곳(안전 안내)은 2026-12-21 [D-024](DECISIONS.md)·[D-025](DECISIONS.md)로 `"도움받을 곳"` 명칭·109(전화 무료·문자 무료·카톡/앱 `'마들랜'` 데이터 요금 발생 가능, `129.go.kr/etc/madlan` 공식 포스터 교차 검증 완료)·1577-0199(요금 미기재)·119(긴급 확인)·1388 제외(문서 전용 기록, 화면 미표시)를 확정·반영했다. 남은 것: `tel:` 링크 실기기 확인.
 - 배포 주소에서 `frontend/tests/`(E2E 소스·`package.json`)가 공개로 열리고 CSP 등 보안 헤더는 설정되어 있지 않다. 비밀값은 없으며 수용 여부·헤더 설정은 결정 전([OPERATIONS §5.4](OPERATIONS.md))
-- 서비스 영문 표기를 `gureume-gidae`로 쓰기 시작했다(D-012 메모). 제목 상표 사전 점검을 통과해(2026-12-18) V2 주소 공유 보류는 해제했다. 캐릭터 이름 3종은 상표 점검 결과 변경하기로 결정했다([D-020](DECISIONS.md), V2-P0-27, 새 이름 미정)
+- 서비스 영문 표기를 `gureume-gidae`로 쓰기 시작했다(D-012 메모). 제목·캐릭터 이름(`별둥·버몽·잎콩`) 모두 KIPRIS 9·41·42·44류 사전 점검 0건 확인 완료([D-020](DECISIONS.md)·[D-025](DECISIONS.md))
 - V2 배포본에 CSS 오두막 배경이 반영됐다(V2-P1-09·11). 음악은 V2-P0-17에서 다룬다([D-019](DECISIONS.md))
 - E2E(V2-P1-06)는 이 PC의 Chrome 첫 기동이 10~30초로 느려 워커 8개에서 시작 단계 시간 초과(4/30)가 났고, 워커 3개·시간 제한 상향으로 38/38 두 번 통과했다. CI 러너(ubuntu-24.04, Chrome 158)에서는 1회 실행에서 38/38 통과(35.9초)했으나 반복 안정성은 미확인이며 재시도(retries)는 쓰지 않는다. 브라우저는 설치된 Chrome에 의존하며 Safari·Firefox는 범위 밖(NOT RUN)
 - 헤드리스 Chrome의 오디오 장치·렌더러 오류로 소리 E2E(QA12)가 이 PC에서 8회 중 약 2회 실패한다(수정 전 main에서도 동일하게 재현, 배경과 무관). 검사를 `stop()` 호출(결정적)과 오디오 시계 기반 `ended`로 나눠 보강했고 재시도는 두지 않았다. CI 러너 안정성은 반복 실행으로 확인 필요 ([TEST_REPORT](testing/TEST_REPORT.md))
 - 기본 버튼 글자 대비(흰 글자·호박색 2.41:1)와 S02 메뉴 기본 버튼 가독성 결함을 V2-P1-09에서 함께 고쳤다(V2-P1-05에서 생긴 결함)
 - V2에 아이콘 자산이 없어 모든 페이지 로드에서 `/favicon.ico` 404가 콘솔 오류로 남는다. E2E는 이 URL만 예외로 두고 다른 콘솔 오류는 실패로 센다. 공개 전에 아이콘 자산(RIGHTS 등록)이 필요함
-- S10 전체 삭제(기기 저장 기록 지우고 첫 방문으로)는 확인 절차 없이 바로 실행됨. 현재 저장 항목이 이름·첫 방문 표시뿐이라 영향은 작지만 편지·기록 저장(Phase 2)이 생기기 전에 확인 단계 여부를 결정해야 함
-- V2 일정 추정이 아직 없음. Phase 1의 실제 소요를 본 뒤 추정
-- UI 개편(D-021, V2-P1-11)은 실제 Chrome 렌더링에서 대비(8.16~11.76:1)·경계(9.12~11.76:1)·44px 터치 영역·320×568 한 줄 바 및 비겹침·모션 줄임을 모두 실측 통과하고 사용자 육안 확인을 마쳤으며 새 CSS/인라인 SVG 그래픽은 [RIGHTS](assets/RIGHTS.md)에 등록했다. 수동 확인 HTML 4종은 R32 지적 수정 후 갱신·실행해 PASS(24/37/31/3). 글자 크기는 V2-P1-12 전수 E2E가 예외 2개(하단 고지, S01 소개 단락 13.44px — 사용자 승인) 외 14px 이상을 강제한다. 남은 항목: Safari·Firefox·실기기·스크린리더·OS 모션 줄임 NOT RUN, 우편함 `새 답장` 배지는 Phase 1에서 항상 숨김이라 글자 크기 미측정(Phase 2 답장 작업 수용 기준에 포함, [backlog](tasks/backlog.md#phase-1-종료-후속-2026-12-20-사용자-승인)). 실기기·다른 브라우저 점검은 지인 테스트 공개 전에 수행([backlog](tasks/backlog.md#phase-1-종료-후속-2026-12-20-사용자-승인))
+- 해소(2026-12-21, `V2-P2-04`, [D-025](DECISIONS.md)): `S10` 전체 삭제에 **1회 인라인 확인 단계**(`[정말 지우기]` / `[취소]`, `Escape`는 확인 닫기 우선)를 적용했고 단위·Playwright E2E(취소 시 보존·확정 시 `gureum_v2_*`만 삭제)로 검증했다.
+- 해소(2026-12-21, `V2-start` 정합화): V2 일정 첫 추정 완료([active §4](tasks/active.md#4-v2-일정-첫-추정-2026-12-21), D-023 반영 21~39일/기준 30일). 콘텐츠 승인과 무료 알림 호스팅은 일정 변수로 남음
+- UI 개편(D-021, V2-P1-11)은 실제 Chrome 렌더링에서 대비(8.16~11.76:1)·경계(9.12~11.76:1)·44px 터치 영역·320×568 한 줄 바 및 비겹침·모션 줄임을 모두 실측 통과하고 사용자 육안 확인을 마쳤으며 새 CSS/인라인 SVG 그래픽은 [RIGHTS](assets/RIGHTS.md)에 등록했다. 수동 확인 HTML 4종은 R32 지적 수정 후 갱신·실행해 PASS(24/37/31/3). 글자 크기는 V2-P1-12 전수 E2E가 예외 2개(하단 고지, S01 소개 단락 13.44px — 사용자 승인) 외 14px 이상을 강제한다. 남은 항목: Safari·Firefox·실기기·스크린리더·OS 모션 줄임 NOT RUN. (해소 2026-12-21, `V2-P2-02`: 우편함 `새 답장 1` 배지 가시 상태 14px·벽 영역 안 배치 E2E 통과, 메모리 범위.) 실기기·다른 브라우저 점검은 Phase 5 기술 완료 전에 수행([backlog](tasks/backlog.md#phase-1-종료-후속-2026-12-20-사용자-승인))

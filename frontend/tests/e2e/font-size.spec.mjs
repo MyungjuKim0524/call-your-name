@@ -121,14 +121,10 @@ async function assertAllVisibleFontsAtLeast14px(page, screenId, viewport) {
   expect(violations, `14px 미만 글자 발견:\n${detail}`).toEqual([]);
 }
 
-/** S02에서 이야기 장면의 고민 고르기(worry-choice) 노드까지 진입한다. */
-async function goToWorryChoice(page) {
-  await page.locator('[data-action="start-sample"]').click();
-  await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "welcome");
-  await page.locator('[data-action="next"]').click();
-  await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "ask");
-  await page.locator('[data-action="next"]').click();
-  await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "worry-choice");
+/** S02에서 고민 고르기(S03)로 진입한다. */
+async function goToS03(page) {
+  await page.locator('[data-action="start-routine"]').click();
+  await expect(screen(page, "S03")).toBeVisible();
 }
 
 test.describe("V2-P1-12 화면 전체 글자 크기 전수 검사 (>=14px, 예외 2개만 허용)", () => {
@@ -151,33 +147,47 @@ test.describe("V2-P1-12 화면 전체 글자 크기 전수 검사 (>=14px, 예�
       await expect(page.locator('[data-role="intro-greeting"]')).toContainText(NAME_20_CHARS);
       await assertAllVisibleFontsAtLeast14px(page, "S01(intro)", vp);
 
-      // 3. 장면 전 노드: welcome → ask → worry-choice → A 격려 1·2 → 마무리(outro)
+      // 3. 루틴 전 화면·노드: S03 → S04(line-1·line-2·emotion-choice) → S05(routine) → S06 → S07(letter·farewell)
       await page.locator('[data-action="start-first-routine"]').click();
-      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "welcome");
-      await assertAllVisibleFontsAtLeast14px(page, "S04-sample(welcome)", vp);
+      await expect(screen(page, "S03")).toBeVisible();
+      await assertAllVisibleFontsAtLeast14px(page, "S03", vp);
+
+      await page.locator('[data-situation-id="scene.career.myPath"]').click();
+      await expect(screen(page, "S04")).toHaveAttribute("data-node-id", "line-1");
+      await assertAllVisibleFontsAtLeast14px(page, "S04(line-1)", vp);
 
       await page.locator('[data-action="next"]').click();
-      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "ask");
-      await assertAllVisibleFontsAtLeast14px(page, "S04-sample(ask)", vp);
+      await expect(screen(page, "S04")).toHaveAttribute("data-node-id", "line-2");
+      await assertAllVisibleFontsAtLeast14px(page, "S04(line-2)", vp);
 
       await page.locator('[data-action="next"]').click();
-      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "worry-choice");
-      await assertAllVisibleFontsAtLeast14px(page, "S04-sample(worry-choice)", vp);
+      await page.locator('[data-action="next"]').click();
+      await page.locator('[data-action="next"]').click();
+      await expect(screen(page, "S04")).toHaveAttribute("data-node-id", "emotion-choice");
+      await assertAllVisibleFontsAtLeast14px(page, "S04(emotion-choice)", vp);
 
-      await page.locator('[data-choice-id="A"]').click();
-      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "a-encourage-1");
-      await assertAllVisibleFontsAtLeast14px(page, "S04-sample(a-encourage-1)", vp);
+      await page.locator('[data-choice-id="pick-emo.noConf"]').click();
+      await expect(screen(page, "S05")).toHaveAttribute("data-entry", "routine");
+      await assertAllVisibleFontsAtLeast14px(page, "S05(routine)", vp);
 
       await page.locator('[data-action="next"]').click();
-      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "a-encourage-2");
-      await assertAllVisibleFontsAtLeast14px(page, "S04-sample(a-encourage-2)", vp);
+      await expect(screen(page, "S06")).toBeVisible();
+      await assertAllVisibleFontsAtLeast14px(page, "S06", vp);
 
-      await page.locator('[data-action="next"]').click();
-      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "outro");
-      await assertAllVisibleFontsAtLeast14px(page, "S04-sample(outro)", vp);
+      await page.locator('[data-action="step-now"]').click();
+      await expect(screen(page, "S07")).toHaveAttribute("data-phase", "letter");
+      await assertAllVisibleFontsAtLeast14px(page, "S07(letter)", vp);
+
+      await page.locator('[data-action="letter-next"]').click();
+      await expect(screen(page, "S07")).toHaveAttribute("data-phase", "letter-enc");
+      await assertAllVisibleFontsAtLeast14px(page, "S07(letter-enc)", vp);
+
+      await page.locator('[data-action="farewell"]').click();
+      await expect(screen(page, "S07")).toHaveAttribute("data-phase", "farewell");
+      await assertAllVisibleFontsAtLeast14px(page, "S07(farewell)", vp);
 
       // 4. S02 오두막 홈 (복귀 배너 표시 상태 포함) 및 이름 바꾸기 패널 열림
-      await page.locator('[data-action="next"]').click();
+      await page.locator('[data-action="finish-routine"]').click();
       await expect(screen(page, "S02")).toBeVisible();
       await expect(page.locator(".status-banner")).toBeVisible();
       await assertAllVisibleFontsAtLeast14px(page, "S02", vp);
@@ -188,23 +198,32 @@ test.describe("V2-P1-12 화면 전체 글자 크기 전수 검사 (>=14px, 예�
       await page.keyboard.press("Escape");
       await expect(page.locator("#s02-name-panel")).toBeHidden();
 
-      // 5. 장면 분기: 말하기 어려움 → 마무리(outro) → S02
-      await goToWorryChoice(page);
+      // 5. 루틴 분기: 30초 모드(quick-30s) → S07 → S02
+      await goToS03(page);
       await page.locator('[data-choice-id="hard-to-say"]').click();
-      await expect(screen(page, "S04-sample")).toHaveAttribute("data-node-id", "outro");
-      await assertAllVisibleFontsAtLeast14px(page, "S04-sample(hard-to-say->outro)", vp);
-      await page.locator('[data-action="next"]').click();
+      await expect(screen(page, "S07")).toHaveAttribute("data-mode", "quick-30s");
+      await assertAllVisibleFontsAtLeast14px(page, "S07(quick-30s)", vp);
+      await page.locator('[data-action="farewell"]').click();
+      await page.locator('[data-action="finish-routine"]').click();
       await expect(screen(page, "S02")).toBeVisible();
 
-      // 6. 장면 분기: 쉬어가기(relief) → S05
-      await goToWorryChoice(page);
-      await page.locator('[data-choice-id="relief"]').click();
-      await expect(screen(page, "S05")).toBeVisible();
-      await assertAllVisibleFontsAtLeast14px(page, "S05", vp);
+      // 6. 루틴 분기: 쉬어가기(relief-only) → S05(relief)
+      await goToS03(page);
+      await page.locator('[data-choice-id="relief-only"]').click();
+      await expect(screen(page, "S05")).toHaveAttribute("data-entry", "relief");
+      await assertAllVisibleFontsAtLeast14px(page, "S05(relief)", vp);
       await page.locator('[data-action="go-home"]').click();
       await expect(screen(page, "S02")).toBeVisible();
 
-      // 7. S08(우편함), S09(안전 안내), S10(설정), S11(친구들의 이야기)
+      // 6-2. 루틴 분기: 위기 선택지 → S09(crisis)
+      await goToS03(page);
+      await page.locator('[data-choice-id="crisis-support"]').click();
+      await expect(screen(page, "S09")).toHaveAttribute("data-origin", "crisis");
+      await assertAllVisibleFontsAtLeast14px(page, "S09(crisis)", vp);
+      await page.locator('[data-action="return"]').click();
+      await expect(screen(page, "S02")).toBeVisible();
+
+      // 7. S08(우편함: 편지·대기 답장·해냈어 버튼 포함), S09(안전 안내), S10(설정), S11(친구들의 이야기)
       for (const [trigger, screenId, backAction] of [
         ['[data-action="menu-mailbox"]', "S08", '[data-action="go-home"]'],
         ["#safety-guide-btn", "S09", '[data-action="return"]'],
@@ -217,6 +236,41 @@ test.describe("V2-P1-12 화면 전체 글자 크기 전수 검사 (>=14px, 예�
         await page.locator(backAction).click();
         await expect(screen(page, "S02")).toBeVisible();
       }
+    });
+
+    test(`${vp.name}: S02 '새 답장 1' 배지 및 S08 도착 답장·[해냈어] 상태도 14px 이상이다`, async ({
+      page,
+      pageErrors,
+    }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.clock.install({ time: new Date("2026-12-21T12:00:00") });
+      await page.addInitScript(() => localStorage.setItem("gureum_v2_firstVisitDone", "true"));
+      await page.goto("/");
+
+      await goToS03(page);
+      await page.locator('[data-situation-id="scene.career.myPath"]').click();
+      await page.locator('[data-action="skip"]').click();
+      await page.locator('[data-action="skip"]').click();
+      await page.locator('[data-action="skip"]').click();
+      await page.locator('[data-action="step-now"]').click();
+      await page.locator('[data-action="letter-next"]').click();
+      await page.locator('[data-action="farewell"]').click();
+      await page.locator('[data-action="finish-routine"]').click();
+
+      // 다음 날로 이동 → S02에 '새 답장 1' 배지 노출 상태 전수 측정
+      await page.clock.setFixedTime(new Date("2026-12-22T10:00:00"));
+      await page.locator('[data-action="menu-stories"]').click();
+      await page.locator('[data-action="go-home"]').click();
+      await expect(page.locator('[data-role="mailbox-badge"]')).toBeVisible();
+      await assertAllVisibleFontsAtLeast14px(page, "S02(mailbox-badge)", vp);
+
+      // S08 도착 답장 → 열람 → [해냈어] 상태 전수 측정
+      await page.locator('[data-action="menu-mailbox"]').click();
+      await expect(screen(page, "S08")).toBeVisible();
+      await assertAllVisibleFontsAtLeast14px(page, "S08(arrived-reply)", vp);
+      await page.locator('[data-action="open-reply"]').click();
+      await page.locator('[data-action="mark-step-done"]').click();
+      await assertAllVisibleFontsAtLeast14px(page, "S08(opened-and-done)", vp);
     });
   }
 });

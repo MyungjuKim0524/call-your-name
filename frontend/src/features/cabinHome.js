@@ -1,5 +1,7 @@
 import { createCharacterElement, CHARACTERS } from "../content/characters.js";
 import { createUiIcon } from "../content/uiIcons.js";
+import { buildCabinGreeting, formatLocalDate } from "../core/routineDomain.js";
+import { evaluateReplies } from "../storage/routineMemoryStore.js";
 import { DEFAULT_USER_NAME, normalizeUserName } from "../core/state.js";
 import { STORAGE_KEYS } from "../storage/localStore.js";
 
@@ -7,19 +9,21 @@ const EXIT_REASON_TEXT = Object.freeze({
   complete: "이야기를 마치고 오두막으로 돌아왔어.",
   skip: "이야기를 건너뛰고 오두막으로 돌아왔어.",
   abort: "잠깐 멈추고 오두막으로 돌아왔어. 언제든 다시 이어갈 수 있어.",
+  safety: "잠시 쉬어 갈 수 있게 오두막으로 돌아왔어.",
 });
 
 /**
- * S02 오두막 홈의 방 내부 메뉴 3개 (D-021 개정 2026-12-20, SCREEN_DESIGN §3.1·§6.3 L04).
- * 나머지 2개(설정 → S10, 안전 안내 → S09)는 상단 흰 바에 1번 누름으로 둔다(L03·L09).
- * '그냥 쉬러 왔어(S05)'는 고민 고르기 선택지(S03 / 현재 샘플 worry-choice)로 이동했다(사용자 승인 2026-12-20).
+ * S02 오두막 홈의 방 내부 메뉴 3개 (D-021 개정 2026-12-20, V2-P2-01, SCREEN_DESIGN §3.1·§6.3 L04).
+ * 나머지 2개(설정 → S10, 도움받을 곳 → S09)는 상단 흰 바에 1번 누름으로 둔다(L03·L09).
+ * '그냥 쉬러 왔어(S05)'는 고민 고르기 선택지(S03)에 둔다.
  */
 export const CABIN_ROOM_MENUS = Object.freeze({
   routine: Object.freeze({
     id: "routine",
-    action: "start-sample",
+    action: "start-routine",
     title: "이야기하러 왔어",
-    target: "S04-sample",
+    target: "S03",
+    params: Object.freeze({ entrySource: "S02" }),
     primary: true,
   }),
   stories: Object.freeze({
@@ -106,7 +110,14 @@ export function createCabinHomeScreen() {
         return btn;
       };
 
-      const unreadCount = Number(params.unreadReplyCount ?? state.get("unreadReplyCount") ?? 0);
+      const todayLocalDate = params.todayLocalDate || formatLocalDate();
+      const computedUnread = evaluateReplies({
+        replies: state.get("memoryRecords")?.replies,
+        todayLocalDate,
+      }).unreadCount;
+      const unreadCount = Number(
+        params.unreadReplyCount ?? state.get("unreadReplyCount") ?? computedUnread
+      );
       const mailboxBtn = createIconPropButton(
         CABIN_ROOM_MENUS.mailbox,
         "mailbox",
@@ -182,10 +193,17 @@ export function createCabinHomeScreen() {
       statusRegion.className = "cabin-dialogue-status speech-bubble";
       statusRegion.setAttribute("role", "status");
 
+      const formatGreeting = (name) =>
+        buildCabinGreeting({
+          userName: name,
+          lastVisitLocalDate: state.get("memoryRecords")?.activity?.lastVisitLocalDate ?? null,
+          todayLocalDate: params.todayLocalDate || formatLocalDate(),
+        });
+
       const greeting = doc.createElement("p");
       greeting.className = "cabin-greeting";
       greeting.dataset.role = "greeting";
-      greeting.textContent = `${state.get("userName")}, 오두막에 잘 왔어.`;
+      greeting.textContent = formatGreeting(state.get("userName"));
       statusRegion.appendChild(greeting);
 
       const exitReason = params.exitReason || state.get("lastExitReason");
@@ -313,7 +331,7 @@ export function createCabinHomeScreen() {
         const normalized = normalizeUserName(nameInput.value);
         const remember = rememberCheckbox.checked && nameInput.value.trim().length > 0;
         state.set({ userName: normalized, rememberName: remember });
-        greeting.textContent = `${normalized}, 오두막에 잘 왔어.`;
+        greeting.textContent = formatGreeting(normalized);
         if (store) {
           if (remember) {
             store.set(STORAGE_KEYS.USER_NAME, normalized);
@@ -387,7 +405,7 @@ export function createCabinHomeScreen() {
         nameInput.value = "";
         rememberCheckbox.checked = false;
         state.set({ userName: DEFAULT_USER_NAME, rememberName: false });
-        greeting.textContent = `${DEFAULT_USER_NAME}, 오두막에 잘 왔어.`;
+        greeting.textContent = formatGreeting(DEFAULT_USER_NAME);
         if (store) {
           store.remove(STORAGE_KEYS.USER_NAME);
         }

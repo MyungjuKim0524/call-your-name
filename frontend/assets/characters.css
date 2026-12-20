@@ -130,17 +130,50 @@
   50%      { transform: rotate(13deg); }
 }
 
+/* S07 배웅 화면: 잎콩이 편지지를 들고 방방 뛰며 꼬리 살랑 춤추는 연출 (D-026) */
+.character-card--deliver {
+  animation: deliver-hop-dance 1.15s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.delivery-letter-badge {
+  position: absolute;
+  top: 22%;
+  right: 2%;
+  width: 56px;
+  height: 44px;
+  pointer-events: none;
+  animation: deliver-letter-bob 0.9s ease-in-out infinite;
+  filter: drop-shadow(2px 2px 0 rgba(74, 60, 54, 0.35));
+}
+
+@keyframes deliver-hop-dance {
+  0%, 100% { transform: translateY(0px) rotate(-1.6deg); }
+  25%      { transform: translateY(-10px) rotate(1.8deg); }
+  50%      { transform: translateY(-1px) rotate(1.6deg); }
+  75%      { transform: translateY(-12px) rotate(-1.8deg); }
+}
+
+@keyframes deliver-letter-bob {
+  0%, 100% { transform: translateY(0px) rotate(-8deg); }
+  50%      { transform: translateY(-8px) rotate(6deg); }
+}
+
 /* 모션 줄임: 시스템 설정과 화면의 "모션 줄임" 버튼 모두 모든 캐릭터 모션을 끈다 */
 @media (prefers-reduced-motion: reduce) {
   .svg-char,
-  .svg-char * {
+  .svg-char *,
+  .character-card--deliver,
+  .delivery-letter-badge {
     animation: none !important;
     transition: none !important;
   }
 }
 
 html[data-reduced-motion="true"] .svg-char,
-html[data-reduced-motion="true"] .svg-char * {
+html[data-reduced-motion="true"] .svg-char *,
+html[data-reduced-motion="true"] .character-card--deliver,
+html[data-reduced-motion="true"] .delivery-letter-badge {
   animation: none !important;
   transition: none !important;
 }

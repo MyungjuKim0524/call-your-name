@@ -23,7 +23,11 @@ export function interpolateText(template, userName) {
     return String(template(safeName));
   }
   if (typeof template !== "string") return "";
-  return template.replaceAll("{name}", safeName);
+  return template
+    .replace(/\{name:([^/{}]+)\/([^/{}]+)\}/g, (_match, withBatchim, withoutBatchim) => {
+      return `${safeName}${resolveJosa(safeName, withBatchim, withoutBatchim)}`;
+    })
+    .replaceAll("{name}", safeName);
 }
 
 /**
@@ -105,6 +109,7 @@ export class SceneEngine {
       nodeId: node.id,
       choiceId: choice.id,
       axisId: choice.axisId ?? null,
+      emotionId: choice.emotionId ?? null,
     });
     this._transitionTo(choice.next, "complete");
     return this.getSnapshot();

@@ -1,3 +1,5 @@
+import { createInitialMemoryRecords } from "./routineDomain.js";
+
 /**
  * 클라이언트 메모리 상태 관리 (AGENTS R19: 이름·선택 정보는 기기 밖으로 보내지 않는다).
  */
@@ -21,6 +23,9 @@ export class AppState {
       reducedMotion: Boolean(initial.reducedMotion ?? false),
       lastExitReason: null,
       lastChoiceId: null,
+      memoryRecords: initial.memoryRecords ?? createInitialMemoryRecords(),
+      routineVariationSeed: Number(initial.routineVariationSeed ?? 0),
+      routineSessionSeq: Number(initial.routineSessionSeq ?? 0),
     };
     this._listeners = new Set();
   }

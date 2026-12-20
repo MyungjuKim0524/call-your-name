@@ -6,7 +6,7 @@ import { STORAGE_KEYS } from "../storage/localStore.js";
  * S01 첫 방문 화면 (V2-P1-05, PRD ONB-01~04, SCREEN_DESIGN §1·§3·§4).
  *
  * - 1단계: 오프닝(「구름에 기대」), 이름 입력, 이름 기억 선택(저장 없이 진행 가능), 소개 건너뛰기
- * - 2단계: 오두막·친구 3총사 소개, 서비스 성격 안내 + 안전 안내(S09) 진입, 첫 루틴 연결
+ * - 2단계: 오두막·친구 3총사 소개, 서비스 성격 안내 + 도움받을 곳(S09) 진입, 첫 루틴 연결
  * - 모든 텍스트와 이름은 textContent로만 렌더한다.
  */
 export function createFirstVisitScreen() {
@@ -86,13 +86,13 @@ export function createFirstVisitScreen() {
         return normalized;
       };
 
-      const finishFirstVisit = (targetScreen) => {
+      const finishFirstVisit = (targetScreen, targetParams = {}) => {
         commitNamePreference();
         state.set({ firstVisitDone: true });
         if (store) {
           store.set(STORAGE_KEYS.FIRST_VISIT_DONE, true);
         }
-        navigate(targetScreen);
+        navigate(targetScreen, targetParams);
       };
 
       let stepScopeListeners = [];
@@ -232,7 +232,7 @@ export function createFirstVisitScreen() {
           castRow.appendChild(createCharacterElement(doc, characterId, { pose: "greet", showRole: false }));
         }
 
-        // ONB-03: 서비스 성격 안내 + 안전 안내 진입 경로
+        // ONB-03: 서비스 성격 안내 + 도움받을 곳 진입 경로
         const serviceNotice = doc.createElement("div");
         serviceNotice.className = "service-notice";
         serviceNotice.dataset.role = "service-notice";
@@ -243,7 +243,7 @@ export function createFirstVisitScreen() {
 
         const noticeBody = doc.createElement("p");
         noticeBody.textContent =
-          "「구름에 기대」는 하루를 돌아보는 일상 쉼터이며 의료·심리 상담이나 치료가 아닙니다. 입력한 이름은 기기 밖으로 보내지 않으며, 도움이 필요할 때는 위쪽 바의 '안전 안내'를 언제든 열어 볼 수 있어요.";
+          "「구름에 기대」는 하루를 돌아보는 일상 쉼터이며 의료·심리 상담이나 치료가 아닙니다. 입력한 이름은 기기 밖으로 보내지 않으며, 도움이 필요할 때는 위쪽 바의 '도움받을 곳'을 언제든 열어 볼 수 있어요.";
 
         serviceNotice.appendChild(noticeTitle);
         serviceNotice.appendChild(noticeBody);
@@ -274,7 +274,7 @@ export function createFirstVisitScreen() {
 
         bindStepListener(startRoutineBtn, "click", () => {
           audio.playChime(["C5", "E5", "G5"]);
-          finishFirstVisit("S04-sample");
+          finishFirstVisit("S03", { entrySource: "S01" });
         });
 
         bindStepListener(backBtn, "click", () => {

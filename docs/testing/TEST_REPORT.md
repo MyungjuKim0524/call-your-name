@@ -16,6 +16,141 @@
 | 2026-12-20 | V2-P1-12 화면 전체 글자 크기 전수 E2E (L2) | 구현·로컬 검증 완료(단위 36/36, E2E 78/78, 결함 주입 2종 검출), 독립 재검수 대기 | 구현 세션 검증이며 R32 독립 검수가 아님. R32 재검수·GitHub Actions·Safari·Firefox·실기기 NOT RUN. 아래 절 참조 |
 | 2026-12-20 | V2 Phase 1 V2-P1-12 독립 재검수 (R32, 3차) | **PASS** → V2-P1-12·Phase 1 DONE | 대상 `3eba924`(기준 `facece5`). 제품 코드는 `bcd9eba` 이후 무변경이라 2차 재검수 결과 재사용. 단위 36/36, E2E 78/78, 독립 결함 주입 3종 검출. 아래 절 참조 |
 | 2026-12-20 | PR #25 머지 후 CI·운영 반영 확인 | **PASS** | 머지 `d4efc29`. PR CI 36/36·78/78, main push CI 성공, V2 운영 파일이 main과 일치, v1 응답 불변. 아래 절 참조 |
+| 2026-12-21 | V2-P2-01 임시 콘텐츠 루틴 0~5단계·안전 경로 연결 (L2) | **PASS** (로컬: QA21 354건 A0·B0, 단위 45/45, E2E 98/98) | D-019 (B) 임시 흐름 검증이며 **공식 점검선 1 미통과**. 미승인 저장 항목은 메모리 전용. CI·R32·확정 콘텐츠·수동 HTML 실행·Safari/Firefox/실기기 NOT RUN. 아래 절 참조 |
+| 2026-12-21 | V2-P2-02 메모리 기반 다음 날 답장·우편함(`S08`)·D-023 정합화 (L2) | **PASS** (로컬: QA21 370건 A0·B0, 단위 48/48, E2E 110/110) | `V2-P0-15` 미승인 항목 메모리 전용. `S02` `새 답장 1` 배지 가시 상태 14px·벽 안 배치 PASS. B 검토안 실물 부재로 임시 콘텐츠 미교체, **공식 점검선 1 미통과**. R32 검수 범위 인계 아래 절 참조 |
+| 2026-12-21 | V2-P2-03 `V2-session-B` 11개 문서·D-024 1차 확정분 반영 및 QA 재실행 (L2) | **PASS** (로컬: QA21 684건 `E01·E02`만 적용·A0·B0, 단위 48/48, E2E 110/110 시나리오) | `별둥·버몽·잎콩`, `"도움받을 곳"`, `S09-B`(`109·1577-0199·119`, `1388`·`'마들랜'` 미노출), `6축×12장면`, `v1 A` 제거(`V2-P0-09`). KIPRIS·`'마들랜'`·`V2-P0-15`·R32 대기, **공식 점검선 1 미통과**. 아래 절 참조 |
+| 2026-12-21 | V2-P2-04 `D-025` 확정 반영 — `V2-P0-27·06·15` 영속화 (L2) | **PASS** (로컬: QA21 688건 `E01·E02`만 적용·A0·B0, 단위 48/48, E2E **110/110**) | KIPRIS 0건, `129.go.kr/etc/madlan` `madlan_pc.png` 교차 검증·S09 반영, 기기 저장 6종·200통 상한(미열람 보호)·`S10` 인라인 확인 단계·새로고침 유지 PASS. **R32 독립 검수 대기**. 아래 절 참조 |
+| 2026-12-21 | V2-P2-05 `D-026` 실제 화면 피드백 반영 + `S07` 보완 (L2) | **PASS** (로컬: QA21 700건 `E01·E02`만 적용·A0·B0, 단위 48/48, E2E **110/110**) | 중간 톤·소수 이모지·선택지 교체·캐릭터 확대·`S07` 2화면 분리/따뜻한 표정/클로즈업·`잎콩` 중앙 배달 춤(`reducedMotion` 정지)·`S03` 시각 분리 PASS. **R32 독립 검수 대기**. 아래 절 참조 |
+
+## V2-P2-05 `D-026` 실제 화면 피드백 반영 (L2, 2026-12-21)
+
+- **R32 독립 검수 범위:** 브랜치 `MyungjuKim0524/v2-phase2-planning`, 기준 커밋 `1847c06` 대비 `V2-P2-01~05` 전체를 단일 커밋으로 정리해 인계한다(`git diff 1847c06..HEAD`).
+- **변경 요약:** `docs/DECISIONS.md`(`D-026` 및 `S07` 보완), `docs/tasks/backlog.md`('같이 하기' Phase 4 후보), `docs/design/CHARACTERS.md`, `frontend/src/content/routineContent.js`, `frontend/src/features/{worryChoice,scenePlayer,routineRelief,oneStep,letterFarewell,safetyGuide}.js`, `frontend/assets/{characters,styles}.css`, `frontend/tests/{qa21.test,routineFlow.test,routineMemoryAndReplies.test}.mjs`, `frontend/tests/e2e/{routine-flow,mailbox-replies,resource-release,font-size,ui-overhaul}.spec.mjs`.
+- **`S07` 후속 보완(2026-12-21):** 편지 본문을 `오늘의 편지 1/2`(`letter`: 인사·상황·감정 공감) → `오늘의 편지 2/2`(`letter-enc`: 격려·기록 응원·맺음·챙겨 둔 한 걸음·답장 안내) 2화면으로 분리(`quick-30s` 직결 유지, `S09` 왕복 시 현재 `phase` 복원), 세 친구 표정을 `pose: "comfort", smile: false`(둥근 `gentle` 눈·다문 ω 입, 입 벌린/실눈 웃음 SVG path 0건)로 통일하고 `.character-stage--close-trio` 근접 구도(`320px` `118px`, `350~479px` `146px`, `480px+` `168px`, 가운데 `버몽` `z-index: 2`·`scale(1.06)`)를 적용했다.
+- **무변경 확인:** `index.html`, `supabase/`, `docs/archive/v1/`, `.github/`, `frontend/src/content/characterSvg.js`, `docs/assets/characters/characters.js`, `frontend/tests/e2e/package*.json`.
+
+| 항목 | 재현 명령 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| QA21 표현 금지·이모지 자동 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS** | exit 0. 총 **700건**(루틴 381 + 샘플/캐릭터 33 + 소스 286), `temporaryCount: 0`, 예외 **`E01·E02`만 적용**, A0·B0 |
+| 단위·통합·QA06·QA07·QA14·QA21 | `node --test frontend/tests/*.test.mjs` | **PASS** | **48/48 PASS**(S07 2화면 분리·`comfort` 표정·입 벌린/실눈 웃음 path 부재·허용 이모지 외 0건·위기 문장 이모지 0건·`'설레'` 제거 포함) |
+| Playwright E2E 전체 | `Set-Location frontend\tests\e2e; $env:CI='1'; node node_modules/@playwright/test/cli.js test` | **PASS** | **110/110 PASS**(desktop + Pixel 7 mobile, 워커 3, 재시도 0, 1.6m — `S07(letter)`/`S07(letter-enc)` 320·360·390px 무넘침·44px·`font-size`·`S09` 왕복·`잎콩` 배웅 `reducedMotion` 정지 포함) |
+| 근접 구도 눈·이름표 실측 | Chrome 헤드리스 `getBoundingClientRect` (`320/360/390/1280px`) | **PASS** | `scrollWidth === viewport.width` 전원 일치. `320px`: 이름표 `별둥[38,86] 버몽[113,163] 잎콩[190,238]`(간격 27px), 눈 `[47..72] [122..150] [199..225]`(간격 50px). `360px`+: 간격 45px+, `390px`·`1280px` 카드 전체 무대 내 수용 |
+| diff 공백 위생 | `git diff --check` | **PASS** | exit 0 (공백 오류 0건) |
+
+## V2-P2-04 `D-025` 확정 반영 — `V2-P0-27·06·15` 영속화 (L2, 2026-12-21)
+
+- **검수 대상 기준 커밋 및 diff 범위 (R32 독립 검수 인계용):**
+  - 작업본: `C:\Users\kpsone\orca\workspaces\call-your-name\vendace` (브랜치 `MyungjuKim0524/v2-phase2-planning`, 기준 커밋 `1847c06`, 미커밋 로컬 작업 트리).
+  - 추가 변경(`V2-P2-04`): `docs/{DECISIONS,SECURITY,CURRENT_STATE}.md`, `docs/assets/RIGHTS.md`, `docs/design/{CHARACTERS,SCENARIO}.md`, `docs/tasks/active.md`, `docs/testing/TEST_REPORT.md`, `docs/archive/v2/phase-02.md`, `frontend/src/storage/{localStore,routineMemoryStore}.js`, `frontend/src/main.js`, `frontend/src/features/{placeholderScreen,safetyGuide}.js`, `frontend/assets/styles.css`, `frontend/tests/{qa21Checker,routineMemoryAndReplies.test,routineFlow.test,firstVisitAndCabin.test}.mjs`, `frontend/tests/e2e/{routine-flow,mailbox-replies,cabin-background,ui-overhaul}.spec.mjs`.
+  - 무변경 확인: `index.html`, `supabase/`, `docs/archive/v1/`, `.github/`, `frontend/tests/e2e/package.json`, `frontend/tests/e2e/package-lock.json` diff 0줄.
+- **외부 교차 검증 (`V2-P0-06`):** `https://www.129.go.kr/etc/madlan` (HTTP 200) → 공식 포스터 이미지 `/resources/images/background/madlan_pc.png` (430,930 bytes, 발행: 보건복지부·한국생명존중희망재단·생명보험사회공헌재단) 직접 열람 확인 — 365일·24시간, 문자 `109` 발신 무료, 카카오톡·앱 `'마들랜'` 데이터 요금 발생 가능.
+- **공식 점검선 1([D-014](../DECISIONS.md)) 판정:** **R32 독립 검수 대기** (구현 세션 자체 확인 완료, 독립 검수 전 완료 판정 금지).
+
+### 실행 결과 (`V2-P2-04`)
+
+| 항목 | 재현 명령 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| QA21 표현 금지·이모지 자동 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS** | exit 0. 총 **688건**(루틴 380 + 샘플/캐릭터 33 + 소스 275), `temporaryCount: 0`, 승인 예외 **`E01·E02`만 적용**(A11: `자살예방 상담전화 109 · 24시간 · 무료 (문자 109 무료, 카카오톡·앱 '마들랜'은 데이터 요금 발생 가능)`, A13: `요즘 사라지고 싶다는 생각이 들어`), A군 실패 **0**·B군 경고 **0** |
+| 단위·통합·QA06·QA07·QA14·QA21 | `node --test frontend/tests/*.test.mjs` | **PASS** | **48/48 PASS**, 실패 0(영속 어댑터, 200통 상한 미열람 보호, 손상 JSON 복구, `prefs` `reducedMotion` 전용, 빈 상태 키 제거, `S10` 취소/확정 포함) |
+| Playwright E2E 전체 | `Set-Location frontend\tests\e2e; $env:CI='1'; node node_modules/@playwright/test/cli.js test` | **PASS** | **110/110 PASS**(desktop + Pixel 7 mobile, 워커 3, 재시도 0, 1.6m) — `page.reload()` 영속 유지, `S10` 인라인 확인 취소/확정, `S09` `'마들랜'` 검증 문구·`1388` 미노출·`tel:`, 6축·`S05` 동행 전환, `font-size` 320×568 전수, `QA01·04·12` 회귀 포함 |
+| 정적 보안 검사·경계·diff 위생 | `Select-String` (`frontend/src`) / `git diff --check` / v1·CI·`package*.json` stat | **PASS** | 금지 네트워크/저장소 API 0건(`localStorage`는 `localStore.js` 전용), 공백 오류 0건, v1·CI·`package*.json` 무변경 |
+
+### 잔여 `NOT RUN` (V2-P2-04 시점)
+
+- **별도 새 세션 Phase 2 R32 독립 검수 및 공식 점검선 1 판정**
+- `V2-P0-06`: `S09` `tel:` 링크 실기기 발신 확인
+- 실제 화면 2차 문구 다듬기(`D-019 (B)`)
+- 개발자 도구 Network 탭 수동 확인, 수동 확인 HTML 3종 Chrome 실행, GitHub Actions CI(미푸시), Safari·Firefox·실기기·스크린리더·OS 모션 줄임
+
+## V2-P2-03 `V2-session-B` 11개 문서·D-024 반영 및 QA 재실행 (L2, 2026-12-21)
+
+- **검수 대상 기준 커밋 및 diff 범위 (R32 독립 검수 인계용):**
+  - 작업본: `C:\Users\kpsone\orca\workspaces\call-your-name\vendace` (브랜치 `MyungjuKim0524/v2-phase2-planning`, 기준 커밋 `1847c06`, 미커밋 로컬 작업 트리).
+  - 참조·반영 원본(읽기 전용): `C:\Users\kpsone\orca\workspaces\call-your-name\V2-session-B` 수정 문서 11건(원 브랜치 표기 `D-023`을 `V2-start` `D-023` 충돌 방지를 위해 **`D-024`**로 재번호).
+  - 핵심 변경: `docs/{DECISIONS,SECURITY,CURRENT_STATE}.md`, `docs/assets/RIGHTS.md`, `docs/assets/characters/{characters.js,preview.html}`, `docs/design/{CHARACTERS,INTERACTION_DESIGN,SCENARIO,SCREEN_DESIGN}.md`, `docs/planning/{PLANNING_V2,PRD_V2}.md`, `docs/tasks/active.md`, `docs/testing/TEST_REPORT.md`, `docs/archive/v2/phase-02.md`, `frontend/index.html`, `frontend/assets/styles.css`, `frontend/src/main.js`, `frontend/src/content/{characters,characterSvg,sampleScenario,routineContent}.js`, `frontend/src/core/{routineValidator,routineDomain}.js`, `frontend/src/features/{safetyGuide,worryChoice,routineRelief,oneStep,letterFarewell,mailbox,firstVisit,cabinHome,placeholderScreen}.js`, `frontend/tests/{qa21Checker,qa21.test,routineFlow.test,routineMemoryAndReplies.test,firstVisitAndCabin.test,lifecycleAndRenderer.test,sceneEngine.test,svgDom.test}.mjs`, `frontend/tests/e2e/*.spec.mjs`, `frontend/tests/manual/{character-check,onboarding-cabin-check}.html`.
+  - 무변경 확인: `index.html`, `supabase/`, `docs/archive/v1/`, `.github/`, `frontend/tests/e2e/package.json`, `frontend/tests/e2e/package-lock.json` diff 0줄.
+- **실행 환경:** Windows 11 Home / Node `v24.22.3` / Chrome `159.0.8154.108` / Playwright `1.65.2` (워커 3, 재시도 0).
+- **공식 점검선 1([D-014](../DECISIONS.md)) 판정:** **미통과(대기)** — `V2-P0-15` 나머지 저장 정책 승인·영속화, KIPRIS 9·41·42·44류 점검, `109 '마들랜'` 공식 원문 1회 대조, 별도 세션 R32 독립 검수 PASS 전이다.
+
+### 실행 결과 (`QA02~04·06~08·14·21` + `QA01·12` 회귀)
+
+| 항목 | 재현 명령 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| QA21 표현 금지·이모지 자동 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS** | exit 0. 총 **684건**(루틴 380 + 샘플/캐릭터 33 + 소스 271), `temporaryCount: 0`, 승인 예외 **`E01·E02`만 적용**(A11: `자살예방 상담전화 109 · 24시간 · 무료`, A13: `요즘 사라지고 싶다는 생각이 들어`), A군 실패 **0**·B군 경고 **0** |
+| 단위·통합·QA06·QA07·QA14·QA21 | `node --test frontend/tests/*.test.mjs` | **PASS** | **48/48 PASS**, 실패 0(초기 43/48 → 구 인사말 기댓값 3파일 수정 → 47/48 → `firstVisitAndCabin.test.mjs:297` 수정 → 48/48) |
+| Playwright E2E 전체 (1차) | `Set-Location frontend\tests\e2e; $env:CI='1'; node node_modules/@playwright/test/cli.js test` | PARTIAL (102/110) | 실패 8건은 모두 `scene.career.myPath` 4대사 구조(`next` 4회, `after-emotion` 없음) 대비 구 테스트 헬퍼 2곳(`cabin-background.spec.mjs`, `resource-release.spec.mjs`)의 `next` 2회 가정 때문 |
+| Playwright E2E 대상 재실행 (2차) | `Set-Location frontend\tests\e2e; $env:CI='1'; node node_modules/@playwright/test/cli.js test cabin-background.spec.mjs resource-release.spec.mjs` | **PASS** | **24/24 PASS**(desktop + Pixel 7 mobile, 재시도 0, 1.3m) — 1차 통과 86건과 합쳐 **110/110 시나리오 통과**(`first-visit`, `font-size` 320×568 포함, `routine-flow` 6축·`S05` 동행 전환·`S09-B` `tel:`/`1388`·`'마들랜'` 미노출, `mailbox-replies`, `ui-overhaul`, `cabin-background`, `resource-release`) |
+| 정적 보안 검사·경계·diff 위생 | `Select-String` (`frontend/src`) / `git diff --check` / v1·CI·`package*.json` stat | **PASS** | 금지 API 0건(`localStorage`는 `localStore.js` 전용), 런타임 구 이름·`1388`·`'마들랜'` 0건, 공백 오류 0건, v1·CI·`package*.json` 무변경 |
+
+### 잔여 `NOT RUN` (V2-P2-03 시점)
+
+- `V2-P0-27`: **`별둥·버몽·잎콩` KIPRIS 상표 탭 9·41·42·44류 점검**
+- `V2-P0-06`: **`109 '마들랜'` 공식 페이지 원문 1회 대조** (반영 전 화면 미노출), **`tel:` 링크 실기기 동작**
+- `V2-P0-15`: 편지·답장·선택·`[해냈어]`·설정 영속화 정책 승인 및 새로고침 유지 `QA07·14`
+- Phase 2 R32 독립 검수 및 공식 점검선 1 판정
+- 수동 확인 HTML 3종 Chrome 실행, GitHub Actions CI(미푸시), Safari·Firefox·실기기·스크린리더·OS 모션 줄임
+
+## V2-P2-02 메모리 기반 다음 날 답장·우편함(`S08`) 및 D-023 정합화 (L2, 2026-12-21)
+
+- **검수 대상 기준 커밋 및 diff 범위 (R32 독립 검수 인계용):**
+  - 작업본: `C:\Users\kpsone\orca\workspaces\call-your-name\vendace` (브랜치 `MyungjuKim0524/v2-phase2-planning`, 기준 커밋 `1847c06`, 미커밋 로컬 작업 트리).
+  - 교차 참조 작업본(읽기 전용): `V2-start`(`D-023`·일정 첫 추정 정합화 반영, 오탈자 치환 버그 미이식), `V2-session-B`(기준 `1847c06`, 변경 **0건** — B 검토 문서 실물 미존재 확인).
+  - 변경 파일(32개 수정 + 15개 신규): `frontend/src/storage/routineMemoryStore.js`, `frontend/src/features/mailbox.js`, `frontend/src/features/cabinHome.js`, `frontend/src/main.js`, `frontend/assets/styles.css`, `frontend/tests/routineMemoryAndReplies.test.mjs`, `frontend/tests/e2e/mailbox-replies.spec.mjs`, `frontend/tests/e2e/font-size.spec.mjs` 및 A(`V2-P2-01`) 산출물 전체·V2 문서(`DECISIONS`, `PRD_V2`, `PLANNING_V2`, `SECURITY`, `ARCHITECTURE`, `SCREEN_DESIGN`, `TEST_PLAN`, `TEST_REPORT`, `active`, `backlog`, `CURRENT_STATE`, `archive/v2/phase-01·02`).
+  - 무변경 확인: `index.html`, `supabase/`, `docs/archive/v1/`, `.github/`, `frontend/tests/e2e/package.json`, `frontend/tests/e2e/package-lock.json` diff 0줄.
+- **실행 환경:** Windows 11 Home / Node `v24.22.3` / Chrome `159.0.8154.108` / Playwright `1.65.2` (재시도 0, 워커 3, `D:\dev\npm-cache` 오프라인 복원).
+- **공식 점검선 1([D-014](../DECISIONS.md)) 판정:** **미통과(대기)**. A(`V2-P2-01`)와 이번(`V2-P2-02`) 결과는 임시 콘텐츠 1세트·메모리 상태 기준의 흐름 검증이며, `V2-P0-15` 영속화 승인·확정 콘텐츠 반영·Phase 2 종료 R32 독립 검수 이후 판정한다.
+
+### 실행 결과
+
+| 항목 | 재현 명령 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| QA21 표현 금지 자동 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS** | exit 0. 총 370건(임시 100건: 루틴 73 + 샘플/캐릭터 33 + 소스 264 중 임시 표기 100), A군 실패 0·B군 경고 0(기본 예외 0) |
+| 단위·통합·QA06·QA07·QA14·QA21 | `node --test frontend/tests/*.test.mjs` | **PASS** | **48/48 PASS**, 실패 0(`routineMemoryAndReplies.test.mjs` 신규 3건 포함; 기존 45건 회귀 유지) |
+| 정적 보안 검사 (R19) | `Select-String` (`frontend/src`) | **PASS** | 금지 네트워크·저장소 API 0건. `localStorage` 접근은 `localStore.js`만 존재(`routineMemoryStore.js`는 주석 2줄만) |
+| Playwright E2E 전체 | `Push-Location frontend\tests\e2e; $env:CI="1"; node node_modules/@playwright/test/cli.js test; Pop-Location` | **PASS** | **110/110 PASS**(desktop + Pixel 7 mobile, 재시도 0, 1.7m). 신규 `mailbox-replies.spec.mjs` 4건(×2=8), `font-size.spec.mjs` `S02(새 답장 1 배지)`·`S08(도착/열람/[해냈어])` 추가 2건(×2=4) 포함 |
+| diff 위생·비밀값·경계 검사 | `git diff --check` / 비밀값 패턴 검색 / v1 경로 `git diff --stat` | **PASS** | 공백·충돌 0건, 비밀값 패턴 0건, v1·CI·`package*.json` 무변경 |
+
+### 승인 근거 및 요구사항 대비 대조표 (콘텐츠·저장)
+
+| ID | 승인 근거 (실측) | 요구사항 기준 | 현재 반영 상태 | 사용자 결정 필요 |
+| --- | --- | --- | --- | --- |
+| V2-P0-15 | **부분 승인(2026-12-18)** — `userName`, `firstVisitDone` 2종만 | 편지·답장·선택·`[해냈어]`·설정 기기 저장·삭제 | 승인 2종만 `localStorage` 영속. 나머지는 **메모리 전용(`routineMemoryStore.js`)** | 키·보존 기간·S10 전체 삭제 확인 단계 여부 |
+| V2-P0-27 | **미승인(`TODO`)** — 후보 `방긋/뭉게/총총` 점검 전 | KIPRIS 9·41·42·44류 및 기존 IP 웹 점검 통과 후 교체 | 기존 이름(`반짝이/포근이/토닥이`) 임시 유지 | 상표·IP 점검 결과 확인 및 최종 이름 3개 확정 |
+| V2-P0-06 | **부분 승인(2026-12-18)** — 초안 2차 방향만 | 109·1577-0199·1388 요금·운영시간·119 확인, S09 고정 문구, E01/E02 | 미확정 연락처 미노출, `S09(crisis)` 동행 대사만 임시 반영 | 요금·119 확인, `안전 안내`→`도움받을 곳` 변경 여부, E01/E02 승인 |
+| V2-P0-09 | **미승인(`TODO`)** — `V2-session-B` 파일 0건 | v1 가사 인용·변형 문장 점검 및 수정안 확정 | 미반영(임시 루틴 문구 사용) | 가사 점검 목록·수정안 승인 |
+| V2-P0-10 | **미승인(`TODO`)** — `V2-session-B` 파일 0건 | v1 A/B/C 화자 재배정·축 연결·성격/관계/말투 | 미반영(임시 화자 연결) | 화자 매핑·말투 기준 확정 |
+| V2-P0-05 | **미승인(`TODO`)** — `V2-session-B` 파일 0건 | 고민 축 **6개**, 장면 **약 10개**, 장면별 감정 3개+, 편지·답장 조각 | **1축·1상황·1장면·3감정**(임시, `isTemporary: true`) | 나머지 5축·약 9장면·감정·한 걸음·편지/답장 조각 승인 |
+
+### QA06 임시 콘텐츠 사람 검토표 (PLANNING_V2 §4.4, **임시 1세트 한정**)
+
+| 점검 항목 | 판정(임시) | 근거 |
+| --- | --- | --- |
+| 이행 확인 없음 (`"해 봤어?"` 등) | PASS | `routineMemoryAndReplies.test.mjs` 자동 패턴 0건 + S06/S07 안내에 `"다음에 확인하지 않아"` 명시 |
+| 지시형 없음 (`"해야 해"`, `"~하세요"`) | PASS | 자동 패턴 0건, 선택형·제안형(`"~볼래?"`, `"~해도 좋아"`) 사용 |
+| 혼자 두지 않음 | PASS | 배웅 문구 `"다녀와, 기다릴게"`, `S09(crisis)` `"우리는 여기 있을게"` |
+| 근거 없는 낙관·치료 주장 없음 | PASS | 자동 패턴 0건, S01/푸터에 상담·치료 비대체 고지 유지 |
+| 무게별 세기·기록 근거(방문·`[해냈어]`만) | PASS | `heavy→permit`, `medium→suggest`, `light→nudge`, `visitCount > 1`/`doneCount > 0`만 사용, 완료율 미표시 |
+| 확정 콘텐츠 6축·10장면 QA06·QA21 사람 검토 | **NOT RUN** | `V2-P0-05·06·09·10·27` 확정본 수령 후 재실행 필수 |
+
+- **NOT RUN:** `V2-P0-15` 승인 후 `localStorage` 영속 저장·새로고침 유지(`QA07·14` 영속 범위), 확정 콘텐츠(`V2-P0-27·06·09·10·05`) 교체 및 전체 6축·약 10장면 검증, **공식 점검선 1 판정**, **Phase 2 종료 R32 독립 검수**, 수동 확인 HTML 3종 브라우저 실행, GitHub Actions CI(미푸시), 원격 push·운영 배포, Safari·Firefox·실기기·스크린리더·OS 모션 줄임.
+
+## V2-P2-01 임시 콘텐츠 루틴 0~5단계 연결·검증 (L2, 2026-12-21)
+
+- 대상 브랜치/기준 커밋: `MyungjuKim0524/v2-phase2-planning` (기준 `1847c06`, 로컬 작업 트리 구현, 미푸시).
+- 범위: [D-019](../DECISIONS.md) (B) 임시 콘텐츠 1세트(`isTemporary: true`, `contentStatus: "temporary"`) 기반 루틴 0~5단계(`S03~S07`), 30초 모드(`quick-30s`), 그냥 쉬러 왔어(`relief-only`), 위기 선택지(`crisis`→`S09`), 전역 바 `S09` 왕복, `QA21` 자동 검사, `QA02·03·04·08` 해당 범위, `QA01·12` 회귀.
+- **임시 흐름 검증과 공식 점검선 1 구분:** 아래 결과는 임시 콘텐츠 1세트·메모리 상태 기준의 **흐름 검증 PASS**이며, **공식 점검선 1([D-014](../DECISIONS.md)) 통과 판정이 아니다**. 공식 점검선 1은 확정 콘텐츠(`V2-P0-05·06·09·10·27`), 미승인 저장 정책(`V2-P0-15`), 영속 저장·다음 날 답장·우편함(`QA07·14`), Phase 2 R32 독립 검수 이후 판정한다.
+- 실행 환경: Windows 11 Home / Node `v24.22.3` / Chrome `159.0.8154.108` / Playwright `1.65.2` (`D:\dev\npm-cache` 오프라인 복원, 신규 의존성 없음).
+
+| 항목 | 실행 명령 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| QA21 표현 금지 자동 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS** | exit 0. `contentStatus: "temporary"`, `includesTemporaryContent: true`, 총 354건(임시 100건: 루틴 73 + 샘플/캐릭터 33 + 소스 248 중 임시 표기 100), A군 실패 0, B군 경고 0. 기본 예외 0(E01·E02 미승인) |
+| 단위·통합·QA21·루틴 테스트 | `node --test frontend/tests/*.test.mjs` | **PASS** | **45/45 PASS**, 실패 0 (`qa21.test.mjs`, `routineFlow.test.mjs` 신규 포함; 기존 36건 회귀 유지) |
+| 정적 보안 검사 (R19) | `Select-String` (`frontend/src` 대상) | **PASS** | `fetch(`·`XMLHttpRequest`·`sendBeacon`·`WebSocket`·`EventSource`·`document.cookie`·`sessionStorage`·`indexedDB` 코드 0건. `localStorage`는 `localStore.js`만 사용 |
+| Playwright E2E 오프라인 복원 | `npm ci --offline --ignore-scripts --no-audit --no-fund` | **PASS** | exit 0, added 3 packages in 2s (`package*.json` 무변경) |
+| Playwright E2E 전체 (QA01·02·03·04·08·12·배경·UI·글자 크기 전수) | `CI=1 node node_modules/@playwright/test/cli.js test` (`frontend/tests/e2e/`) | **PASS** | **98/98 PASS**(desktop + Pixel 7 mobile, 워커 3, 재시도 0, 1.5m). `routine-flow.spec.mjs` 10건(×2 = 20건, 기존 78건 + 20건) 신규 포함, `font-size.spec.mjs`에 `S03~S07`·`S09(crisis)` 추가(예외 2개 불변), `resource-release.spec.mjs`에 완주·`crisis` 포함, `ui-overhaul.spec.mjs` `DEV_PATTERN`에 `임시` 추가 |
+
+- **검증 중 수정 2건(초회 실행 → 수정 → 재실행 PASS):** ① `qa21.test.mjs` B01 테스트 예문 `"내가 먼저 갈게"`는 정본 패턴 `먼저\s*(가|간|갔)`에 미해당 → SCENARIO 정본 예문 `"먼저 가서 자리 잡을게"`로 교정. ② `routineFlow.test.mjs`의 `FakeElement.dispatchEvent`가 `click` 버블링을 구현하지 않아 위임 리스너 미호출 → 실제 DOM과 동일하게 `click` 버블링 추가.
+- **NOT RUN:** 확정 콘텐츠 교체(`V2-P0-05·06·09·10·27`), `V2-P0-15` 승인 후 `localStorage` 영속화·`QA07·14`(우편함·다음 날 답장·`새 답장 N` 배지 글자 크기 재측정), `QA06` 사람 점검표, **공식 점검선 1 판정**, Phase 2 R32 독립 검수, GitHub Actions CI(미푸시), 수동 확인 HTML 3종 갱신본 브라우저 실행, 운영 배포, Safari·Firefox·실기기·스크린리더·OS 모션 줄임.
 
 ## V2 Phase 1 종료 독립 검수 (R32)
 

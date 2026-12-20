@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   V2-P1-05 실제 브라우저 수동 확인 페이지 (의존성 없음).
-  첫 방문(S01), 오두막(S02) 5개 메뉴와 장면 속 쉬어가기, 이름 기억/삭제, 재방문 S02 시작, 전역 바 안전 안내(S09) 복귀,
+  첫 방문(S01), 오두막(S02) 5개 메뉴와 장면 속 쉬어가기, 이름 기억/삭제, 재방문 S02 시작, 전역 바 도움받을 곳(S09) 복귀,
   좁은 화면(390·360·320px) 가로 넘침 없음을 실제 브라우저에서 확인한다.
   V2-P1-06에서 Playwright E2E(QA01)로 대체될 때까지 쓰는 임시 도구다.
 
@@ -44,7 +44,7 @@ try {
   const indexDoc = new DOMParser().parseFromString(indexText, 'text/html');
   const defsSvg = indexDoc.getElementById('shared-defs-svg');
   check('index.html에 공용 defs 있음', Boolean(defsSvg), true);
-  check('index.html 전역 바에 안전 안내 버튼 있음', Boolean(indexDoc.getElementById('safety-guide-btn')), true);
+  check('index.html 전역 바에 도움받을 곳 버튼 있음', Boolean(indexDoc.getElementById('safety-guide-btn')), true);
   document.body.prepend(document.importNode(defsSvg, true));
   document.querySelector('.app-shell').prepend(document.importNode(indexDoc.querySelector('.global-bar'), true));
 
@@ -77,16 +77,18 @@ try {
   click('[data-action="return"]'); await wait(20);
   check('S09 돌아가기 → S01 2단계 복원', screenId() + '/' + q('section').dataset.step, 'S01/intro');
 
-  // 첫 이야기 시작 → S04-sample, 전역 바 안전 안내 → 복귀 시 같은 노드 유지
+  // 첫 이야기 시작 → S03 → S04, 전역 바 안전 안내 → 복귀 시 같은 노드 유지
   click('[data-action="start-first-routine"]'); await wait(20);
-  check('S01 첫 이야기 → S04-sample', screenId(), 'S04-sample');
+  check('S01 첫 이야기 → S03', screenId(), 'S03');
+  click('[data-situation-id="sit-career-temp-1"]'); await wait(20);
+  check('S03 상황 선택 → S04', screenId(), 'S04');
   click('[data-action="next"]'); await wait(20);
-  check('장면 진행(ask)', q('section').dataset.nodeId, 'ask');
+  check('장면 진행(empathize)', q('section').dataset.nodeId, 'empathize');
 
   document.getElementById('safety-guide-btn').click(); await wait(20);
   check('전역 바 → S09 진입', screenId(), 'S09');
   click('[data-action="return"]'); await wait(20);
-  check('S09 돌아가기 → 진행 중 노드(ask) 유지', screenId() + '/' + q('section').dataset.nodeId, 'S04-sample/ask');
+  check('S09 돌아가기 → 진행 중 노드(empathize) 유지', screenId() + '/' + q('section').dataset.nodeId, 'S04/empathize');
 
   // 저장소: firstVisitDone만 저장되고 userName은 미저장
   check('저장소 firstVisitDone=true', localStorage.getItem('gureum_v2_firstVisitDone'), 'true');
@@ -111,16 +113,14 @@ try {
   check('지우기 후 기본 호칭 복원', q('[data-role="greeting"]').textContent, '친구, 오두막에 잘 왔어.');
 
   // S02 → 각 메뉴 → Escape로 S02 복귀
-  for (const [selector, target] of [['[data-action="start-sample"]', 'S04-sample'], ['[data-action="menu-stories"]', 'S11'], ['[data-action="menu-mailbox"]', 'S08'], ['#settings-nav-btn', 'S10'], ['#safety-guide-btn', 'S09']]) {
+  for (const [selector, target] of [['[data-action="start-routine"]', 'S03'], ['[data-action="menu-stories"]', 'S11'], ['[data-action="menu-mailbox"]', 'S08'], ['#settings-nav-btn', 'S10'], ['#safety-guide-btn', 'S09']]) {
     click(selector); await wait(15);
     const entered = screenId();
     press('Escape'); await wait(15);
     check(target + ' → Escape 복귀', entered + '>' + screenId(), target + '>S02');
   }
-  click('[data-action="start-sample"]');
-  click('[data-action="next"]');
-  click('[data-action="next"]');
-  click('[data-choice-id="relief"]');
+  click('[data-action="start-routine"]');
+  click('[data-choice-id="relief-only"]');
   check('고민 선택지 → S05 진입', screenId(), 'S05');
   press('Escape');
   check('S05 → Escape 복귀', screenId(), 'S02');
