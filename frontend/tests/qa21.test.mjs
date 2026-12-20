@@ -2,7 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { ROUTINE_CONTENT } from "../src/content/routineContent.js";
-import { collectRoutineContentTexts, runQa21Check, scanTextsForQa21 } from "./qa21Checker.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {
+  collectFrontendSourceTexts,
+  collectRoutineContentTexts,
+  runQa21Check,
+  scanTextsForQa21,
+} from "./qa21Checker.mjs";
 
 test("QA21 detector catches all A-group patterns including inflections, whitespace variants, and emojis", () => {
   const positiveCases = [
@@ -117,7 +125,7 @@ test("QA21 scans D-024 + D-026 routine content, neutral sample fixture, characte
   assert.deepEqual(result.warnings, [], `QA21 B군 경고: ${JSON.stringify(result.warnings, null, 2)}`);
 
   // D-026: 따뜻한 기본 이모지 소수 허용, 금지 이모지(AE01/BE01) 외 허용 목록만 사용 및 위기 문장 이모지 금지
-  const ALLOWED_WARM_EMOJIS = new Set(["💛", "☕", "🌿", "✨", "💌", "🐾", "🌙"]);
+  const ALLOWED_WARM_EMOJIS = new Set(["💛", "☕", "🌿", "✨", "💌", "🌙"]);
   const routineTexts = collectRoutineContentTexts(ROUTINE_CONTENT);
   const emojiRe = /\p{Extended_Pictographic}/gu;
   const disallowed = [];
@@ -136,4 +144,21 @@ test("QA21 scans D-024 + D-026 routine content, neutral sample fixture, characte
   assert.equal(emotionLabels.includes("조마조마해"), true);
   assert.equal(emotionLabels.includes("버거워"), true);
   assert.equal(emotionLabels.includes("초조해"), true);
+});
+
+test("QA21 source scan includes Korean-free standalone emoji literals in frontend JS (R32 1차 비차단 보강)", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "qa21-src-"));
+  try {
+    fs.writeFileSync(path.join(dir, "emoji-only.js"), 'export const A = "\u{1FAA6}";\nexport const B = `\u{1F622}`;\nexport const C = "plain ascii";\n', "utf8");
+    const entries = collectFrontendSourceTexts({ srcDir: dir, includeIndexHtml: false });
+    assert.deepEqual(
+      entries.map((e) => e.text).sort(),
+      ["\u{1FAA6}", "\u{1F622}"].sort(),
+      "한글 없는 이모지 리터럴만 수집되고 일반 ASCII 문자열은 제외되어야 함"
+    );
+    const scan = scanTextsForQa21(entries, { exceptions: [] });
+    assert.deepEqual(scan.failures.map((f) => f.ruleId), ["AE01"], "한글 없는 금지 이모지(🪦) 리터럴이 A군 AE01로 잡혀야 함");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

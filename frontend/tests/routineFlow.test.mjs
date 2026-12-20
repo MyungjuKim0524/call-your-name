@@ -595,3 +595,67 @@ test("supports 30s mode, relief-only, crisis safety separation, global-bar S09 r
 
   app.destroy();
 });
+
+test("S10 full delete resets in-memory reducedMotion to the OS default and soundEnabled to false, syncing the global bar before any reload (R32 1차 발견 2)", () => {
+  const storage = createFakeStorage({
+    gureum_v2_firstVisitDone: "true",
+    gureum_v2_prefs: JSON.stringify({ reducedMotion: true }),
+    call_your_name_guestbook_v1: "keep-v1",
+  });
+  const doc = createFakeDocument();
+  const root = doc.createElement("main");
+  // OS 기본값은 모션 줄임 아님
+  const env = { ...createFakeEnv(doc), matchMedia: () => ({ matches: false }) };
+  const app = bootstrapApp({ root, env, storage });
+  const motionBtn = doc.getElementById("motion-toggle-btn");
+  const soundBtn = doc.getElementById("sound-toggle-btn");
+
+  // 저장된 prefs(reducedMotion: true)가 OS 기본값(false)보다 우선해 시작한다
+  assert.equal(app.state.get("reducedMotion"), true);
+  assert.equal(motionBtn.getAttribute("aria-pressed"), "true");
+  assert.equal(doc.documentElement.dataset.reducedMotion, "true");
+
+  // 소리 켜짐 상태를 만든다(COMMON-01: 사용자 동작으로만 켜짐)
+  app.audio.setEnabled(true);
+  app.state.set({ soundEnabled: true });
+  assert.equal(soundBtn.getAttribute("aria-pressed"), "true", "state 변경만으로 전역 바가 동기화되어야 함");
+
+  doc.getElementById("settings-nav-btn").dispatchEvent({ type: "click" });
+  clickEl(root.queryOne((el) => el.dataset.action === "clear-device-data"));
+  clickEl(root.queryOne((el) => el.dataset.action === "confirm-clear-device-data"));
+
+  // 새로고침 전 즉시 상태
+  assert.equal(app.navigation.currentScreenId, "S01");
+  assert.equal(storage.getItem("gureum_v2_prefs"), null);
+  assert.equal(storage.getItem("call_your_name_guestbook_v1"), "keep-v1");
+  assert.equal(app.state.get("reducedMotion"), false, "OS 기본값(prefersReducedMotion=false)으로 복원");
+  assert.equal(app.state.get("soundEnabled"), false);
+  assert.equal(app.audio.enabled, false);
+  assert.equal(motionBtn.getAttribute("aria-pressed"), "false");
+  assert.equal(doc.documentElement.dataset.reducedMotion, "false");
+  assert.equal(soundBtn.getAttribute("aria-pressed"), "false");
+
+  app.destroy();
+});
+
+test("S10 full delete restores reducedMotion to true when the OS prefers reduced motion", () => {
+  const storage = createFakeStorage({
+    gureum_v2_firstVisitDone: "true",
+    gureum_v2_prefs: JSON.stringify({ reducedMotion: false }),
+  });
+  const doc = createFakeDocument();
+  const root = doc.createElement("main");
+  const env = { ...createFakeEnv(doc), matchMedia: () => ({ matches: true }) };
+  const app = bootstrapApp({ root, env, storage });
+  assert.equal(app.state.get("reducedMotion"), false);
+
+  doc.getElementById("settings-nav-btn").dispatchEvent({ type: "click" });
+  clickEl(root.queryOne((el) => el.dataset.action === "clear-device-data"));
+  clickEl(root.queryOne((el) => el.dataset.action === "confirm-clear-device-data"));
+
+  assert.equal(app.state.get("reducedMotion"), true);
+  assert.equal(doc.getElementById("motion-toggle-btn").getAttribute("aria-pressed"), "true");
+  assert.equal(doc.documentElement.dataset.reducedMotion, "true");
+  assert.equal(storage.getItem("gureum_v2_prefs"), null, "OS 기본값 복원은 저장소에 다시 쓰지 않음");
+  app.destroy();
+});

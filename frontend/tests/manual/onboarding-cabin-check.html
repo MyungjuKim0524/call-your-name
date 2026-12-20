@@ -80,17 +80,17 @@ try {
   // 첫 이야기 시작 → S03 → S04, 전역 바 안전 안내 → 복귀 시 같은 노드 유지
   click('[data-action="start-first-routine"]'); await wait(20);
   check('S01 첫 이야기 → S03', screenId(), 'S03');
-  click('[data-situation-id="sit-career-temp-1"]'); await wait(20);
+  click('[data-situation-id="scene.career.myPath"]'); await wait(20);
   check('S03 상황 선택 → S04', screenId(), 'S04');
   click('[data-action="next"]'); await wait(20);
-  check('장면 진행(empathize)', q('section').dataset.nodeId, 'empathize');
+  check('장면 진행(line-2)', q('section').dataset.nodeId, 'line-2');
 
   document.getElementById('safety-guide-btn').click(); await wait(20);
   check('전역 바 → S09 진입', screenId(), 'S09');
   click('[data-action="return"]'); await wait(20);
-  check('S09 돌아가기 → 진행 중 노드(empathize) 유지', screenId() + '/' + q('section').dataset.nodeId, 'S04/empathize');
+  check('S09 돌아가기 → 진행 중 노드(line-2) 유지', screenId() + '/' + q('section').dataset.nodeId, 'S04/line-2');
 
-  // 저장소: firstVisitDone만 저장되고 userName은 미저장
+  // 저장소: 이름 기억 미선택이면 userName은 미저장(firstVisitDone은 저장)
   check('저장소 firstVisitDone=true', localStorage.getItem('gureum_v2_firstVisitDone'), 'true');
   check('이름 기억 미선택 시 userName 미저장', localStorage.getItem('gureum_v2_userName'), null);
 
@@ -110,7 +110,7 @@ try {
 
   click('[data-action="clear-name"]');
   check('저장된 이름 지우기 후 localStorage 삭제', localStorage.getItem('gureum_v2_userName'), null);
-  check('지우기 후 기본 호칭 복원', q('[data-role="greeting"]').textContent, '친구, 오두막에 잘 왔어.');
+  check('지우기 후 기본 호칭 복원', q('[data-role="greeting"]').textContent, '친구, 오늘도 오두막에 들러 줘서 반가워.');
 
   // S02 → 각 메뉴 → Escape로 S02 복귀
   for (const [selector, target] of [['[data-action="start-routine"]', 'S03'], ['[data-action="menu-stories"]', 'S11'], ['[data-action="menu-mailbox"]', 'S08'], ['#settings-nav-btn', 'S10'], ['#safety-guide-btn', 'S09']]) {
@@ -124,6 +124,17 @@ try {
   check('고민 선택지 → S05 진입', screenId(), 'S05');
   press('Escape');
   check('S05 → Escape 복귀', screenId(), 'S02');
+
+  // S10 전체 삭제: 인라인 확인 1회(취소 시 유지, 확정 시 gureum_v2_* 삭제 후 S01) (D-025)
+  click('#settings-nav-btn'); await wait(15);
+  check('S10 진입', screenId(), 'S10');
+  click('[data-action="clear-device-data"]'); await wait(10);
+  check('삭제 확인 카드 열림', q('[data-role="delete-confirm"]').hidden, false);
+  click('[data-action="cancel-clear-device-data"]'); await wait(10);
+  check('취소 시 S10 유지·첫 방문 표시 보존', screenId() + '/' + localStorage.getItem('gureum_v2_firstVisitDone'), 'S10/true');
+  click('[data-action="clear-device-data"]'); await wait(10);
+  click('[data-action="confirm-clear-device-data"]'); await wait(20);
+  check('확인 삭제 → S01·firstVisitDone 삭제', screenId() + '/' + localStorage.getItem('gureum_v2_firstVisitDone'), 'S01/null');
   app.destroy();
 
   // 3) 좁은 화면(390·360·320px) S01·S02 가로 넘침 확인
@@ -153,8 +164,7 @@ try {
   }
 
   // 테스트 후 정리
-  localStorage.removeItem('gureum_v2_userName');
-  localStorage.removeItem('gureum_v2_firstVisitDone');
+  for (const k of Object.keys(localStorage)) { if (k.startsWith('gureum_v2_')) localStorage.removeItem(k); }
   check('페이지 오류 0건', pageErrors.length, 0);
 } catch (err) {
   failed += 1;

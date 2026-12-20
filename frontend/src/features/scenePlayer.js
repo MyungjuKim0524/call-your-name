@@ -55,7 +55,7 @@ export function createScenePlayerScreen(scenarioOrConfig, options = {}) {
                 situationId: baseDraft.situationId ?? scenario.situationId ?? null,
                 sceneId: scenario.sceneId ?? null,
                 emotionId,
-                emotionWeight: emoMeta?.weight ?? "medium",
+                emotionWeight: emoMeta?.weight ?? "normal",
                 recommendedReliefId: emoMeta?.recommendedReliefId ?? null,
               };
               navigate("S05", { entry: "routine", draft: nextDraft });

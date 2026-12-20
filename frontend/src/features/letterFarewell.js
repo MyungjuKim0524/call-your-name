@@ -18,7 +18,7 @@ const DELIVERY_LETTER_SVG =
 /**
  * S07 편지·기본 배웅 (루틴 5단계 및 30초 모드, V2-P2-01, PRD LTR-01~06·10·RTN-02~05).
  *
- * - V2-P0-15 저장 정책 확정 전까지 편지·답장 예정 레코드는 메모리(`state.get("memoryRecords")`)에만 기록한다.
+ * - 편지·답장 예정 레코드는 `state.get("memoryRecords")`에 기록하고 main.js가 이 기기의 localStorage에 동기화한다(D-025·V2-P0-15).
  * - 안전 경로(mode === "crisis")에서는 편지를 절대 생성하지 않고 S02로 되돌린다.
  */
 export function createLetterFarewellScreen(content) {

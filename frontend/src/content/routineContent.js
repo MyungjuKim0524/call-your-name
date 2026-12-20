@@ -4,7 +4,7 @@
  * - 기준 문서: docs/design/SCENARIO.md, docs/design/CHARACTERS.md §3·§3.1, docs/DECISIONS.md D-026
  * - 캐릭터 이름: 별둥(banjjak) · 버몽(pogeun) · 잎콩(todak)
  * - 말투: 조언/교훈보다 공감을 먼저 두는 자연스러운 친구 반말(중간 톤).
- *   따뜻한 기본 이모지 소수(💛, ☕, 🌿, ✨, 💌, 🐾, 🌙)만 꼭 필요한 자리에 사용한다.
+ *   따뜻한 기본 이모지 소수(💛, ☕, 🌿, ✨, 💌, 🌙)만 꼭 필요한 자리에 사용한다.
  * - 위기 문장(E02)과 S09 연락처 목록에는 이모지를 사용하지 않는다.
  */
 
@@ -590,7 +590,7 @@ export const ROUTINE_CONTENT = Object.freeze({
     ]),
     emotionTemplates: Object.freeze([
       Object.freeze({ letterPieceId: "ltr.emo.1", characterId: "pogeun", text: '그 순간 느낀 "{emotion}"라는 마음, 숨기지 않고 들려줘서 고마워. 그 감정 그대로여도 괜찮아.' }),
-      Object.freeze({ letterPieceId: "ltr.emo.2", characterId: "pogeun", text: '"{emotion}"이라고 솔직하게 골라 준 게 참 와 닿았어. 억지로 괜찮은 척하지 않아도 돼.' }),
+      Object.freeze({ letterPieceId: "ltr.emo.2", characterId: "pogeun", text: '"{emotion}"라고 솔직하게 골라 준 게 참 와 닿았어. 억지로 괜찮은 척하지 않아도 돼.' }),
       Object.freeze({ letterPieceId: "ltr.emo.3", characterId: "pogeun", text: '"{emotion}" 마음... 혼자 품고 있느라 정말 고생 많았어.' }),
     ]),
     emotionNone: Object.freeze([
@@ -611,7 +611,7 @@ export const ROUTINE_CONTENT = Object.freeze({
       light: Object.freeze([
         Object.freeze({ letterPieceId: "enc.light.1", characterId: "todak", text: "조금 여유가 있다면, 네가 골라 두고 싶던 작은 한 걸음 가볍게 챙겨 볼래?" }),
         Object.freeze({ letterPieceId: "enc.light.2", characterId: "todak", text: "마음의 결이 조금 가볍다면, 오늘의 작은 시도를 네 속도로 꺼내 봐도 좋아!" }),
-        Object.freeze({ letterPieceId: "enc.light.3", characterId: "todak", text: "작은 움직임 하나도 분명 너한테 힘이 될 거야. 네가 고르면 옆에서 응원할게 ✨" }),
+        Object.freeze({ letterPieceId: "enc.light.3", characterId: "todak", text: "작은 움직임 하나도 너한테 힘이 될 수 있어. 네가 고르면 옆에서 응원할게 ✨" }),
       ]),
     }),
     // S07 편지 안의 충분한 공감·격려 문단 (ltr.enc.*) — "내일 보자" 인사는 배웅 화면으로 분리
@@ -653,7 +653,7 @@ export const ROUTINE_CONTENT = Object.freeze({
       Object.freeze({ letterPieceId: "reply.notice.2", characterId: "todak", text: "네가 들려준 마음, 꼭 챙겨 뒀어. 내일 열어 볼 수 있게 긴 답장 적어 둘게." }),
     ]),
     nextDayReplyBodies: Object.freeze([
-      Object.freeze({ letterPieceId: "reply.body.1", characterId: "todak", text: "{name}, 어제 들려준 이야기 다시 천천히 읽어 봤어... 오지 못한 날이 있어도 이 답장은 계속 기다릴게. 오늘은 어제보다 조금 덜 무거웠으면 좋겠어 💛" }),
+      Object.freeze({ letterPieceId: "reply.body.1", characterId: "todak", text: "{name}, 어제 들려준 이야기 다시 천천히 읽어 봤어... 이 답장은 언제 열어 봐도 괜찮아, 계속 기다릴게. 오늘은 어제보다 조금 덜 무거웠으면 좋겠어 💛" }),
       Object.freeze({ letterPieceId: "reply.body.2", characterId: "todak", text: "{name}, 어제 네 마음을 솔직하게 골라 준 게 오래 기억에 남았어. 거창한 걸 해내지 않아도 괜찮아. 오늘도 네 속도로 천천히 지나가면 돼!" }),
       Object.freeze({ letterPieceId: "reply.body.3", characterId: "todak", text: "{name}, 어제 오두막에서 잠깐 쉬어 갔던 시간, 잘 챙겨 두고 있어. 오늘 하루도 필요한 만큼만 애쓰고, 힘 들면 언제든 다시 기대 줘 ☕" }),
     ]),

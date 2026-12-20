@@ -236,6 +236,16 @@ test.describe("V2-P1-12 화면 전체 글자 크기 전수 검사 (>=14px, 예�
         await page.locator(backAction).click();
         await expect(screen(page, "S02")).toBeVisible();
       }
+
+      // 7-2. S10 삭제 확인 카드(delete-confirm) 열림 상태 (R32 1차 비차단 정리)
+      await page.locator("#settings-nav-btn").click();
+      await expect(screen(page, "S10")).toBeVisible();
+      await page.locator('[data-action="clear-device-data"]').click();
+      await expect(page.locator('[data-role="delete-confirm"]')).toBeVisible();
+      await assertAllVisibleFontsAtLeast14px(page, "S10(delete-confirm)", vp);
+      await page.locator('[data-action="cancel-clear-device-data"]').click();
+      await page.locator('[data-action="go-home"]').click();
+      await expect(screen(page, "S02")).toBeVisible();
     });
 
     test(`${vp.name}: S02 '새 답장 1' 배지 및 S08 도착 답장·[해냈어] 상태도 14px 이상이다`, async ({

@@ -1,6 +1,6 @@
 // V2-P2-02: QA14(다음 날 답장·시계 조작·무만료·역행)·QA07(우편함·[해냈어]·전체 삭제, 메모리 범위)
 // 및 S02 '새 답장 N' 배지 가시 상태 글자 크기/비겹침 검증.
-// 주의: V2-P0-15 미승인 저장 항목은 메모리 전용이며 localStorage에는 승인 키 2개만 존재한다.
+// 주의: D-025(V2-P0-15) 기기 저장 6종만 localStorage에 영속하며 S10 전체 삭제로 모두 지운다.
 import { test, expect, screen } from "./fixtures.mjs";
 
 const DONE_KEY = "gureum_v2_firstVisitDone";
@@ -49,6 +49,13 @@ test.describe("V2-P2-02 QA14·QA07 다음 날 답장·우편함·배지(메모�
     await page.locator('[data-action="menu-mailbox"]').click();
     await expect(screen(page, "S08")).toBeVisible();
     await expect(page.locator('[data-role="reply-status"]')).toContainText("2026-12-22 도착 예정");
+    // D-025·LTR-07·08: 안내 문구는 기기 내 보관·서버 미전송·설정 삭제를 알리고 구 '이번 방문 동안' 문구는 없다 (R32 1차 발견 1)
+    const mailboxNotice = page.locator('[data-role="mailbox-notice"]');
+    await expect(mailboxNotice).toContainText("이 기기에만 보관");
+    await expect(mailboxNotice).toContainText("서버로 보내지 않");
+    await expect(mailboxNotice).toContainText("설정에서");
+    await expect(mailboxNotice).not.toContainText("이번 방문 동안");
+    await expect(mailboxNotice).not.toContainText("준비하고 있어요");
     await page.locator('[data-action="go-home"]').click();
 
     // 2. 기기 시계를 다음 날(T+1)로 이동 → S02 진입 시 '새 답장 1' 배지 노출 + 14px·벽 영역 안 확인
@@ -106,6 +113,13 @@ test.describe("V2-P2-02 QA14·QA07 다음 날 답장·우편함·배지(메모�
     // 8. S10 전체 삭제: 취소 시 보존, 확정 시 v1 키만 보존하고 gureum_v2_* 전체 삭제
     await page.locator('[data-action="go-home"]').click();
     await page.locator("#settings-nav-btn").click();
+    // 모션 줄임을 켜 두고(OS 기본값은 보통) 삭제 직후 즉시 초기화되는지 본다 (R32 1차 발견 2)
+    const motionBtn = page.locator("#motion-toggle-btn");
+    await expect(motionBtn).toHaveAttribute("aria-pressed", "false");
+    await motionBtn.click();
+    await expect(motionBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "true");
+    expect(await page.evaluate(() => Object.keys(localStorage).includes("gureum_v2_prefs"))).toBe(true);
     await page.locator('[data-action="clear-device-data"]').click();
     await expect(page.locator('[data-role="delete-confirm"]')).toBeVisible();
     await page.locator('[data-action="cancel-clear-device-data"]').click();
@@ -117,6 +131,10 @@ test.describe("V2-P2-02 QA14·QA07 다음 날 답장·우편함·배지(메모�
     await expect(screen(page, "S01")).toBeVisible();
     const keysAfterClear = await page.evaluate(() => Object.keys(localStorage).sort());
     expect(keysAfterClear).toEqual(["call_your_name_guestbook_v1"]);
+    // 새로고침 전 즉시: 전역 바 모션 버튼·data-reduced-motion이 OS 기본값(보통)으로 되돌아간다
+    await expect(motionBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "false");
+    await expect(page.locator("#sound-toggle-btn")).toHaveAttribute("aria-pressed", "false");
 
     // 외부 요청 0건 확인
     const origin = new URL(page.url()).origin;

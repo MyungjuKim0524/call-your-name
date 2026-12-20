@@ -8,7 +8,8 @@ import {
 /**
  * S08 우편함 화면 (V2-P2-02, PRD LTR-07·LTR-10, QA07·QA14 메모리 범위).
  *
- * - V2-P0-15 영속화 정책 승인 전까지 편지·답장·[해냈어]는 AppState.memoryRecords(메모리)에만 보관한다.
+ * - 편지·답장·[해냈어] 기록은 AppState.memoryRecords에 두고 main.js가 이 기기의 localStorage에
+ *   동기화한다(D-025·V2-P0-15). 서버로 전송하지 않으며 설정(S10)에서 전체 삭제할 수 있다.
  * - 다음 날 답장 해금은 기기 로컬 날짜(`unlockLocalDate`)로 판정하며, 열지 않아도 사라지지 않는다.
  * - 완료율이나 미완료 개수는 표시하지 않으며 [해냈어]는 사용자가 직접 누를 때만 1회 기록한다.
  * - 사용자 화면에 내부 개발 표기(화면 ID·작업 ID·Phase·임시 등)를 노출하지 않는다(L10).
@@ -56,7 +57,7 @@ export function createMailboxScreen() {
 
       const noticeText = doc.createElement("p");
       noticeText.textContent =
-        "편지와 다음 날 답장은 이번 방문 동안 여기 모아 두어요. 오래 보관하는 저장 방식은 차근차근 준비하고 있어요.";
+        "편지와 다음 날 답장은 이 기기에만 보관돼요. 서버로 보내지 않고, 설정에서 언제든 모두 지울 수 있어요.";
       storageNotice.appendChild(noticeText);
       section.appendChild(storageNotice);
 

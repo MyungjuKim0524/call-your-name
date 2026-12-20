@@ -94,18 +94,22 @@ try {
   info('S02 SVG 크기(px)', [Math.round(box.width), Math.round(box.height)]);
   check('S02 SVG가 실제로 보이는 크기(40px 이상)', box.width >= 40 && box.height >= 40, true);
 
+  // D-024~D-026: 삭제된 샘플 진입점 대신 실제 루틴 장면(S03 → S04)에서 캐릭터 렌더를 확인한다
   const svgCountByNode = {};
-  click('[data-action="start-sample"]'); await wait(30);
-  for (let i = 0; i < 30 && q('section[data-screen-id="S04-sample"]'); i += 1) {
-    const sec = q('section[data-screen-id="S04-sample"]');
+  click('[data-action="start-routine"]'); await wait(30);
+  click('[data-situation-id="scene.career.myPath"]'); await wait(30);
+  for (let i = 0; i < 30 && q('section[data-screen-id="S04"]'); i += 1) {
+    const sec = q('section[data-screen-id="S04"]');
     svgCountByNode[sec.dataset.nodeId] = sec.querySelectorAll('.character-stage svg.svg-char').length;
-    click(sec.dataset.nodeType === 'choice' ? '[data-choice-id="A"]' : '[data-action="next"]');
+    click(sec.dataset.nodeType === 'choice' ? '[data-choice-id="pick-emo.makmak"]' : '[data-action="next"]');
     await wait(10);
   }
   info('장면별 SVG 수', svgCountByNode);
-  check('장면 첫 노드(별둥 1마리)', svgCountByNode.welcome, 1);
-  check('마무리 노드(3마리)', svgCountByNode.outro, 3);
-  check('완주 후 S02 복귀', Boolean(q('section[data-screen-id="S02"]')), true);
+  check('장면 노드가 모두 캐릭터를 그린다(0마리 노드 없음)', Object.values(svgCountByNode).every((n) => n >= 1), true);
+  check('장면 첫 노드(line-1)에 캐릭터 1마리 이상', (svgCountByNode['line-1'] || 0) >= 1, true);
+  check('S04 이후 S05로 이동', Boolean(q('section[data-screen-id="S05"]')), true);
+  click('[data-action="abort"]'); await wait(30);
+  check('중단 후 S02 복귀', Boolean(q('section[data-screen-id="S02"]')), true);
 
   // 2) 같은 캐릭터를 여러 번 그려도 id가 겹치지 않는다
   const gallery = document.getElementById('gallery');
@@ -168,8 +172,7 @@ try {
   rows.push('FAIL 확인 중 예외: ' + e.message);
 }
 
-localStorage.removeItem('gureum_v2_userName');
-localStorage.removeItem('gureum_v2_firstVisitDone');
+for (const k of Object.keys(localStorage)) { if (k.startsWith('gureum_v2_')) localStorage.removeItem(k); }
 rows.push('RESULT: ' + (failed === 0 ? 'PASS' : 'FAIL') + ' (실패 ' + failed + '건)');
 document.getElementById('out').textContent = rows.join('\n');
 document.title = 'DONE';

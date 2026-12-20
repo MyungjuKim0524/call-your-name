@@ -124,6 +124,17 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
 
   syncGlobalControls();
 
+  // 화면 코드가 state의 소리·모션 값을 바꾸면(예: S10 전체 삭제) 전역 바를 즉시 동기화한다.
+  let syncedSound = state.get("soundEnabled");
+  let syncedMotion = state.get("reducedMotion");
+  const unsubscribeControls = state.subscribe((next) => {
+    if (next.soundEnabled !== syncedSound || next.reducedMotion !== syncedMotion) {
+      syncedSound = next.soundEnabled;
+      syncedMotion = next.reducedMotion;
+      syncGlobalControls();
+    }
+  });
+
   const navigation = new NavigationController({
     container: root,
     screens: {
@@ -150,7 +161,7 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
         description: "별둥, 버몽, 잎콩이 들려줄 작은 이야기들을 차근차근 준비하고 있어요.",
       }),
     },
-    context: { state, audio, store },
+    context: { state, audio, store, defaults: { reducedMotion: prefersReducedMotion } },
     env,
   });
 
@@ -198,6 +209,7 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
     navigation,
     destroy: () => {
       unsubscribeRecords();
+      unsubscribeControls();
       if (settingsBtn) settingsBtn.removeEventListener("click", onSettingsClick);
       if (soundBtn) soundBtn.removeEventListener("click", onSoundClick);
       if (motionBtn) motionBtn.removeEventListener("click", onMotionClick);

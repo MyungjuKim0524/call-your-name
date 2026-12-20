@@ -261,10 +261,10 @@ function collectJsFiles(dir) {
   return out;
 }
 
-export function collectFrontendSourceTexts() {
+export function collectFrontendSourceTexts({ srcDir = SRC_DIR, includeIndexHtml = true } = {}) {
   const entries = [];
 
-  if (fs.existsSync(INDEX_HTML_PATH)) {
+  if (includeIndexHtml && fs.existsSync(INDEX_HTML_PATH)) {
     const rawHtml = fs.readFileSync(INDEX_HTML_PATH, "utf8");
     const withoutComments = rawHtml.replace(/<!--[\s\S]*?-->/g, "");
     const titleMatch = withoutComments.match(/<title>([^<]+)<\/title>/i);
@@ -292,7 +292,7 @@ export function collectFrontendSourceTexts() {
     }
   }
 
-  for (const file of collectJsFiles(SRC_DIR)) {
+  for (const file of collectJsFiles(srcDir)) {
     const rel = path.relative(FRONTEND_DIR, file).replaceAll("\\", "/");
     if (rel === "src/content/routineContent.js" || rel === "src/content/sampleScenario.js") {
       continue;
@@ -301,7 +301,8 @@ export function collectFrontendSourceTexts() {
     const strMatches = code.matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g);
     for (const m of strMatches) {
       const val = (m[1] ?? m[2] ?? m[3] ?? "").replace(/\\n/g, "\n").trim();
-      if (val && /[가-힣]/.test(val)) {
+      // 한글이 없어도 이모지 리터럴이면 검사 대상에 포함한다(단독 금지 이모지 누락 방지).
+      if (val && (/[가-힣]/.test(val) || /\p{Extended_Pictographic}/u.test(val))) {
         entries.push({
           location: `frontend/${rel}`,
           text: val,

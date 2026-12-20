@@ -126,7 +126,7 @@
 
 ## Phase 2 루틴·편지·답장 데이터 형식 계약 (저장·답장 인계용, V2-P2-01)
 
-> `V2-P0-15`(기기 내 데이터 정책 나머지 항목) 승인 전이므로 아래 레코드는 `AppState.memoryRecords`(**메모리 전용**)에만 보관한다. `localStorage`에는 기존 승인 키 2개(`gureum_v2_userName`, `gureum_v2_firstVisitDone`) 외 어떤 키도 쓰지 않는다. 후속 저장·답장·우편함 작업(`V2-P2-02` 후보)은 `V2-P0-15` 확정 후 `LocalStore`에 직렬화 어댑터만 연결하면 된다.
+> 아래 레코드는 `AppState.memoryRecords`에 두고 `main.js`가 변경 때마다 `LocalStore`(`localStorage`, `gureum_v2_` 접두사)로 동기화한다(`V2-P0-15` 확정, [D-025](DECISIONS.md)). 기기 저장 키는 승인 6종(`userName`(이름 기억 선택 시)·`firstVisitDone`·`letters`·`replies`·`activity`·`prefs`(`reducedMotion`)) 외에 쓰지 않으며 `soundEnabled`·고른 고민·감정 단어는 저장하지 않고 서버로 전송하지 않는다. 데이터 정책 상세는 [SECURITY](SECURITY.md#v2-기기-내-데이터-정책-v2-p0-15-부분-확정)를 따른다.
 
 ### 1. `RoutineSessionDraft` (S03 → S04 → S05 → S06 → S07 전달)
 
@@ -139,7 +139,7 @@
 | `mode` | `"full" \| "quick-30s" \| "crisis"` | 일반 루틴 / 30초 모드 / 안전 경로(`crisis`는 편지 생성 차단) |
 | `axisId`, `situationId`, `sceneId` | `string \| null` | S03에서 선택한 고민 축·상황·장면 참조 |
 | `emotionId` | `string \| null` | S04에서 선택한 감정 단어 ID(스킵 시 `null`) |
-| `emotionWeight` | `"heavy" \| "medium" \| "light" \| null` | 감정 무게(응원 세기 매핑 기준) |
+| `emotionWeight` | `"heavy" \| "normal" \| "light" \| null` | 감정 무게(응원 세기 매핑 기준) |
 | `recommendedReliefId`, `selectedReliefId` | `string \| null` | S05 추천/선택 덜어내기 ID |
 | `reliefSkipped` | `boolean` | S05 건너뛰기 여부 |
 | `selectedStepId` | `string \| null` | S06에서 선택한 한 걸음 후보 ID |
@@ -154,27 +154,27 @@
   "createdLocalDate": "2026-12-21",
   "mode": "full",
   "axisId": "career",
-  "situationId": "sit-career-temp-1",
-  "emotionId": "emo-heavy-drained",
+  "situationId": "scene.career.myPath",
+  "emotionId": "emo.noConf",
   "emotionWeight": "heavy",
   "intensity": "permit",
-  "reliefId": "relief-pet",
+  "reliefId": "pet",
   "reliefSkipped": false,
-  "stepId": "step-career-1",
+  "stepId": "step.water",
   "stepMode": "now",
-  "stepLabel": "따뜻한 물 한 잔 마시고 어깨 힘 빼기",
+  "stepLabel": "물 한 컵 천천히 마셔 보기",
   "doneAtLocalDate": null,
-  "pieceIds": ["ltr-greet-1", "ltr-sit-career-1", "ltr-emo-heavy-1", "ltr-enc-heavy-1", "ltr-close-1", "ltr-fw-step-1"],
+  "pieceIds": ["ltr.open.1", "ltr.sit.1", "ltr.emo.1", "ltr.enc.heavy", "ltr.close.banjjak.1", "bye.step.1"],
   "paragraphs": ["..."],
   "farewellText": "...",
   "replyId": "rpl-2026-12-21-1",
-  "isTemporaryContent": true
+  "isTemporaryContent": false
 }
 ```
 
-- `intensity`: `heavy → "permit"`, `medium → "suggest"`, `light → "nudge"`, `quick-30s → "quick"`.
-- `doneAtLocalDate`: Phase 4 우편함(S08) `[해냈어]` 버튼 연결 시 사용자가 직접 누른 로컬 날짜를 채운다. 완료율·미완료 횟수 필드는 두지 않는다(`LTR-04·07`).
-- `isTemporaryContent`: 임시 콘텐츠(`V2-P0-05·06·09·10·27` 교체 전)로 만들어진 편지임을 구분한다.
+- `intensity`: `heavy → "permit"`, `normal → "suggest"`, `light → "nudge"`, `quick-30s → "quick"`(`routineDomain.js` `WEIGHT_TO_INTENSITY`). 예시 값은 `composeRoutineLetter`의 실제 출력 형태이며 `paragraphs`·`farewellText`는 생략 표기했다.
+- `doneAtLocalDate`: 우편함(S08) `[해냈어]` 버튼(`V2-P2-02`)을 사용자가 직접 눌렀을 때 그 로컬 날짜를 채운다. 완료율·미완료 횟수 필드는 두지 않는다(`LTR-04·07`).
+- `isTemporaryContent`: 콘텐츠 `meta.isTemporary`를 그대로 옮긴 표시다. `V2-P2-03`~`05`의 확정 콘텐츠(`v2-confirmed-2`)에서는 `false`다.
 
 ### 3. `PendingReplyRecord` (`schemaVersion: "v2-reply-record.1"`)
 
@@ -187,18 +187,20 @@
   "unlockLocalDate": "2026-12-22",
   "openedAtLocalDate": null,
   "mode": "full",
-  "situationId": "sit-career-temp-1",
-  "emotionId": "emo-heavy-drained",
-  "previewText": "토닥이가 오늘 이야기에 대한 긴 답장을 적어 내일 우편함에 넣어 둘게.",
-  "noticePieceId": "ltr-reply-notice-1",
+  "situationId": "scene.career.myPath",
+  "emotionId": "emo.noConf",
+  "previewText": "오늘 편지는 우편함에 잘 넣어 뒀어. 내일 긴 답장도 정성껏 준비할게!",
+  "bodyText": "...",
+  "noticePieceId": "reply.notice.1",
+  "bodyPieceId": "reply.body.1",
   "characterId": "todak",
-  "isTemporaryContent": true
+  "isTemporaryContent": false
 }
 ```
 
 - `unlockLocalDate`는 `addDaysToLocalDate(createdLocalDate, 1)`로 UTC 달력 기준 월말·연말·윤년 안전 계산.
-- 후속 저장 영속화 작업(`V2-P0-15` 승인 후)에서는 `routineMemoryStore.js`와 동일한 메서드 계약(`evaluateReplies`, `listLettersWithReplies`, `markReplyOpened`, `markStepDone`, `clearAll`)을 유지한 채 `LocalStore` 직렬화 어댑터만 연결하면 된다.
-- V2-P2-02에서 `S02`의 미열람 배지(`새 답장 N`, `.prop-badge`)와 `S08` 우편함을 메모리 전용으로 연결하고 배지가 보이는 상태로 `font-size.spec.mjs` 통과를 확인했다.
+- 영속화는 `routineMemoryStore.js`의 `loadRoutineRecords`·`saveRoutineRecords`·`loadPrefs`·`savePrefs`가 `LocalStore`에 연결하며(`V2-P2-04`, D-025), 메서드 계약(`evaluateReplies`, `listLettersWithReplies`, `markReplyOpened`, `markStepDone`)은 메모리 시절과 같다. `S10` 전체 삭제는 `store.clearAll()` 뒤 메모리 상태(`memoryRecords`·`reducedMotion`(OS 기본값)·`soundEnabled`(`false`))를 초기화하고 전역 바를 즉시 동기화한다.
+- V2-P2-02에서 `S02`의 미열람 배지(`새 답장 N`, `.prop-badge`)와 `S08` 우편함을 연결하고 배지가 보이는 상태로 `font-size.spec.mjs` 통과를 확인했다.
 
 ### 4. `RoutineActivitySummary`
 

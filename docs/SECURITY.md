@@ -43,13 +43,19 @@
 
 - 서버 항목: 알림 구독(PRD_V2 §5.2 `push_subscriptions`: endpoint·키·시각·시간대·관리 토큰 해시). Phase 3 설계에서 R19(endpoint·토큰 원문 로그 금지) 기준으로 확정한다.
 
-#### 정책 대비 구현 검증 (V2-P1-05, 2026-12-18)
+#### 정책 대비 구현 검증 (V2-P1-05 2026-12-18, V2-P2-04·R32 1차 수정 2026-12-21 갱신)
+
+> 첫 두 행은 V2-P1-05 시점(키 2개) 기록이며 D-025 이후 허용 키는 6종이다. 현재 기준 검증은 아래 `V2-P2-04` 행을 따른다.
 
 | 확인 | 방법 | 결과 |
 | --- | --- | --- |
-| 저장 키는 위 두 개뿐 | `node --test frontend/tests/firstVisitAndCabin.test.mjs`(허용 키 외 미저장·v1 키 보존) + 실제 Chrome `onboarding-cabin-check.html` | PASS |
+| 저장 키는 위 두 개뿐(V2-P1-05 당시, D-025 이후 6종으로 대체) | `node --test frontend/tests/firstVisitAndCabin.test.mjs`(허용 키 외 미저장·v1 키 보존) + 실제 Chrome `onboarding-cabin-check.html` | PASS |
 | 이름을 비운 채 "기억" 체크 시 `'친구'` 미저장 | 같은 테스트 파일의 해당 항목(수정 전 코드에서 실패 확인 후 수정) | PASS |
 | `frontend/src`에 `fetch`·`XMLHttpRequest`·`sendBeacon`·`WebSocket`·`EventSource`·쿠키·`sessionStorage`·IndexedDB 없음, `localStorage`는 `LocalStore`만 사용 | 정적 검색(`grep`), 코드 주석 외 0건 | PASS |
+| (V2-P2-04) 저장 키는 D-025 허용 6종 이내(`userName`·`firstVisitDone`·`letters`·`replies`·`activity`·`prefs`), `soundEnabled`·고른 고민·감정 단어 미저장, v1 키 보존 | `routineFlow.test.mjs`·`routineMemoryAndReplies.test.mjs`(허용 키 검사)·`mailbox-replies.spec.mjs`(키 목록) · 실제 Chrome `browser-check.html` | PASS (결과: [TEST_REPORT](testing/TEST_REPORT.md)) |
+| (V2-P2-04) `S10` 전체 삭제는 인라인 확인 1회 후에만 실행(취소·`Escape` 시 보존) | `firstVisitAndCabin.test.mjs`·`mailbox-replies.spec.mjs`·`onboarding-cabin-check.html` | PASS |
+| (V2-P2-04) 새로고침 후에도 편지·답장·열람·`[해냈어]` 유지 | `mailbox-replies.spec.mjs`(`page.reload()`) | PASS |
+| (R32 1차 수정) `S10` 전체 삭제 직후 새로고침 없이 메모리 `reducedMotion`이 OS 기본값, `soundEnabled`가 `false`로 돌아오고 전역 바(`aria-pressed`·`data-reduced-motion`)가 동기화됨 | `routineFlow.test.mjs`(신규 2건) + `mailbox-replies.spec.mjs`(삭제 직후 검사) | PASS |
 | S01 이름 입력·완료, 전체 삭제 중 외부 요청 없음 | 개발자 도구 Network 탭 수동 확인 | NOT RUN |
 | Playwright 요청 감시(첫 방문 → 이름 입력·기억 → 첫 이야기 → 오두막) | `frontend/tests/e2e/first-visit.spec.mjs`(2026-12-18, 데스크톱·모바일 에뮬레이션): 같은 출처 외 요청 0, GET 이외·본문 있는 요청 0, URL에 이름 없음 | PASS (S10 전체 삭제·후속 화면은 범위 밖, 로컬 서버 기준이며 배포 환경 미확인) |
 

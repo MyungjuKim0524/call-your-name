@@ -9,7 +9,7 @@ import { createInitialMemoryRecords } from "../core/routineDomain.js";
  */
 export function createPlaceholderScreen({ screenId, badge, title, description, isSettings = false }) {
   return {
-    mount({ container, scope, state, store, navigate }) {
+    mount({ container, scope, state, store, audio, defaults, navigate }) {
       const doc = container.ownerDocument || globalThis.document;
 
       const section = doc.createElement("section");
@@ -131,7 +131,17 @@ export function createPlaceholderScreen({ screenId, badge, title, description, i
           if (store) {
             store.clearAll();
           }
+          // 저장소가 비었으므로 메모리의 모션·소리 설정도 기본값으로 되돌린다(LTR-08).
+          // 전역 바 UI·data-reduced-motion은 main.js가 state 구독으로 즉시 동기화한다.
+          if (audio && typeof audio.setEnabled === "function") {
+            audio.setEnabled(false);
+          }
+          if (audio && typeof audio.stopAll === "function") {
+            audio.stopAll();
+          }
           state.set({
+            soundEnabled: false,
+            reducedMotion: Boolean(defaults && defaults.reducedMotion),
             userName: DEFAULT_USER_NAME,
             rememberName: false,
             firstVisitDone: false,

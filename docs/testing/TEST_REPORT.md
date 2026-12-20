@@ -21,6 +21,140 @@
 | 2026-12-21 | V2-P2-03 `V2-session-B` 11개 문서·D-024 1차 확정분 반영 및 QA 재실행 (L2) | **PASS** (로컬: QA21 684건 `E01·E02`만 적용·A0·B0, 단위 48/48, E2E 110/110 시나리오) | `별둥·버몽·잎콩`, `"도움받을 곳"`, `S09-B`(`109·1577-0199·119`, `1388`·`'마들랜'` 미노출), `6축×12장면`, `v1 A` 제거(`V2-P0-09`). KIPRIS·`'마들랜'`·`V2-P0-15`·R32 대기, **공식 점검선 1 미통과**. 아래 절 참조 |
 | 2026-12-21 | V2-P2-04 `D-025` 확정 반영 — `V2-P0-27·06·15` 영속화 (L2) | **PASS** (로컬: QA21 688건 `E01·E02`만 적용·A0·B0, 단위 48/48, E2E **110/110**) | KIPRIS 0건, `129.go.kr/etc/madlan` `madlan_pc.png` 교차 검증·S09 반영, 기기 저장 6종·200통 상한(미열람 보호)·`S10` 인라인 확인 단계·새로고침 유지 PASS. **R32 독립 검수 대기**. 아래 절 참조 |
 | 2026-12-21 | V2-P2-05 `D-026` 실제 화면 피드백 반영 + `S07` 보완 (L2) | **PASS** (로컬: QA21 700건 `E01·E02`만 적용·A0·B0, 단위 48/48, E2E **110/110**) | 중간 톤·소수 이모지·선택지 교체·캐릭터 확대·`S07` 2화면 분리/따뜻한 표정/클로즈업·`잎콩` 중앙 배달 춤(`reducedMotion` 정지)·`S03` 시각 분리 PASS. **R32 독립 검수 대기**. 아래 절 참조 |
+| 2026-12-21 | V2 Phase 2 종료·점검선 1 독립 검수 (R32, 1차) | **REVISE** (점검선 1·Phase 2 종료 보류) | 대상 `298adef`(기준 `1847c06`). QA21 700건·단위 48/48·E2E 110/110 PASS, 안전 경로·미전송·날짜 경계·6축×12장면 PASS. S08 노후 메모리 안내·S10 삭제 후 모션 상태 잔류·수동 HTML 4종 전원 FAIL·RIGHTS/SCENARIO/QA06 사람 점검표 미동기화 지적. 아래 절 참조 |
+| 2026-12-21 | V2 Phase 2 R32 1차 REVISE 수정(차단 4건·비차단 정리) 후 로컬 재검증 (L2) | **PASS** (로컬: QA21 700건 `E01·E02`만·A0·B0, 단위 **51/51**, E2E **110/110**, 수동 HTML **4/4**) | 구현 세션 자체 검증이며 **R32 독립 재검수(2차) 대기**. 공식 점검선 1·Phase 2 종료 **미선언**. 수정 기준 `298adef`, 미커밋. 아래 "R32 1차 REVISE 수정 및 재검증" 절 참조 |
+
+## V2 Phase 2 종료·점검선 1 독립 검수 (R32, 1차, 2026-12-21) — REVISE
+
+- **대상 커밋 및 범위:** `298adef65c46337b0cef490c6c5b836b6252a5e4` (`MyungjuKim0524/v2-phase2-planning`, 로컬 커밋). Phase 1 종료·D-022 기준 커밋 `1847c062325e37d8dbc22768644b67004d83ea17`(`origin/main`) 대비 `git diff 1847c06..298adef`(62개 파일, +7018/-414) 전체를 검수했다.
+- **대조 기준:** [PRD_V2](../planning/PRD_V2.md) §4·§6·§7·§8(`QA02~04·06~08·14·21`, `RTN-01~05`, `SCN-01~05`, `LTR-01~08·10`, `SAFE-01~04`, `COMMON-01~03`, `NFR-01~06·10`), [DECISIONS](../DECISIONS.md) `D-014·D-019·D-020·D-021·D-022·D-023·D-024·D-025·D-026`, [SCENARIO](../design/SCENARIO.md), [SECURITY](../SECURITY.md), [RIGHTS](../assets/RIGHTS.md), [SCREEN_DESIGN §6.4](../design/SCREEN_DESIGN.md#64-공용-스타일-기준-s01s02장면-화면바-공통).
+- **검수 원칙:** 구현 세션과 분리된 새 세션(`Phase2-check` 워크트리, `git merge --ff-only 298adef`로 대상 커밋 일치)에서 수행했으며 구현 코드와 테스트 소스는 수정하지 않았다.
+- **실행 환경:** Windows / Node `v24.22.3` / Google Chrome(Playwright `channel: "chrome"`) / Playwright `1.65.2`(`D:\dev\npm-cache` 오프라인 `npm ci --offline --ignore-scripts --no-audit --no-fund`, 신규 의존성 없음).
+- **판정: `REVISE` (Phase 2 종료 및 D-014 공식 점검선 1 통과 보류).**
+
+### 직접 실행 및 합성 재현 결과
+
+| 항목 | 재현 명령 / 방법 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| 경계·diff 위생 | `git diff --stat 1847c06..298adef -- index.html supabase/ docs/archive/v1/ .github/ frontend/tests/e2e/package*.json` / `git diff --check 1847c06..298adef` | **PASS** | v1·CI·`package*.json` diff 0줄, 공백·충돌 오류 0건 |
+| 정적 보안·금지 API·잔존어 검사 | `Select-String` (`frontend/src`, `frontend/index.html`) + Node 이모지 전수 스캔 | **PASS** | `fetch`·`XMLHttpRequest`·`sendBeacon`·`WebSocket`·`EventSource`·`document.cookie`·`sessionStorage`·`indexedDB`·`innerHTML` 코드 0건(`localStorage`는 `localStore.js` 전용). 런타임 구 캐릭터명·`1388`·`"안전 안내"`·`isTemporary: true` 0건. 이모지는 `routineContent.js`의 D-026 허용 6종(`🌙 🌿 ☕ ✨ 💛 💌`)만 존재(`safetyGuide.js`·위기 문장 0건) |
+| QA21 표현 금지 자동 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS** | exit 0. 총 **700건**(루틴 381 + 샘플/캐릭터 33 + 소스 286), `contentStatus: "v2-confirmed-2"`, `temporaryCount: 0`, 승인 예외 **`E01·E02`만 적용**, A0·B0 |
+| 단위·통합·QA06·QA07·QA14·QA21 | `node --test frontend/tests/*.test.mjs` | **PASS** | **48/48 PASS** (272.5ms) |
+| Playwright E2E 전체 (Phase 1 회귀 + Phase 2) | `Push-Location frontend\tests\e2e; $env:CI='1'; node node_modules/@playwright/test/cli.js test; Pop-Location` | **PASS** | **110/110 PASS**(desktop + Pixel 7 mobile, 워커 3, 재시도 0, 1.7m) |
+| 합성 재현 ① — 안전 경로·중단 미저장 (`QA04·QA08`) | 독립 Chrome 스크립트(저장소 밖 scratch): `S03→S04→S05→S06` 중단 후 저장소, `S03` 위기 선택지(`crisis-support`) → `S09(crisis)` → `S02` → `S08` 확인 | **PASS** | `S06` 중단·위기 선택 모두 `gureum_v2_firstVisitDone` 외 키 0건(편지·답장·활동 0건), `S08` 빈 우편함, `S09(crisis)` 이름 미치환·이모지 0건·`109/마들랜/1577-0199/119` 확인(`1388` 0건). *(참고: `S07` 진입 시점에 편지·답장이 즉시 저장되므로 `S07`에서 `Escape` 중단 시 편지 1건이 남고 `visitCount`는 0 유지 — SECURITY §기기 내 데이터 정책 "S07 편지 조합 시 저장"과 합치)* |
+| 합성 재현 ② — 연말 자정 날짜 경계·시계 역행 (`QA14`) | 독립 Chrome `page.clock`: `2026-12-31T23:59:30` 루틴 완료 → `23:59:59` `reload` → `2027-01-01T00:00:01` `reload` → 열람 → `2026-12-30` 역행 `reload` | **PASS** | `23:59:59` 배지 숨김, `00:00:01` `새 답장 1` 노출, 열람 후 과거 시계 역행·새로고침에도 `"답장 읽음"`·본문 유지(오류 0건) |
+| 합성 재현 ③ — 6축×12장면 320px 전수 (`QA02·QA03`) | 독립 Chrome 320×568에서 6개 축·12개 상황 전부 진입·감정 선택 노드 측정 | **PASS** | 12/12 장면 `scrollWidth === 320`(넘침 0건), 감정 단어 최소 3개(3~4개), 페이지 오류 0건 |
+| 합성 재현 ④ — `S10` 삭제 확인 다이얼로그 320px·6키 삭제 (`QA07`) | 독립 Chrome 320×568·390×844에서 6키 전부 채운 뒤 `S10` 확인 열기·글자 크기·버튼 44px·`Escape` 취소·`[정말 지우기]` 직후/새로고침 후 상태 확인 | **부분 FAIL** | 320px 넘침 0건·14px 미만 0건·모든 버튼 >=44px·`Escape` 취소 후 `S10` 유지·`localStorage` 6키 전체 삭제 및 v1 키 보존 PASS. **결함:** 삭제 직후(새로고침 전) `data-reduced-motion="true"`·`#motion-toggle-btn[aria-pressed="true"]` 잔류(아래 발견 2) |
+| 합성 재현 ⑤ — `S08` 우편함 안내 문구 확인 (`QA07`) | 독립 Chrome `S08` `[data-role="mailbox-notice"]` 실측 | **FAIL** | 영속 저장(D-025) 완료 상태인데 `"편지와 다음 날 답장은 이번 방문 동안 여기 모아 두어요. 오래 보관하는 저장 방식은 차근차근 준비하고 있어요."` 노출(아래 발견 1) |
+| 기존 수동 확인 HTML 4종 (`frontend/tests/manual/`) | 로컬 정적 서버 + 독립 Chrome으로 4페이지 실행 후 `#out` 확인 | **4/4 FAIL** | `browser-check.html`(실패 2건: 구 인사말 기대값·임시 ID `sit-career-temp-1`), `character-check.html`(실패 1건: `start-sample` 누락), `narrow-check.html`(실패 1건: `sit-career-temp-1` null 클릭), `onboarding-cabin-check.html`(실패 1건: `sit-career-temp-1` 누락) — 아래 발견 3 |
+
+### 발견 사항
+
+1. **종료 차단 — `S08` 우편함 안내 문구가 실제 영속 저장(D-025·V2-P0-15)과 모순됨 (`LTR-07·LTR-08`).**
+   - 위치: [mailbox.js](../../frontend/src/features/mailbox.js#L58-L59) (및 상단 주석 L9~L11)
+   - 재현 근거: `V2-P2-04`(D-025)에서 편지·답장·활동·모션 설정 6종을 `localStorage`에 영속 저장하고 `S10`은 `"저장된 이름, 편지, 답장, 기록이 모두 지워져요"`라고 안내하지만, 실제 브라우저에서 `S08`에 들어가면 `[data-role="mailbox-notice"]`에 `"편지와 다음 날 답장은 이번 방문 동안 여기 모아 두어요. 오래 보관하는 저장 방식은 차근차근 준비하고 있어요."`가 그대로 표시된다.
+   - 영향: 사용자 화면에서 실제 기기 영속 저장(새로고침 유지·200통 보관·`S10` 전체 삭제)과 상반되는 잘못된 안내를 제공한다.
+   - 수정 항목: `S08` 안내 문구(및 주석)를 D-025 기기 내 저장 정책(기기 저장·서버 미전송·설정에서 삭제 가능)에 맞게 고치고 회귀 테스트를 추가한다.
+
+2. **종료 차단 — `S10` 전체 삭제 직후 `reducedMotion` 메모리 상태와 전역 바 UI가 초기화되지 않음 (`LTR-08·US10·SECURITY`).**
+   - 위치: [placeholderScreen.js](../../frontend/src/features/placeholderScreen.js#L130-L145), [main.js](../../frontend/src/main.js#L85-L125)
+   - 재현 근거: 6종 키 전부(`gureum_v2_prefs: {"reducedMotion":true}` 포함)가 저장된 상태에서 `S10` `[정말 지우기]`를 누르면 `localStorage`에서 `gureum_v2_*` 6개 키는 모두 삭제되지만(`call_your_name_guestbook_v1` 보존), 직후 이동한 `S01` 화면에서는 `document.documentElement.dataset.reducedMotion === "true"`, `#motion-toggle-btn[aria-pressed="true"]`로 남고 새로고침을 해야 `"false"`로 돌아온다. `placeholderScreen.js`가 `reducedMotion`을 초기값(`prefersReducedMotion`)으로 리셋하지 않으며 `main.js`의 `syncGlobalControls()`도 `state` 변경을 구독하지 않는다.
+   - 영향: 전체 삭제 직후 같은 탭에서 계속 사용할 때 저장소(`gureum_v2_prefs` 없음)와 화면·메모리 상태(`reducedMotion: true`)가 어긋난다.
+   - 수정 항목: `S10` 전체 삭제 시 `reducedMotion`을 OS 기본값(`prefersReducedMotion`)으로 복원하고 전역 바 UI·`data-reduced-motion`을 즉시 동기화한다(`soundEnabled`·재생 중 오디오도 일관되게 정리). 단위·E2E에 삭제 직후(새로고침 전) 전역 바 상태 검증을 추가한다.
+
+3. **종료 차단 — 검증 도구 회귀: 수동 확인 HTML 4종 전부 FAIL 및 임시 ID 잔존 (`frontend/tests/manual/*.html`).**
+   - 위치: [browser-check.html](../../frontend/tests/manual/browser-check.html#L68), [character-check.html](../../frontend/tests/manual/character-check.html), [narrow-check.html](../../frontend/tests/manual/narrow-check.html), [onboarding-cabin-check.html](../../frontend/tests/manual/onboarding-cabin-check.html#L83)
+   - 재현 근거: 로컬 정적 서버 + Chrome에서 4페이지를 직접 실행한 결과 4종 모두 FAIL했다. `browser-check.html`·`narrow-check.html`·`onboarding-cabin-check.html`에 `V2-P2-01` 임시 데이터 ID(`sit-career-temp-1`, `emo-medium-foggy`, 구 `S07` 단일 화면 가정, 구 인사말 기대값)가 남아 있고, `character-check.html`에 삭제된 선택자 `[data-action="start-sample"]`이 남아 있다.
+   - 영향: Phase 1 R32(1차 발견 4)에서도 종료 차단으로 다루었던 수동 검증 도구 4종이 모두 깨져 있고 임시 ID가 테스트 자산에 잔존한다.
+   - 수정 항목: 4개 수동 확인 HTML을 최신 `D-024~D-026` 경로(`start-routine`, `scene.career.myPath`, `S07` 2화면, `S10` 확인 삭제, D-024 인사말)에 맞춰 갱신하고 4종 전원 Chrome 실행 PASS를 확인한다(또는 수동 페이지 폐기를 별도 승인받아 정리).
+
+4. **종료 차단 — `D-026` 신규 자산 권리 등록 누락(`RIGHTS.md`) 및 `SCENARIO.md`·`QA06/QA21` 사람 점검표 미갱신 (`R20·SCN-01·QA06·QA21`).**
+   - 위치: [letterFarewell.js](../../frontend/src/features/letterFarewell.js#L10-L16)(`DELIVERY_LETTER_SVG`), [RIGHTS.md §1](../assets/RIGHTS.md#L13-L20), [SCENARIO.md](../design/SCENARIO.md#L209-L452), [TEST_REPORT.md](TEST_REPORT.md#L124-L134)
+   - 재현 근거:
+     - (a) `V2-P2-05`(D-026)에서 추가한 자체 인라인 SVG(`DELIVERY_LETTER_SVG`, `letterFarewell.js:10-16`)가 `docs/assets/RIGHTS.md` §1 그래픽 표에 등록되어 있지 않다(AGENTS R20). `RIGHTS.md` §1 1행 제목에도 구 이름(`반짝이·포근이·토닥이`)이 남아 있다.
+     - (b) `PRD_V2 SCN-01`은 `"문장은 docs/design/SCENARIO.md 승인본과 일치"`를 요구하지만, `SCENARIO.md` L209에는 아직 `"V2 본문 대사·편지·답장·배웅에서는 이모지를 사용하지 않는다"`가 남아 있고 L275~448의 본문은 `D-024` 1차 초안 그대로여서 `routineContent.js`(`D-026` 중간 톤·허용 이모지 6종·`잎콩` 배웅 `"사랑해 💛"` 포함)와 어긋난다.
+     - (c) `PRD_V2 §7 QA06`("콘텐츠 점검표 + 단위 테스트")·`QA21`("자동 검사 + 사람이 읽는 점검표")에 대해 `TEST_REPORT.md`의 사람 점검표는 `V2-P2-02` 임시 1세트 기준으로만 남아 있고(`확정 콘텐츠 6축·10장면 QA06·QA21 사람 검토: NOT RUN`), `D-024 + D-026` 최종 6축×12장면·편지·답장·배웅에 대한 사람 검토표 기록이 없다.
+   - 영향: 권리 목록(R20)과 콘텐츠 정본 계약(`SCN-01`·`QA06`·`QA21`)의 추적성이 끊어진다.
+   - 수정 항목: ① `RIGHTS.md` §1에 `DELIVERY_LETTER_SVG`(자체 제작 인라인 SVG) 등록 및 1행 구 이름 정리, ② `SCENARIO.md` L209 이모지 규칙과 L275~448 본문을 `D-026` 승인본(`routineContent.js`)과 일치시키고, ③ `D-024 + D-026` 최종 콘텐츠 12장면·편지·답장·배웅(허용 이모지 6종·`"사랑해 💛"` 등 포함)에 대한 `QA06`·`QA21` 사람 점검표 결과를 `TEST_REPORT.md`에 기록한다.
+
+5. **참고(비차단, 수정 세션에서 함께 정리 권장).**
+   - [scenePlayer.js](../../frontend/src/features/scenePlayer.js#L58): `emotionWeight: emoMeta?.weight ?? "medium"` — `D-024` 이후 표준값은 `"normal"`(현재 하위 `WEIGHT_TO_INTENSITY` 폴백으로 동작 오류는 없음).
+   - [qa21Checker.mjs](../../frontend/tests/qa21Checker.mjs#L304): `collectFrontendSourceTexts()`가 `/[가-힣]/.test(val)` 조건을 두어 한글 없는 단독 금지 이모지 리터럴이 일반 JS 파일에 들어가면 검사에서 빠질 수 있음(현재 전수 스캔 결과 0건).
+   - [font-size.spec.mjs](../../frontend/tests/e2e/font-size.spec.mjs#L230): `S10` 측정 시 `[data-role="delete-confirm"]` 열림 상태도 포함하면 회귀 방지가 완전해짐(이번 독립 검수 320px 실측은 14px 이상·버튼 44px 이상 PASS).
+   - 문서 노후화 정리: [TEST_PLAN.md](TEST_PLAN.md)(임시/메모리/2키/필수 검사 미정 문구), [SECURITY.md](SECURITY.md#L46-L54)(구현 검증 표가 V2-P1-05 2키 기준), [ARCHITECTURE.md](ARCHITECTURE.md#L150-L215)(예시 JSON의 임시 ID·`medium`·2키 서술), [SCREEN_DESIGN.md](SCREEN_DESIGN.md#L26-L31)(일부 구 명칭·Phase 표기), [letterFarewell.js](../../frontend/src/features/letterFarewell.js#L21)·[routineDomain.js](../../frontend/src/core/routineDomain.js#L8)(구 메모리 전용 주석).
+   - `active.md`의 `V2-P0-05`·`V2-P0-10`이 `"실제 화면 2차 다듬기"`로 `IN_PROGRESS` 상태이므로, Phase 2 종료 시 완료 기준(`D-026` 반영으로 Phase 2 마감, 추가 문구 다듬기는 후속 작업/backlog 분리 여부)을 명확히 정리한다.
+
+### 재검수 범위 및 NOT RUN
+
+- **재검수 범위:** 위 차단 발견 1~4의 수정 diff(`mailbox.js`, `placeholderScreen.js`/`main.js`, `frontend/tests/manual/*.html`, `RIGHTS.md`, `SCENARIO.md`, `TEST_REPORT.md` `QA06·QA21` 사람 점검표 및 관련 테스트), 수정 후 `qa21Checker.mjs`·`node --test`·Playwright 110+건·수동 HTML 4종 Chrome 재실행·`S08` 안내 및 `S10` 삭제 직후 `reducedMotion` 재현 결과만 집중 대조한다(변경 없는 항목의 이번 PASS 결과는 재사용 가능).
+- **NOT RUN (이번 검수 기준):** GitHub Actions CI(미푸시), `S09` `tel:` 링크 실기기 발신, 개발자 도구 Network 탭 수동 확인, Safari·Firefox·실기기·스크린리더·실제 OS 모션 줄임 설정, 운영 배포 및 배포 후 스모크 테스트.
+
+## V2 Phase 2 R32 1차 REVISE 수정 및 재검증 (L2, 2026-12-21)
+
+- **상태:** 위 1차 R32 REVISE의 차단 발견 1~4와 비차단 항목을 수정하고 로컬 전체 검증을 마쳤다. **구현 세션의 자체 검증이며 R32 독립 재검수(2차)가 아니다.** R32 2차 PASS 전까지 Phase 2 DONE·공식 점검선 1 통과를 선언하지 않는다.
+- **R32 2차 재검수 대상:** 브랜치 `MyungjuKim0524/phase2-2nd-dev`(작업 트리, **미커밋**). 기준 커밋 `298adef`(1차 검수 대상과 동일, 이 워크트리는 `1847c06`에서 `git merge --ff-only 298adef`로 맞춤). 재검수 diff는 `git diff 298adef`(커밋 후에는 `git diff 298adef..<수정 커밋>`). 변경 파일 목록은 `git status --short` 기준(코드·테스트 14개, 문서·수동 HTML 외 포함).
+- **실행 환경:** Windows 11 Home / Node `v24.22.3` / Google Chrome `159.0.8154.108`(Playwright `channel: "chrome"`) / Playwright `1.65.2`(`frontend/tests/e2e`에서 `npm ci --offline --ignore-scripts --no-audit --no-fund --cache D:/dev/npm-cache`, 신규 의존성 0, `package*.json` 무변경).
+
+### 발견별 수정 내용
+
+| 1차 발견 | 수정 | 파일 |
+| --- | --- | --- |
+| 1 `S08` 안내 문구 모순(차단) | 안내를 `"편지와 다음 날 답장은 이 기기에만 보관돼요. 서버로 보내지 않고, 설정에서 언제든 모두 지울 수 있어요."`로 교체, 상단 주석을 D-025 기준으로 수정. `mailbox-replies.spec.mjs`에 안내 문구 회귀 검증(기기 보관·서버 미전송·설정 삭제 포함, 구 `이번 방문 동안`·`준비하고 있어요` 부재) 추가 | `frontend/src/features/mailbox.js`, `frontend/tests/e2e/mailbox-replies.spec.mjs` |
+| 2 `S10` 삭제 후 모션 상태 잔류(차단) | `main.js`가 `state` 구독으로 소리·모션 값이 바뀌면 전역 바(`aria-pressed`·아이콘·라벨)와 `documentElement.dataset.reducedMotion`을 즉시 동기화하고, 컨텍스트로 OS 기본값(`defaults.reducedMotion`)을 전달. `S10` `[정말 지우기]`는 `store.clearAll()` 뒤 `audio.setEnabled(false)`·`audio.stopAll()`, `soundEnabled: false`, `reducedMotion`을 OS 기본값으로 되돌림. 단위 2건(OS 기본 보통/줄임 두 경우)과 E2E(삭제 직전 모션 켬 → 삭제 직후 새로고침 전 `#motion-toggle-btn[aria-pressed="false"]`·`data-reduced-motion="false"`·소리 버튼 `false`) 추가 | `frontend/src/main.js`, `frontend/src/features/placeholderScreen.js`, `frontend/tests/routineFlow.test.mjs`, `frontend/tests/e2e/mailbox-replies.spec.mjs` |
+| 3 수동 확인 HTML 4종 전부 FAIL(차단) | 임시 ID `sit-career-temp-1`→`scene.career.myPath`, `emo-medium-foggy`→`pick-emo.makmak`, 구 노드 ID→`line-1~4`·`emotion-choice`, 구 인사말→`친구, 오늘도 오두막에 들러 줘서 반가워.`, 구 `start-sample`→실제 루틴 `start-routine` 경로, `S07` 2화면(`letter-next`·`letter-enc`, 30초 모드는 직결), 구 "저장 키는 firstVisitDone만" 기대값→D-025 허용 키 검사, `S10` 확인 삭제(취소·확정) 추가, 좁은 화면 확인에 `S07` 1/2·2/2 측정 추가. 종료 시 `gureum_v2_` 키 전체 정리 | `frontend/tests/manual/{browser-check,character-check,narrow-check,onboarding-cabin-check}.html` |
+| 4(a) RIGHTS 미등록(차단) | `§1`에 `DELIVERY_LETTER_SVG`(자체 인라인 SVG) 행 추가, 1행 구 캐릭터명을 `별둥·버몽·잎콩(구 가칭 …)`으로 정리, 이모지 행에 D-026 허용 목록(7종 허용, 실제 사용 6종) 기록 | `docs/assets/RIGHTS.md` |
+| 4(b) SCENARIO 정본 불일치(차단) | 이모지 규칙(L209)을 D-026로 개정. §2·§3·§5·§6을 `routineContent.js`에서 생성해 교체하고, `collectRoutineContentTexts` 전체 문구(381건) 대조 결과 문서에 없는 문구는 상단 배지(`이야기 · {축 이름}` 패턴을 문서에 명시) 외 0건으로 확인 | `docs/design/SCENARIO.md` |
+| 4(c) QA06·QA21 사람 점검표 부재(차단) | 아래 "QA06·QA21 사람 점검표" 절 | 이 문서 |
+| 비차단 | `scenePlayer.js` 폴백 `"medium"`→`"normal"`(`frontend/src` 내 `medium` 0건). `qa21Checker.mjs` `collectFrontendSourceTexts()`가 한글 없는 단독 이모지 리터럴도 수집(`{ srcDir, includeIndexHtml }` 주입 가능, 회귀 테스트 `🪦`→`AE01` 포착 추가). `font-size.spec.mjs` `S10(delete-confirm)` 열림 상태 측정 추가. 노후 문구 동기화: TEST_PLAN(D-024·D-026 기준 범위·D-022 필수 검사·수동 HTML 실행 규칙), SECURITY 구현 검증표(D-025 6키·확인 삭제·새로고침 유지·삭제 직후 동기화), ARCHITECTURE 예시 JSON(실제 `composeRoutineLetter` 출력 형태, `normal`, 임시 ID·2키 문구 제거), SCREEN_DESIGN(S05·S08 Phase, S09 `도움받을 곳`), `letterFarewell.js`·`routineDomain.js` 구 주석. `active.md` V2-P0-05·10 Phase 2 마감 기준 명시 | 위 파일 + `docs/tasks/active.md` |
+
+### 재검증 실행 결과
+
+| 항목 | 재현 명령 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| QA21 | `node frontend/tests/qa21Checker.mjs` | **PASS** | exit 0. 총 **700건**(루틴 381 + 샘플/캐릭터 33 + 소스 286), `contentStatus: "v2-confirmed-2"`, `temporaryCount: 0`, 적용 예외 **`E01`(A11)·`E02`(A13)만**, failures 0·warnings 0 |
+| 단위·통합 | `node --test frontend/tests/*.test.mjs` | **PASS** | **51/51 PASS**, 실패 0(1차 48 + `S10` 삭제 후 모션·소리 초기화 2건 + QA21 단독 이모지 수집 1건) |
+| Playwright E2E 전체 | `cd frontend/tests/e2e; $env:CI='1'; node node_modules/@playwright/test/cli.js test` | **PASS** | **110/110 PASS**(desktop + Pixel 7 mobile, 워커 3, 재시도 0, 1.9m). 신규 검증은 기존 테스트 안에 추가해 총 개수는 110 유지 |
+| 수동 확인 HTML 4종 | `frontend/tests/e2e/server.mjs`(포트 4180, 이 세션에서 기동·종료)로 `frontend/` 서빙 + Playwright `chrome`으로 각 페이지를 열어 `document.title === "DONE"` 대기 후 `#out` 확인. 좁은 화면 페이지는 320×568 창 | **4/4 PASS** | `browser-check` PASS 28줄·FAIL 0, `character-check` PASS 38줄·FAIL 0, `narrow-check` PASS 3줄(390·360·320px, 홈·장면·`S07` 1/2·2/2 넘침 0), `onboarding-cabin-check` PASS 36줄·FAIL 0. 수정 전에는 4/4 FAIL(재현 후 수정) |
+| 결함 주입(수정 전 소스 복원) | `git show HEAD:...`로 `placeholderScreen.js`·`mailbox.js`·`main.js`를 수정 전으로 되돌린 뒤 같은 테스트 실행, 이후 복원 | **검출 확인** | 단위 2건 FAIL(삭제 후 `reducedMotion`·소리 미초기화). E2E `mailbox-replies`(desktop)는 안내 문구 검증에서 `Expected "이 기기에만 보관" / Received "편지와 다음 날 답장은 이번 방문 동안 …"`로 FAIL(이 실행에서 모션 E2E 단계까지는 도달하지 않았고, 모션 초기화는 단위 테스트로 검출 확인). 복원 후 QA21·단위·수동 HTML·E2E 전체를 복원된 소스로 다시 실행해 위 결과(E2E 110/110, 2.3m)를 확인함 |
+| 경계·diff 위생 | `git diff --check` / `git diff --stat -- index.html supabase/ docs/archive/v1/ .github/ frontend/tests/e2e/package.json frontend/tests/e2e/package-lock.json` | **PASS** | `--check` exit 0(공백 오류 0건, CRLF 변환 경고만), v1·CI·`package*.json` diff **0줄** |
+
+### QA06·QA21 사람 점검표 (`D-024` + `D-026` 최종 콘텐츠, 6축×12장면·편지·답장·배웅)
+
+- **점검 주체·한계:** 구현 세션(AI 에이전트)이 `routineContent.js`의 사용자 노출 문구 254건(배지·안내 힌트·`shortLabel` 제외, 장면 대사·감정 선택지·덜어내기 안내·편지 조각·답장·배웅·`[해냈어]` 반응 등)을 자동 패턴 7종으로 걸러 본 뒤 걸린 문구를 직접 읽고 판정했다. **사용자 또는 R32 독립 검수자의 점검이 아니며**, 문구 확정은 [D-024·D-026](../DECISIONS.md) 사용자 승인 범위다. 아래 "관찰"은 에이전트가 문구를 바꾸지 않고 사용자 판단용으로 남긴다.
+- **허용 이모지 확인:** 콘텐츠에 쓰인 이모지는 `🌙 🌿 ☕ ✨ 💛 💌` 6종뿐(허용 목록은 `🐾` 포함 7종이며 `🐾`는 미사용). `AE01·BE01` 금지 이모지·`S09`·위기 문장(`crisis-support`)·`routineContent` 외 화면 소스의 이모지는 0건(자동 검사).
+
+| QA06 점검 항목 (PLANNING_V2 §4.4) | 판정 | 근거(실행·확인 내용) |
+| --- | --- | --- |
+| 이행 확인 없음(`해 봤어?`·`확인할게` 등) | PASS | 패턴 0건. `쪽지는 다음에 확인 안 할게, 마음이 갈 때만 꺼내 봐`(`bye.step.2`)처럼 확인하지 않겠다고 밝힘 |
+| 지시·의무 없음(`해야 해`·`하세요`·`반드시`) | PASS | 패턴 2건은 `꼭꼭 담아서`·`꼭 챙겨 뒀어`로 의무형이 아님. 행동 권유는 전부 `~볼래?`·`~해도 괜찮아`·`네 몫이야` 형태 |
+| 공감 먼저, 응원은 그다음 | PASS | 장면 12개 모두 대사 1~2번이 공감, 마지막 대사가 응원·곁에 있음. `S06`는 `heavy`는 허락만, `normal`은 제안, `light`만 한 걸음 권유 |
+| 혼자 두지 않음 | PASS | 배웅·맺음에 `기다릴게`·`네 편은 늘 여기 있어`·`우리 여기 있을게` 등 곁에 있음 |
+| 근거 없는 낙관·치료 주장 없음 | PASS(관찰 1건) | `다 잘될 거야`류 0건, `괜찮아질 거라고 서둘러 말 안 할게`로 낙관을 피함, 치료·진단·처방 표현 0건. **관찰(→ 사용자 승인으로 `작은 움직임 하나도 너한테 힘이 될 수 있어`로 완화):** `enc.light.3`의 `분명 … 될 거야`는 단정에 가까웠음 |
+| 무게별 세기 | PASS | `emotions`의 `weight`가 `heavy→permit`·`normal→suggest`·`light→nudge`로 `S06` 응원 세기에 반영됨(`routineFlow.test.mjs`·`routine-flow.spec.mjs` 검증) |
+| 기록 근거 응원은 방문 횟수·`[해냈어]`만, 완료율 없음 | PASS(관찰 1건) | `enc.visitCount`·`enc.doneCount`만 사용, 완료율·미완료 표시 0건(`mailbox-replies.spec.mjs`). **관찰(→ 사용자 승인으로 `이 답장은 언제 열어 봐도 괜찮아, 계속 기다릴게`로 완화):** 답장 본문 `reply.body.1`의 `오지 못한 날이 있어도 이 답장은 계속 기다릴게`는 오지 못한 날을 언급해 §4.4 "못 한 것을 드러내지 않는다"와 긴장 관계(안심시키는 의도이나 사용자 확인 권장) |
+| 편지 조합(인사·상황·감정·응원·맺음) 자연스러움·`{name}` 치환 | PASS(결함 관찰 1건) | `composeRoutineLetter` 단위 테스트(조각 변형·공백 7일+ 인사·감정 미선택 처리)와 `S07` 1/2·2/2 E2E에서 구조·치환 확인. **관찰(→ 2026-12-21 사용자 승인으로 `라고` 수정 완료):** 실제 합성 결과 `variationSeed: 1`이면 감정 문장이 `"막막해"이라고 솔직하게 골라 준 게 …`로 나온다(`ltr.emo.2`의 `"{emotion}"이라고`). 감정 단어가 모두 모음으로 끝나므로 `라고`가 자연스럽다(`ltr.emo.1`은 `"막막해"라는`으로 정상). 사용자 승인 후 `routineContent.js`·`SCENARIO.md`를 함께 고쳤다 |
+| 배웅(`잎콩`, `사랑해 💛` 포함) | PASS(관찰 1건) | 한 걸음 있음 2종·없음 1종·30초 모드 1종 모두 `사랑해 💛`·`💌` 포함, 압박·이행 확인 없음. **관찰:** 이별 인사처럼 읽힐 수 있는지는 사용자 판단(D-026 승인 문구) |
+
+| QA21 점검 항목 | 판정 | 근거 |
+| --- | --- | --- |
+| 자동 검사 A군(하늘나라·무지개다리·떠나·올라가·영원·천사·별이 되·이별/작별·죽·사망·자살·위/하늘에서 지켜·사라지고 싶 + `🪦⚰👼😇`) | PASS | `qa21Checker.mjs` 700건 실패 0, 예외 `E01`(S09 `자살예방 상담전화`)·`E02`(S03 `요즘 사라지고 싶다는 생각이 들어`)만 일치 |
+| 자동 검사 B군(먼저 가·헤어지·잠들·눈을 감·하늘 + `🌈🕊🕯`) | PASS | 경고 0건 |
+| 사람이 읽는 확인: 죽음·이별·추모를 연상시키는 은유·완곡어 | PASS(관찰 1건) | 정규식에 걸리지 않는 표현을 직접 읽어 확인: `하루가 저물어 가는`·`오늘 밤은 네 곁에`·`푹 쉬어`·`구름에 기대`는 일상·서비스 이름 맥락. **관찰:** `잎콩` 맺음 `오늘 버텨 준 시간, 내가 잊지 않고 기억할게`의 `잊지 않고 기억할게`는 추모 문장에도 쓰이는 형태이나 "버텨 준 시간"을 가리켜 맥락상 일상 응원으로 읽힘 |
+| 위기·안전 경로 문장 | PASS | `crisis-support` 선택지와 `S09`는 이모지 0건, 일반 편지·응원·답장 미생성(`QA08`) |
+| 공백 환영·재방문 문구 | PASS(관찰 1건) | 7일 이상 공백 환영(`greet.gap.*`·`ltr.open.gap`)은 공백 일수를 묻지 않음. 관찰은 위 `reply.body.1`과 같은 문장 |
+
+- **요약:** 사람 점검 결과 차단 사유 없음. 관찰 5건은 2026-12-21 사용자 결정으로 처리했다: `ltr.emo.2` 조사·`enc.light.3`·`reply.body.1`은 수정, 배웅 `사랑해 💛`·맺음 `잊지 않고 기억할게`는 유지. 수정 후 QA21·단위·E2E를 다시 실행했다(아래 "사용자 결정 반영 후 재검증").
+
+### 잔여 `NOT RUN`·위험
+
+- **R32 독립 재검수(2차)**, 공식 점검선 1([D-014](../DECISIONS.md)) 판정, GitHub Actions CI(미푸시), `S09` `tel:` 실기기 발신, 개발자 도구 Network 탭 수동 확인, Safari·Firefox·실기기·스크린리더·실제 OS 모션 줄임 설정, 운영 배포.
+- 이 수정은 작업 트리에 있고 **커밋·푸시하지 않았다.**
+- 허용 이모지 목록 표기 불일치(코드·D-026 7종 / 보고서 6종)는 2026-12-21 사용자 결정으로 미사용 `🐾`를 제외해 6종으로 통일했다.
+
+### 사용자 결정 반영 후 재검증 (2026-12-21)
+
+- 변경: `routineContent.js`(`ltr.emo.2`·`enc.light.3`·`reply.body.1`·머리 주석), `qa21.test.mjs`(허용 이모지 6종), `SCENARIO.md`(재생성), `RIGHTS.md`·`CHARACTERS.md`·`DECISIONS.md`(🐾 제외 기록).
+- 결과: QA21 700건(`E01·E02`만·A0·B0), `node --test` 51/51, Playwright 110/110(재시도 0, 2.0m), `git diff --check` 0건, v1·CI·`package*.json` diff 0줄. 수동 HTML 4종은 콘텐츠 문구와 무관해 재실행하지 않음(NOT RUN)
 
 ## V2-P2-05 `D-026` 실제 화면 피드백 반영 (L2, 2026-12-21)
 

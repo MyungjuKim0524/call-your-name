@@ -5,7 +5,7 @@ import { normalizeUserName } from "./state.js";
  * V2 루틴 도메인 순수 로직 (V2-P2-01 · D-024 갱신).
  *
  * - DOM·localStorage에 의존하지 않으며 날짜·시드를 인자로 주입받을 수 있어 단위 테스트가 쉽다.
- * - V2-P0-15 저장 정책 확정 전까지 편지·답장·활동 기록은 메모리 레코드로만 다룬다.
+ * - 편지·답장·활동 기록은 메모리 레코드 형태로 다루며 영속화는 routineMemoryStore·main.js가 맡는다(D-025).
  */
 
 export const LETTER_RECORD_SCHEMA_VERSION = "v2-letter-record.1";
