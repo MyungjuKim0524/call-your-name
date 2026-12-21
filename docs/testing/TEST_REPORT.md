@@ -26,6 +26,40 @@
 | 2026-12-21 | V2 Phase 2 종료·점검선 1 독립 재검수 (R32, 2차) | **PASS** (점검선 1 로컬 검증 조건 충족) | 대상 `76ffc19`(제품 변경 `29e152e`, 기준 `298adef`). 1차 차단 4건 해소: `S08` 안내·`S10` 삭제 직후 모션/소리 즉시 복원(OS 보통·줄임 양쪽)·수동 HTML 4/4·RIGHTS/SCENARIO(381건 중 배지 패턴 외 불일치 0)/QA06·QA21 점검표. QA21 700건, 단위 51/51, E2E 110/110(재시도 0), 독립 결함 주입 3종 검출. CI·실기기 `tel:`·타 브라우저·운영 배포 NOT RUN. 아래 2차 절 참조 |
 | 2026-12-21 | PR #28 머지 후 CI·운영 배포·v1 불변·iOS Safari 실기기 확인 | **PASS** | 머지 `ca1516b`. PR·main push CI(`50672911127`) `secret-scan`·`frontend-tests` SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 6/6 일치, v1 응답 SHA-256 일치, iOS Safari 실기기(효과음·플레이·`S09` `tel:` 발신 창) 사용자 확인 완료. 아래 절 참조 |
 | 2026-12-21 | V2-P3-01 Spring Boot·Gradle·Compose·멀티 스테이지 빌드 (L3) | **로컬 검증 PASS** (R32·CI 실행·주요 버전 승인 대기 → `IN_PROGRESS`) | 기준 `bb851b2`. JUnit 2/2, `.dockerignore` 합성 제외(`70.87kB`), 멀티 스테이지 `503,365,358B` vs JDK 비교 `1,369,790,559B` (**-63.25%**), 무캐시·캐시 각 3회 측정, `api`·`worker` 동일 이미지·비루트 `10001`·named volume·Flyway V1·DB 재시작/재생성 영속성 PASS. 아래 절 참조 |
+| 2026-12-22 | V2-P3-02 알림 구독 API·서비스 워커·설정 화면(S10) (L3) | **로컬 검증 PASS** (R32·실기기·CI·정책 결정 대기 → `IN_PROGRESS`) | 기준 `4c629ca`. JUnit+PG17.6 **18/18**(스킵 0, `PushSubscriptionPostgresIT` 3/3 포함), 라이브 HTTP 스모크(`200/201/204/400/401/403/409/429`·CORS·로그 미노출), `node --test` **57/57**, QA21 **745건**(A0·B0, `E01·E02`만), Playwright E2E **124/124**(재시도 0). 아래 절 참조 |
+
+## V2-P3-02 구현 및 QA09~11 검증 (L3, 2026-12-22)
+
+- **상태:** 구현·로컬 검증 완료(**`IN_PROGRESS`**, L3 작업이므로 R32 독립 검수·실기기·정책 결정 확인 전 `DONE` 미선언).
+- **기준 커밋 / 워크트리:** `4c629ca` 기반(`bb851b2` → `V2-P3-01` `4c629ca`), `D:\dev\wt\call-your-name-phase3` (`feat/v2-phase3`).
+- **Docker / D-017 확인:** Docker Desktop `4.103.0` / Engine `29.10.2` (`desktop-linux`, `linux/amd64`) 정상 연결. 실제 VHDX 경로 **`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`** (`10,485,760,000 B`, 검증 시작 `10,418,651,136 B` — D-017 계획 표 `D:\dev\docker`와 경로·이름 상이). `C:\Users\kpsone\.gradle` 미생성(`False`). 호스트 PID `6372`가 `5432`를 점유 중이라 Compose 검증은 `POSTGRES_PORT=15432`, `BACKEND_PORT=18080` 사용.
+- **이미지 크기:** `gureume-gidae-backend:local` (`sha256:2a35b1b38dd4...`) **`503,436,317 B`** (`V2-P3-01` 대비 `+70,959 B`, 신규 서드파티 의존성 0).
+
+### 구현 중 발견·수정 사항
+
+1. **Hibernate 7.4 `ddl-auto=validate` 타입 불일치:** 초기 `V2__create_push_subscriptions.sql`에서 `CHAR(64)` 사용 시 PostgreSQL `bpchar`와 기대 `VARCHAR` 불일치로 `api` 기동 실패 → `VARCHAR(64)` + 소문자 hex 64자 `CHECK`로 통일(`PushSubscriptionEntity.java`, `docs/ERD.md` 동기화) 후 재기동 `healthy` 확인.
+2. **QA21 단위 테스트 격리:** `qa21Checker.mjs`에 `sw.js`를 무조건 포함시켜 `includeIndexHtml: false` 단위 테스트가 실패 → `includeServiceWorker = includeIndexHtml` 옵션으로 수정 후 `57/57 PASS`.
+
+### 실행 명령 및 실제 결과
+
+| 구분 | 실행 명령 / 방법 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| Compose 설정 | `docker compose config --quiet` | **PASS** | 종료 코드 0 |
+| Flyway V1·V2 & 기동 | `POSTGRES_PORT=15432 BACKEND_PORT=18080 docker compose up -d --wait db api worker` + `psql` | **PASS** | `db`·`api` healthy, `worker` running (`Worker mode started (bootstrap_marker=v2-p3-01)`), `flyway_schema_history` V1·V2 `success=t` |
+| 백엔드 JUnit + PG 17.6 (`QA09~11`) | `docker run --rm --network call-your-name-phase3_default -e TEST_DB_URL=jdbc:postgresql://db:5432/gureum_dev ... sh ./gradlew --no-daemon test --rerun-tasks` | **PASS** | 총 **18/18** (`failures=0, errors=0, skipped=0`): `HealthControllerTest` 2/2, `PushSecretCryptoTest` 3/3, `PushSubscriptionPostgresIT` 3/3(암호화 저장·토큰 회전·만료 `EXPIRED_410`→`409`·해지/멱등·DB UNIQUE/CHECK·4스레드 동시 중복 등록·로그 미노출), `RateLimitFilterTest` 1/1, `ReminderControllerTest` 5/5(알 수 없는 `name` 필드 `400`·CORS 허용/거부·로그 미노출), `ReminderInputValidatorTest` 4/4 |
+| 라이브 HTTP 스모크·CORS·제한·로그 | `http://127.0.0.1:18080` 대상 PowerShell `Invoke-WebRequest` + `docker compose logs api` | **PASS** | `GET /api/health` `200`, `GET /api/v1/reminders/config` `200`, 미승인 `name` 필드 `400`(`leaked=False`), `POST` 신규 `201`·재등록 `200`(동일 ID·토큰 회전), `PATCH` `401`/`403`/`200`, CORS 허용 `200`·비허용 `403`, `DELETE` `204`·멱등 `204`, 해지 후 `PATCH` `409`, 요청 제한 `429`(`Retry-After: 58`), `API_LOG_LEAKED=False` |
+| 프론트 단위·정적 보안·QA21 | `node --test frontend/tests/*.test.mjs`, `node frontend/tests/qa21Checker.mjs` | **PASS** | **57/57 PASS**(신규 `pushNotifications.test.mjs` 6건 포함: 지원 분기·최소 페이로드·S10 수명주기/409/삭제·`sw.js` 주입 무시·`fetch` 단독 모듈/금지 API 차단). QA21 **745건**(임시 0, `A0·B0`, 승인 예외 `E01·E02`만 적용, `sw.js` 포함) |
+| Playwright E2E 전체 회귀 | `cd frontend/tests/e2e && npm ci --offline --ignore-scripts --no-audit --no-fund --cache D:\dev\npm-cache && npx playwright test` | **PASS** | **124/124 PASS** (`2.2m`, desktop+mobile, 재시도 0). 신규 `notifications-settings.spec.mjs` 포함(미연결·iOS 홈 화면 미추가·권한 거절·미지원 브라우저 안내 + 루틴 완주·320/360/390px 가로 넘침/44px). 기존 `font-size`·`resource-release`·`routine-flow`·`mailbox-replies`·`first-visit`·`cabin-background`·`ui-overhaul` 전원 통과 |
+| 정리 | `docker compose down -v --remove-orphans`, `docker volume rm gureum_p3_02_gradle` | **PASS** | 임시 컨테이너·네트워크·볼륨 제거 완료 |
+
+### `NOT RUN` (미실행·대기)
+
+- **R32 독립 검수** (L3 필수, 구현 세션과 분리된 새 세션)
+- **실기기 Web Push 검증** (iOS/iPadOS 16.4+ 홈 화면 추가/미추가, Android Chrome, 데스크톱 Chrome/Firefox/macOS Safari 실제 수신·권한 철회·브라우저 종료 상태) — `V2-P3-04`
+- **실제 VAPID 키·HTTPS 외부 푸시 서버 연동** 및 예약 발송·다중 워커·임대·재시도·부하 비교 (`V2-P3-03`)
+- **GitHub Actions `backend-docker` 실제 러너 실행** (`ubuntu-24.04`, 원격 push 전)
+- **수동 확인 HTML 4종 재실행** (`tests/manual/*.html`, Phase 2 종료본 이후 UI 변경 범위는 S10 한정)
+- **정책/결정 대기:** ① `NTF-05`(SW 이름 표시) vs `D-025`(IndexedDB 금지), ② `gureum_v2_notification` 저장 키 승인, ③ `V2-P3-01` 백엔드 주요 버전 확정
 
 ## V2-P3-01 구현 및 로컬 컨테이너 검증 (L3, 2026-12-21)
 

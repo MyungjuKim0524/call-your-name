@@ -82,7 +82,7 @@
 | 경로 | 책임 |
 | --- | --- |
 | `frontend/index.html` | V2 진입점. 전역 바(소리·모션 감소·도움받을 곳 `#safety-guide-btn`), `#app-root` 마운트 영역, 서비스 성격 안내 문구, 캐릭터 공용 defs(`#crayonBrush`·`#blushPink`·`#blushPeach`, `SHARED_SVG_DEFS`와 같아야 하며 테스트가 검사) |
-| `frontend/sw.js` | 서비스 워커 최소 스텁 (Phase 3 Web Push 수신 구현 자리) |
+| `frontend/sw.js` | 서비스 워커 (`V2-P3-02`): `push`·`notificationclick`·`pushsubscriptionchange` 처리. 승인된 고정 문구 목록만 표시하고 서버 `name`/`body` 필드는 무시(D-025 IndexedDB 미사용 준수, NTF-05 충돌 결정 대기). 클릭 시 같은 출처 `./`만 열음 |
 | `frontend/assets/styles.css` | 크림·베이지·브라운 팔레트 스타일, 모바일·PC 반응형, `prefers-reduced-motion` 및 수동 모션 감소 지원 |
 | `frontend/src/main.js` | 앱 부트스트랩(`bootstrapApp`), 첫 방문 판정(S01/S02 분기), 루틴(S03~S07)·우편함(S08)·도움받을 곳(S09)·전역 컨트롤(소리·모션)과 `NavigationController` 초기화. `V2-P0-15` 승인 6종(`D-025`)은 `LocalStore`에 영속화하고 `soundEnabled`는 미저장 |
 | `frontend/src/core/lifecycle.js` | `ResourceScope`: 화면 단위 `setTimeout`·`setInterval`·`requestAnimationFrame`·`EventTarget` 리스너·커스텀 disposer 추적 및 일괄 해제(RTN-05), 활성 리소스 계측(`getActiveCounts`) |
@@ -106,7 +106,10 @@
 | `frontend/src/features/oneStep.js` | S06 한 걸음 (루틴 4단계: 무게별 응원·조건부 기록 근거 응원, 후보 선택, 지금 바로/생각만 해 두기/건너뛰기 → S07) |
 | `frontend/src/features/letterFarewell.js` | S07 편지·배웅 (루틴 5단계 및 `quick-30s`: `오늘의 편지 1/2`(`letter`) → `2/2`(`letter-enc`) 2화면 분리, `comfort`·`smile: false` 근접 트리오 구도, `잎콩` 중앙 편지지 배달 춤·꼬리 살랑 배웅(`reducedMotion` 정지), 레코드 1회 기록·다음 날 답장 안내 → S02) |
 | `frontend/src/features/safetyGuide.js` | S09 도움받을 곳 화면 (`D-024`·`D-025` 확정: `109` 전화·문자 무료·카톡/앱 `'마들랜'` 데이터 요금 발생 가능, `1577-0199` 요금 미기재, `119`, `1388` 미노출, `tel:` 링크. `origin: "crisis"` 시 `버몽` 등 3마리 동행 고정 대사·이름 치환 없음·편지/응원 미생성·S02 복귀) |
-| `frontend/src/features/placeholderScreen.js` | 후속 Phase 예정 화면(S10·S11) 연결 자리 (`오두막으로`·`Escape` 복귀, S10 도움받을 곳 진입 및 **1회 인라인 삭제 확인** 후 `gureum_v2_*`·메모리 기록 전체 초기화) |
+| `frontend/src/features/placeholderScreen.js` | 후속 Phase 예정 화면(S11) 연결 자리 (`오두막으로`·`Escape` 복귀) |
+| `frontend/src/features/settingsScreen.js` | S10 설정 화면 (`V2-P3-02`): 알림 지원 탐지·안내, 구독 등록·변경·해지·만료 재안내, 도움받을 곳(S09) 진입, 기기 저장 기록 전체 삭제 인라인 확인 1회(알림 best-effort 해지 포함) |
+| `frontend/src/features/pushSupport.js` | Web Push 환경 탐지(`ios-needs-homescreen`·`insecure-context`·`unsupported`·`denied`·`ready`), API URL 검증, IANA 시간대·Base64URL 유틸 |
+| `frontend/src/features/pushClient.js` | `/api/v1/reminders` 전용 HTTP 클라이언트 (`frontend/src` 내 유일한 `fetch` 사용 모듈, 최소 페이로드 강제) |
 | `frontend/src/features/mailbox.js` | S08 우편함 화면 (`V2-P2-02`·`04`, `LocalStore` 영속 연동): 최신순 편지·다음 날 답장 목록, 대기/도착/열람 글자 상태, 도착 답장 열람(멱등), `[해냈어]` 자기 보고(1회·완료율 미표시), `오두막으로`·`Escape` 복귀 |
 | `frontend/src/storage/localStore.js` | `LocalStore`: `gureum_v2_` 접두사로 v1 키와 격리된 `localStorage` 래퍼 및 메모리 폴백 (`STORAGE_KEYS`: 승인 6종 `userName`, `firstVisitDone`, `letters`, `replies`, `activity`, `prefs`) |
 | `frontend/src/storage/routineMemoryStore.js` | 루틴·편지·답장 저장소 및 영속 어댑터 (`V2-P2-02`·`04`, `D-025`): `evaluateReplies`(해금·무만료·시계 역행 무오류), `listLettersWithReplies`, `markReplyOpened`, `markStepDone`, `createRoutineMemoryStore`, `MAX_LETTER_REPLY_PAIRS = 200`(미열람 답장 보호), 손상 JSON 안전 복구 |
@@ -209,7 +212,8 @@
 
 ## 백엔드
 
-- Phase 3(F16 알림) 착수 시 Spring Boot + PostgreSQL + Flyway 구조를 채운다.
+- `V2-P3-01` Spring Boot `4.2.0` / Java `21` / Gradle `9.9.4` / PostgreSQL `17.6-alpine` / Flyway 골격과 멀티 스테이지 이미지(`api`·`worker` 공유).
+- `V2-P3-02` 알림 구독 API(`ReminderController`, `PushSubscriptionService`, `PushSecretCrypto`, `ReminderInputValidator`, `RateLimitFilter`, `WebCorsConfig`, `ApiExceptionHandler`, `V2__create_push_subscriptions.sql`). OpenAPI 정본: [`docs/openapi/v2-reminders-openapi.yaml`](openapi/v2-reminders-openapi.yaml). 발송 스케줄러·다중 워커 잠금·재시도는 `V2-P3-03` 범위다.
 
 ### V2-P0-19 Web Push 지원 범위
 

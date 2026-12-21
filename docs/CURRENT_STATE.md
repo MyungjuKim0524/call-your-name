@@ -1,6 +1,6 @@
 # 현재 상태
 
-> 마지막 갱신: 2026-12-21 (Phase 2 종료 · V2-P3-01 구현·로컬 컨테이너 검증 완료, R32 대기)
+> 마지막 갱신: 2026-12-22 (V2-P3-02 구현·로컬 QA09~11·E2E 검증 완료, R32 대기)
 
 ## 대상 버전·Phase
 
@@ -14,7 +14,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**. Phase 3 `V2-P3-01` 구현·로컬 컨테이너 검증 완료(`IN_PROGRESS`, **R32 독립 검수·주요 버전 승인·CI 실행 대기**). 다음: `V2-P3-01` R32 독립 검수 후 `V2-P3-02` | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-01-구현-및-로컬-컨테이너-검증-l3-2026-12-21) |
+| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**. Phase 3 `V2-P3-01`·`V2-P3-02` 구현·로컬 검증 완료(`IN_PROGRESS`, **R32 독립 검수·주요 버전 승인·CI 실행·NTF-05/D-025 정책 결정 대기**). 다음: `V2-P3-01~02` R32 또는 `V2-P3-03` | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-02-구현-및-qa0911-검증-l3-2026-12-22) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
@@ -85,7 +85,7 @@ Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 
 
 ## 미해결 위험
 
-- **Phase 3 잔여 `NOT RUN` (2026-12-21):** `V2-P3-01` GitHub Actions `backend-docker` 실제 러너 실행, 주요 버전 선택 사용자 승인([DECISIONS](DECISIONS.md#v2-p3-01-백엔드-주요-버전-선택-사용자-승인-대기)), **R32 독립 검수**. `V2-P3-02~04`(구독 API·발송 엔진·부하 비교·외부 파일럿·Web Push 실기기) 미착수. 공개 운영 채택은 파일럿 결과와 별도 배포 승인에 따른다. [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-01-구현-및-로컬-컨테이너-검증-l3-2026-12-21)
+- **Phase 3 잔여 `NOT RUN` · 미결정 사항 (2026-12-22):** `V2-P3-01`·`V2-P3-02` GitHub Actions `backend-docker` 실제 러너 실행, 주요 버전 선택 사용자 승인([DECISIONS](DECISIONS.md#v2-p3-01-백엔드-주요-버전-선택-사용자-승인-대기)), **R32 독립 검수**, **`NTF-05`(SW 이름 표시) vs `D-025`(IndexedDB 금지) 충돌 결정** 및 **`gureum_v2_notification` 저장 키 확인**([SECURITY](SECURITY.md)). `V2-P3-03~04`(발송 엔진·부하 비교·외부 파일럿·Web Push 실기기) 미착수. 공개 운영 채택은 파일럿 결과와 별도 배포 승인에 따른다. [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-02-구현-및-qa0911-검증-l3-2026-12-22)
 - **D-017 Docker VHDX 경로 차이(2026-12-21 확인):** 실제 경로 `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`(계획 표 `D:\dev\docker`와 다름). 개발 PC 호스트 PID `6372`가 `5432` 점유 중(로컬 Compose 검증 시 `POSTGRES_PORT=15432`·`BACKEND_PORT=18080` 사용). `C:\Users\kpsone\.gradle` 미생성 확인.
 
 - **Phase 2 머지 후 잔여 `NOT RUN` (2026-12-21, [TEST_REPORT](testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass)):**

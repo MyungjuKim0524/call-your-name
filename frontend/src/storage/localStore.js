@@ -15,6 +15,9 @@ export const STORAGE_KEYS = Object.freeze({
   REPLIES: "replies",
   ACTIVITY: "activity",
   PREFS: "prefs",
+  // V2-P3-02: 알림 구독 핸들({ id, manageToken, remindTime, timeZone, active }).
+  // 사용자가 S10에서 알림을 켤 때만 저장하며 루틴 이용 시 생성하지 않는다.
+  NOTIFICATION: "notification",
 });
 
 export class LocalStore {

@@ -14,6 +14,7 @@ import { createOneStepScreen } from "./features/oneStep.js";
 import { createLetterFarewellScreen } from "./features/letterFarewell.js";
 import { createMailboxScreen } from "./features/mailbox.js";
 import { createSafetyGuideScreen } from "./features/safetyGuide.js";
+import { createSettingsScreen } from "./features/settingsScreen.js";
 import { createPlaceholderScreen } from "./features/placeholderScreen.js";
 
 /**
@@ -26,8 +27,20 @@ import { createPlaceholderScreen } from "./features/placeholderScreen.js";
  * - `soundEnabled`는 자동 재생 제한(COMMON-01) 준수를 위해 매 방문 꺼짐으로 시작한다.
  * - 전역 바의 소리·모션·도움받을 곳(S09)은 모든 화면에서 유지된다.
  */
-export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
+export function bootstrapApp({ root, env = globalThis, storage = null, notificationConfig = null } = {}) {
   const doc = root.ownerDocument || env.document;
+  const metaApiBase =
+    typeof doc.querySelector === "function"
+      ? doc.querySelector('meta[name="gureum-notification-api"]')?.getAttribute("content") || ""
+      : "";
+  const notificationApiBase =
+    notificationConfig && typeof notificationConfig.apiBaseUrl === "string"
+      ? notificationConfig.apiBaseUrl
+      : metaApiBase;
+  const notificationFetch =
+    notificationConfig && typeof notificationConfig.fetchImpl === "function"
+      ? notificationConfig.fetchImpl
+      : null;
   const prefersReducedMotion =
     typeof env.matchMedia === "function"
       ? env.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -147,12 +160,9 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
       S07: createLetterFarewellScreen(ROUTINE_CONTENT),
       S08: createMailboxScreen(),
       S09: createSafetyGuideScreen(),
-      S10: createPlaceholderScreen({
-        screenId: "S10",
-        badge: "설정",
-        title: "설정",
-        description: "기기에 저장된 기록을 지우거나 도움받을 곳을 확인할 수 있어요. 알림 시각 설정은 차근차근 준비하고 있어요.",
-        isSettings: true,
+      S10: createSettingsScreen({
+        notificationApiBase,
+        fetchImpl: notificationFetch,
       }),
       S11: createPlaceholderScreen({
         screenId: "S11",
@@ -161,7 +171,7 @@ export function bootstrapApp({ root, env = globalThis, storage = null } = {}) {
         description: "별둥, 버몽, 잎콩이 들려줄 작은 이야기들을 차근차근 준비하고 있어요.",
       }),
     },
-    context: { state, audio, store, defaults: { reducedMotion: prefersReducedMotion } },
+    context: { state, audio, store, env, defaults: { reducedMotion: prefersReducedMotion } },
     env,
   });
 

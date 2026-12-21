@@ -10,6 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_DIR = path.resolve(__dirname, "..");
 const SRC_DIR = path.join(FRONTEND_DIR, "src");
 const INDEX_HTML_PATH = path.join(FRONTEND_DIR, "index.html");
+const SERVICE_WORKER_PATH = path.join(FRONTEND_DIR, "sw.js");
 
 /**
  * QA21 표현 금지 자동 검사기 (PRD_V2 NFR-10, QA21, D-016, D-024, SCENARIO §표현 금지 점검).
@@ -261,7 +262,11 @@ function collectJsFiles(dir) {
   return out;
 }
 
-export function collectFrontendSourceTexts({ srcDir = SRC_DIR, includeIndexHtml = true } = {}) {
+export function collectFrontendSourceTexts({
+  srcDir = SRC_DIR,
+  includeIndexHtml = true,
+  includeServiceWorker = includeIndexHtml,
+} = {}) {
   const entries = [];
 
   if (includeIndexHtml && fs.existsSync(INDEX_HTML_PATH)) {
@@ -292,7 +297,12 @@ export function collectFrontendSourceTexts({ srcDir = SRC_DIR, includeIndexHtml 
     }
   }
 
-  for (const file of collectJsFiles(srcDir)) {
+  const filesToScan = collectJsFiles(srcDir);
+  if (includeServiceWorker && fs.existsSync(SERVICE_WORKER_PATH)) {
+    filesToScan.push(SERVICE_WORKER_PATH);
+  }
+
+  for (const file of filesToScan) {
     const rel = path.relative(FRONTEND_DIR, file).replaceAll("\\", "/");
     if (rel === "src/content/routineContent.js" || rel === "src/content/sampleScenario.js") {
       continue;

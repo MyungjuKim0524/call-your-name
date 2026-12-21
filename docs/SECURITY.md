@@ -39,9 +39,21 @@
 - **보존 기간·용량 상한:** 사용자가 삭제하기 전까지 기기에 보관한다. `localStorage` 약 5MB 한도 초과를 막기 위해 편지·답장 쌍 기준 **최대 200통**(약 200~240KB, 5% 미만) 상한을 두고, 초과 시 **열람 완료된 가장 오래된 쌍부터** 정리한다(미열람 답장 보호).
 - **전체 삭제(`S10`):** `[기기 저장 기록 지우고 첫 방문으로]` 클릭 시 **인라인 확인 단계 1회**(`"저장된 이름, 편지, 답장, 기록이 모두 지워져요. 되돌릴 수 없어요."` + `[정말 지우기]` / `[취소]`)를 거친 뒤 접두사 `gureum_v2_` 키만 삭제하고 메모리를 초기화해 S01로 이동한다(v1 키 보존).
 
-#### 미확정 항목
+#### 미확정 항목 · Phase 3 (`V2-P3-02`) 정책 반영 및 충돌 보고
 
-- 서버 항목: 알림 구독(PRD_V2 §5.2 `push_subscriptions`: endpoint·키·시각·시간대·관리 토큰 해시). Phase 3 설계에서 R19(endpoint·토큰 원문 로그 금지) 기준으로 확정한다.
+- **서버 저장(`push_subscriptions`, `V2__create_push_subscriptions.sql`):**
+  - `endpoint_ciphertext`, `p256dh_ciphertext`, `auth_ciphertext`는 AES-256-GCM(`PUSH_ENDPOINT_ENCRYPTION_KEY`)으로 암호화 저장한다.
+  - `endpoint_hash`, `manage_token_hash`는 SHA-256 소문자 hex(64자)만 저장하며 원문은 저장·로그하지 않는다. 검증은 상수 시간 비교(`MessageDigest.isEqual`)를 사용한다.
+  - 사용자 이름·고민·감정·편지·활동 기록 컬럼을 두지 않으며, API는 미승인/알 수 없는 JSON 필드를 `400 INVALID_INPUT`으로 거부한다(`fail-on-unknown-properties=true`).
+  - `/api/v1/**`는 명시적 출처 CORS(와일드카드 `*` 미사용, `allowCredentials: false`), IP 기반 고정 윈도우 요청 제한(단일 인스턴스 기준, 클라이언트 IP 로깅 금지)을 적용한다.
+  - 로그에는 이벤트명·구독 UUID·`endpoint_hash` 앞 8자리·시각·시간대·상태 코드만 남긴다(QA11).
+- **클라이언트 `fetch` 예외(`V2-P3-02`):** `frontend/src` 안에서 `fetch`는 `frontend/src/features/pushClient.js` **단 한 모듈**에서만 허용하며, 사용자가 `S10`에서 명시적으로 알림 조회·등록·변경·해지를 요청할 때만 호출한다. 이름·고민·감정·편지·활동 기록은 요청에 포함하지 않는다(정적 보안 테스트로 강제).
+- **클라이언트 신규 저장 키 후보(`gureum_v2_notification`, `[사용자 확인 필요]`):** 사용자가 `S10`에서 알림을 켤 때만 `{ id, manageToken, remindTime, timeZone, active }`를 `LocalStore`에 저장하며, 일반 루틴 이용 시 생성하지 않는다. `S10` 전체 삭제(`clearAll()`) 시 함께 지워진다.
+- **요구사항 충돌 보고(`NTF-05` vs `D-025` IndexedDB 금지, `[사용자 결정 필요]`):**
+  - `PRD_V2 NTF-05`는 "이름은 서비스 워커가 기기 저장소에서 채움"이라고 적고 있으나, `D-025`는 "쿠키·`sessionStorage`·IndexedDB는 쓰지 않는다"고 확정했다.
+  - 브라우저는 `ServiceWorkerGlobalScope`에서 `localStorage` 접근을 허용하지 않는다.
+  - `V2-P3-02`는 **`D-025`(IndexedDB 미사용)를 우선 준수**하여 `frontend/sw.js`가 이름 없는 승인된 고정 문구 목록만 표시하고, 서버 페이로드에 `name`/`body`가 들어와도 무시하도록 구현했다.
+  - 선택안: ① **(A)** `D-025`에 서비스 워커 이름 표시 전용 1키 IndexedDB 예외를 승인(해지·삭제 시 함께 제거), ② **(B)** `NTF-05`를 이름 없는 고정 문구 기준으로 개정.
 
 #### 정책 대비 구현 검증 (V2-P1-05 2026-12-18, V2-P2-04·R32 1차 수정 2026-12-21 갱신)
 
@@ -51,7 +63,7 @@
 | --- | --- | --- |
 | 저장 키는 위 두 개뿐(V2-P1-05 당시, D-025 이후 6종으로 대체) | `node --test frontend/tests/firstVisitAndCabin.test.mjs`(허용 키 외 미저장·v1 키 보존) + 실제 Chrome `onboarding-cabin-check.html` | PASS |
 | 이름을 비운 채 "기억" 체크 시 `'친구'` 미저장 | 같은 테스트 파일의 해당 항목(수정 전 코드에서 실패 확인 후 수정) | PASS |
-| `frontend/src`에 `fetch`·`XMLHttpRequest`·`sendBeacon`·`WebSocket`·`EventSource`·쿠키·`sessionStorage`·IndexedDB 없음, `localStorage`는 `LocalStore`만 사용 | 정적 검색(`grep`), 코드 주석 외 0건 | PASS |
+| `frontend/src`에 `fetch`·`XMLHttpRequest`·`sendBeacon`·`WebSocket`·`EventSource`·쿠키·`sessionStorage`·IndexedDB 없음, `localStorage`는 `LocalStore`만 사용 *(V2-P3-02 갱신: `fetch`는 `features/pushClient.js` 단독 허용)* | `pushNotifications.test.mjs` 정적 보안 검사 (이전 V2-P1-05 시점 grep 0건) | PASS |
 | (V2-P2-04) 저장 키는 D-025 허용 6종 이내(`userName`·`firstVisitDone`·`letters`·`replies`·`activity`·`prefs`), `soundEnabled`·고른 고민·감정 단어 미저장, v1 키 보존 | `routineFlow.test.mjs`·`routineMemoryAndReplies.test.mjs`(허용 키 검사)·`mailbox-replies.spec.mjs`(키 목록) · 실제 Chrome `browser-check.html` | PASS (결과: [TEST_REPORT](testing/TEST_REPORT.md)) |
 | (V2-P2-04) `S10` 전체 삭제는 인라인 확인 1회 후에만 실행(취소·`Escape` 시 보존) | `firstVisitAndCabin.test.mjs`·`mailbox-replies.spec.mjs`·`onboarding-cabin-check.html` | PASS |
 | (V2-P2-04) 새로고침 후에도 편지·답장·열람·`[해냈어]` 유지 | `mailbox-replies.spec.mjs`(`page.reload()`) | PASS |
