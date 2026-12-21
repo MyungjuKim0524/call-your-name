@@ -43,7 +43,7 @@
 - **원격 반영·후속 조건:**
   - 문구 승인 재확인·수동 확인 완료(2026-12-21). 후속 문구 다듬기(`reply.body.3` `힘 들면`→`힘들면`, `ltr.close.banjjak.1` `— 별둥` 제거)는 머지 후 Phase 4에서 함께 반영 — [backlog](backlog.md#phase-2-종료-후속-2026-12-21).
   - **PR #28 머지(`ca1516b`)·필수 검사(`secret-scan`·`frontend-tests`, [D-022](../DECISIONS.md))·V2/v1 운영 확인·iOS Safari 실기기(`tel:`·효과음·플레이) 확인 완료(2026-12-21)** — [TEST_REPORT](../testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass). `76ffc19` 대비 코드 diff 0줄.
-  - Phase 3 구현은 점검선 1 공식 통과(`240c744`, R32 2차 PASS) 및 선행 조사(`V2-P0-19·20·26`, [D-019](../DECISIONS.md) (C)) 완료·승인 후 시작한다.
+  - 점검선 1 공식 통과(`240c744`, R32 2차 PASS) 이후 Phase 3 선행 계획을 아래 §5에 정리했다. 구현은 계획 작업의 범위 밖이다.
 
 ## 3. Phase 0에서 이관된 항목
 
@@ -58,10 +58,10 @@
 | V2-P0-10 | V2 화자 배정·말투 확정 | **Phase 2 마감(2026-12-21, R32 2차 PASS, [D-024](../DECISIONS.md)·[D-026](../DECISIONS.md)):** `별둥·버몽·잎콩` 반말 고정(S09 현실 안내만 해요체, 공감 우선 중간 톤·허용 이모지 6종/`S09`·위기 문장 미사용), `S05` 동행(`별둥` 숨쉬기 / `버몽` 쓰다듬기·차 / `잎콩` 걱정 태우기) 문서·코드 반영 및 E2E 확인 완료. 후속 화면 2차 다듬기·승인 재확인 항목은 [backlog](backlog.md#phase-2-종료-후속-2026-12-21)로 분리 | `docs/design/SCENARIO.md`, `docs/design/CHARACTERS.md`, `docs/design/INTERACTION_DESIGN.md`, `frontend/src/features/routineRelief.js` | V2-P0-08, V2-P0-09, V2-P0-27 | Phase 2 완료 (후속 backlog 분리) | L2 | DONE (후속 backlog 분리) |
 | V2-P0-15 | 기기 내 데이터 정책 | **완료(2026-12-21, `V2-P2-04`, [D-025](../DECISIONS.md)):** 기기 저장 6종(`userName`·`firstVisitDone`·`letters`·`replies`·`activity`·`prefs.reducedMotion`)·200통 상한(미열람 보호)·`soundEnabled` 미저장·`S10` 인라인 확인 단계 1회·서버 미전송을 `SECURITY.md`·`LocalStore`·`routineMemoryStore.js`·`main.js`·`placeholderScreen.js`에 반영하고 새로고침 유지 E2E·정적 검색·요청 감시 PASS. *(서버 항목 `push_subscriptions`는 Phase 3 설계에서 확정, 개발자 도구 Network 탭 수동 확인은 NOT RUN)* | `docs/SECURITY.md` "개인정보 처리", `docs/DECISIONS.md` `D-025` | — | 완료(기기 저장) | L2 | DONE |
 | V2-P0-17 | 환경음·벽난로·호흡 사운드 후보 | 자체 제작 또는 권리 확인 후보의 제작 방식과 권리 상태 v1 BGM(Tone.js 합성 통기타 아르페지오, 원곡 없음 확인)과 모닥불 소리의 V2 이관 여부를 함께 정한다(2026-12-18 사용자 지적, [D-019](../DECISIONS.md)). 이관 시 COMMON-01(사용자 동작 후 재생·음소거 전체 적용·중복 재생 없음)과 QA12 자원 해제 E2E 대상에 포함 | `docs/assets/RIGHTS.md` | V2-P0-16 | 오디오 자산 반영 전 | L1 | TODO |
-| V2-P0-19 | Web Push 지원 범위 확인 | iOS·Android·데스크톱 브라우저별 지원 조건(홈 화면 추가 등)을 공식 문서 기준으로 기록, 미지원 환경 안내 방안 **착수 승인(2026-12-18, D-019):** 조사·결정을 지금 진행, Phase 3 구현은 점검선 1 이후 | `docs/ARCHITECTURE.md` | — | Phase 3 착수 전 | L1 | TODO |
-| V2-P0-20 | 무료 백엔드 호스팅 선택 | 예약 발송(상시 실행 또는 무료 스케줄러) 가능 여부와 발송 허용 오차(PRD_V2 NTF-02) 확정 포함. 조사: 에이전트(최신 공식 요금표 기준), 선택: `[사용자]`. 불가 시 F16 범위 재검토 **착수 승인(2026-12-18, D-019):** 조사·결정을 지금 진행, Phase 3 구현은 점검선 1 이후 | `docs/DECISIONS.md` | — | Phase 3 착수 전 | L2 | TODO |
+| V2-P0-19 | Web Push 지원 범위 확인 | 브라우저별 조건과 미지원 안내를 공식 문서 기준으로 기록. 실기기는 Phase 3 검증에서 실행 | [ARCHITECTURE](../ARCHITECTURE.md#v2-p0-19-web-push-지원-범위) | — | Phase 3 착수 전 | L1 | DONE |
+| V2-P0-20 | 무료 백엔드 호스팅 선택 | 공식 문서 비교 후 무료 파일럿 후보를 Render + Cloudflare Cron + 별도 V2용 Supabase DB로 선택. NTF-02 허용 오차 5분. 계정·실행 검증 및 공개 운영 판단은 Phase 3 검증에서 진행 | [DECISIONS](../DECISIONS.md#v2-p0-20-무료-docker-호스팅예약-발송-조사) · [TEST_REPORT](../testing/TEST_REPORT.md#v2-phase-3-착수-전-계획-검토) | — | Phase 3 착수 전 | L2 | DONE |
 | V2-P0-25 | 친구들의 이야기 초안 | 10~14편(편당 1분 이내), 편별 열림 순서, 응원 부탁 장면과 응원 문장 후보. PLANNING_V2 §4.4·§4.6 준수. 확정은 `[사용자]` | `docs/design/SCENARIO.md` "친구들의 이야기" | V2-P0-08 | Phase 4 착수 전 | L2 | TODO |
-| V2-P0-26 | 발송 엔진 부하 측정 계획 `[사용자]` 도구 승인 | 합성 데이터 분포 가정(예: 21~23시 집중) 문서화, 가짜 푸시 서버·부하 생성 도구(k6 등) 선택안과 비용 0원 확인, 기준선 측정 절차. 새 의존성이므로 승인 필요 **착수 승인(2026-12-18, D-019):** 조사·결정을 지금 진행, Phase 3 구현은 점검선 1 이후 | `docs/DECISIONS.md` | — | Phase 3 착수 전 | L2 | TODO |
+| V2-P0-26 | 발송 엔진 부하 측정 계획 | JUnit·JDK 표준 기능을 사용해 새 부하 도구 없이 재현. 합성 분포, 응답·장애 주입, 기준선과 단계별 비교 및 지표를 명시. 실제 측정은 Phase 3 검증에서 실행 | [TEST_PLAN](../testing/TEST_PLAN.md#발송-엔진-비교-v2-p0-26) | — | Phase 3 착수 전 | L2 | DONE |
 | V2-P0-27 | 캐릭터 이름 재선정 `[사용자]` | **완료(2026-12-21, `V2-P2-04`, [D-025](../DECISIONS.md)):** **`별둥` (`banjjak`)·`버몽` (`pogeun`)·`잎콩` (`todak`)** 선택·코드/문서 교체 완료 + 사용자 **KIPRIS 상표 탭 9·41·42·44류 동일 명칭 등록·출원 0건 확인 완료**(사전 점검, 법적 유사 판단은 변리사 소관). | `docs/design/CHARACTERS.md`, `docs/assets/RIGHTS.md`, `docs/assets/characters/`, `frontend/` | [D-020](../DECISIONS.md), [D-024](../DECISIONS.md), [D-025](../DECISIONS.md) | 완료 | L2 | DONE |
 
 - `V2-P0-21`(지인 테스트 측정 방식)은 [D-023](../DECISIONS.md)에 따라 [backlog](backlog.md#선택-후속-사용자-검증-d-023)로 이관했다.
@@ -79,3 +79,17 @@
 | Phase 5 기술 완료 | 4~7일 | 6일 | 통합 QA·실기기/다른 브라우저·스크린리더, 배포 승인·스모크·롤백 검증, README 갱신 3~5일과 최종 R32 1~2일. |
 
 - **D-023 반영 후 합계.** Phase 2 착수부터 V2 기술 완료까지 **21~39일(기준 30일)**. 최초 추정(28~53일)에 포함되었던 사용자 관찰 기간은 [D-023](../DECISIONS.md)으로 분리했다. V3 Phase 0 범위 승인과 선택 후속 지인 테스트(`V2-P0-21`)는 별도로 관리한다.
+
+## 5. V2 Phase 3 개발 계획
+
+범위는 F16과 [D-013](../DECISIONS.md)의 발송 엔진이다. 선행 조사 `V2-P0-19·20·26`의 결과를 아래 작업 순서에 반영했다. 실제 도구 설치·컨테이너 실행 전에 D-017 저장 위치와 `V2-P1-08` 설정을 확인한다.
+
+| ID | 순서와 범위 | 수용 기준 및 의존성 | 검증 수준 | 상태 |
+| --- | --- | --- | --- | --- |
+| V2-P3-01 | Spring Boot·Gradle 골격, PostgreSQL/Flyway·Compose, 멀티 스테이지 빌드 | `backend/Dockerfile`의 JDK·Gradle 빌드 단계 → Java 런타임과 JAR의 비루트 실행 단계. `backend/`가 빌드 컨텍스트이고 `backend/.dockerignore`에서 로컬 산출물·캐시·비밀 파일을 제외한다. API·워커는 같은 이미지를 사용하고 PostgreSQL은 named volume에 둔다. 이미지 빌드·기동, 마이그레이션, 롤백 방법 및 크기·빌드 시간 측정. GitHub Actions는 백엔드·Compose 관련 변경에서 빌드·기동을 검증한다. [Docker 멀티 스테이지](https://docs.docker.com/build/building/multi-stage/) · [빌드 컨텍스트](https://docs.docker.com/build/concepts/context/) | L3 | TODO |
+| V2-P3-02 | 알림 구독 API·서비스 워커·설정 화면 | V2-P3-01 이후. ERD·OpenAPI·입력·요청 제한·CORS·해지·만료·로그 최소화·미지원 안내. QA09~11 및 프론트 회귀 | L3 | TODO |
+| V2-P3-03 | 예약 발송·다중 워커·복구·부하 비교 | V2-P3-01·02 이후. PostgreSQL 통합으로 제약·잠금·시간대·임대·재시도 동작 확인. QA16~18, 인덱스 비교 및 측정 결과 기록 | L3 | TODO |
+| V2-P3-04 | 무료 파일럿·실기기·독립 검수 | V2-P3-01~03 이후. Render·Cloudflare·별도 V2 Supabase의 무료 조건과 계정 한도 확인 후 합성 데이터로 실행. 비용·정시성·보안·복구 근거, R32, D-014 점검선 2. 공개 운영은 별도 배포 승인 | L3 | TODO |
+
+- `.dockerignore`는 컨테이너화하는 서비스별로 둔다. Phase 3 대상은 `backend/`이며, FastAPI가 도입되는 시점에 `ai/`의 별도 컨텍스트·`.dockerignore`를 검토한다. V2 프론트는 D-015에 따라 Vercel 정적 배포를 사용한다.
+- 수치 산출 방법, 무료 환경/실기기 확인 기준과 NOT RUN 기록 위치는 [TEST_PLAN](../testing/TEST_PLAN.md#phase-3-검증-계획과-기술적-근거)에 둔다. 실행 절차·환경변수 계약·복구 방법은 구현 시 [OPERATIONS](../OPERATIONS.md)에 반영한다.

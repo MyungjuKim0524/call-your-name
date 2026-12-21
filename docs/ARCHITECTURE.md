@@ -211,6 +211,16 @@
 
 - Phase 3(F16 알림) 착수 시 Spring Boot + PostgreSQL + Flyway 구조를 채운다.
 
+### V2-P0-19 Web Push 지원 범위
+
+| 대상 | 설계 조건과 실기기 확인 범위 |
+| --- | --- |
+| iOS·iPadOS | 16.4 이상에서 홈 화면에 추가한 웹 앱에서 사용자 동작으로 권한을 요청한다. 일반 탭·미추가 상태에는 홈 화면 추가 방법과 지원 조건을 안내한다. [WebKit](https://webkit.org/blog/13878/) |
+| Android | Chrome을 우선 검증한다. HTTPS에서 Service Worker, Push API, 알림 권한과 OS 알림 설정을 확인한다. 설치 분기와 일반 탭에서 기능 탐지·등록 여부를 실기기로 점검한다. [Chrome 개발 가이드](https://web.dev/articles/push-notifications-subscribing-a-user) |
+| 데스크톱 | Chrome, Firefox, macOS Safari를 대상으로 등록·해지·수신을 확인한다. Safari는 macOS Ventura의 Safari 16.1부터 Web Push를 지원한다. 브라우저 종료 상태는 환경별로 별도 기록한다. [WebKit](https://webkit.org/blog/13878/) · [Mozilla](https://support.mozilla.org/en-US/kb/push-notifications-firefox) |
+
+HTTPS 보안 컨텍스트에서 Service Worker, PushManager, 알림 권한을 기능 탐지한다. 미지원·거절·철회 상태에서는 알림을 끈 채 루틴을 이용할 수 있게 한다. 표는 공식 문서 기준이며 서비스 실기기 결과는 TEST_REPORT에 기록한다.
+
 ## 데이터 저장소
 
 - 클라이언트: `frontend/src/storage/localStore.js`가 `gureum_v2_` 접두사로 기기 내 데이터를 격리해 v1 `call_your_name_guestbook_v1` 키와 충돌하지 않는다. Phase 1(V2-P1-05)에서는 이름(사용자가 기억을 선택한 경우, `gureum_v2_userName`)과 첫 방문 완료 표시(`gureum_v2_firstVisitDone`) 두 가지만 저장하며, 나머지 항목은 V2-P0-15에서 정한다([SECURITY](SECURITY.md)).

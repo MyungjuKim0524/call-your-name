@@ -31,6 +31,23 @@
 
 ## 결정 근거 상세
 
+### V2-P0-20 무료 Docker 호스팅·예약 발송 조사
+
+2026-12-21 공식 요금표·운영 문서 확인. **Phase 3 무료 호스팅 후보는 Render Free + Cloudflare Workers Free Cron + 별도 V2용 Supabase Free PostgreSQL로 선택한다.** 로컬 Docker를 기본 검증 환경으로 두고 외부 조합은 합성 데이터 파일럿에 적용한다. 공개 운영 채택은 파일럿 결과와 별도 운영 배포 승인 후 결정한다. NTF-02 허용 오차는 5분이다. [PRD](planning/PRD_V2.md) · [검증 계획](testing/TEST_PLAN.md#phase-3-검증-계획과-기술적-근거)
+
+| 후보 | Docker·예약 실행 | 비용·운영 판단 |
+| --- | --- | --- |
+| Render Free | Dockerfile·사전 빌드 이미지 지원. 유휴 15분 후 중지, 재기동 약 1분. 자체 Cron은 월 최소 $1 | 결제수단 없는 무료 웹 서비스는 한도 도달 시 정지 또는 신규 빌드 중단. 750 인스턴스 시간/월은 워크스페이스 공유. 무료 Postgres는 30일 만료. [Docker 호스팅](https://render.com/hosting/docker) · [무료 제한](https://render.com/docs/free) · [Cron](https://render.com/docs/cronjobs) |
+| Northflank Sandbox | 이미지 배포, 상시 실행, Cron 및 DB 지원 | 무료 리소스 한도가 있지만 생성에 유효한 결제수단 필수. 문서는 Sandbox를 프로덕션에 사용하지 않도록 안내. [가격](https://northflank.com/pricing) · [결제 정책](https://northflank.com/docs/v1/application/billing/pricing-on-northflank) |
+| Railway Free | 컨테이너 실행 가능. 유휴 시 절전하며 정규 무료 플랜에는 Cron 미포함 | 카드 없는 월별 무료 사용량과 신규 체험의 기능을 구분. [무료 플랜](https://docs.railway.com/pricing/free-plan) · [Cron](https://docs.railway.com/cron-jobs) |
+| Oracle Cloud Always Free | VM에 Docker·PostgreSQL·스케줄러를 직접 운영 가능 | 가입 결제수단 요구 및 유휴 VM 회수 가능. [가입](https://www.oracle.com/cloud/free/) · [Always Free 리소스](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) |
+| Google Cloud Run + Cloud Scheduler | 컨테이너와 관리형 예약 호출 지원 | Free Tier에도 결제 계정 필요. 유료 결제 계정은 한도 초과분 과금. [Free Tier](https://docs.cloud.google.com/free/docs/free-cloud-features) · [Run](https://cloud.google.com/run/pricing) · [Scheduler](https://cloud.google.com/scheduler/pricing) |
+
+- **로컬 검증 범위.** Phase 3 착수 조건 충족 후 Spring Boot 멀티 스테이지 이미지·`backend/.dockerignore`와 Compose의 PostgreSQL/Flyway·발송 워커·가짜 푸시 서버를 사용한다. API와 발송 워커는 같은 Spring Boot 이미지를 사용하고 다중 워커·장애 복구·부하 비교는 합성 데이터로 로컬에서 수행한다. GitHub Actions는 관련 변경의 이미지 빌드·기동 검증에 사용한다. GitHub 예약 Workflow는 지연이나 누락 가능성이 있어 발송 스케줄러 후보에서 제외한다. [GitHub 일정 실행](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+- **외부 파일럿 1순위.** Render Free 웹 서비스 1개에 Spring Boot 이미지를 띄우고 Cloudflare Workers Free Cron이 매분 인증된 HTTPS 요청으로 발송 작업을 시작한다. 발송 여부·재시도·중복 방지는 Spring Boot와 별도 V2용 Supabase Free PostgreSQL에서 처리한다. DB의 무료 슬롯·쿼터와 일시정지 위험을 확인한다. Cloudflare에는 기기·구독 데이터를 전달하지 않는다. 이 조합의 무료 한도 및 가용성은 실제 계정에서 검증할 항목이다. 계정에 결제수단이 필요하거나 초과 과금을 차단할 수 없으면 로컬 검증을 유지한다. [Cloudflare Cron](https://developers.cloudflare.com/workers/configuration/cron-triggers/) · [Workers Free 한도](https://developers.cloudflare.com/workers/platform/limits/) · [Supabase 무료 한도](https://supabase.com/pricing) · [DB 일시정지](https://supabase.com/docs/guides/platform/free-project-pausing)
+- **측정 기준과 후속 조치.** 1분 호출 주기를 기준으로 예약 시각부터 5분까지를 최초 발송 시도 창으로 사용한다. 푸시 서비스 수락과 기기 수신은 별도로 측정한다. 콜드 스타트, DB 연결 재개 및 호출 지연은 실측 후 평가한다. 파일럿 실패 시 트리거와 검증용 서비스부터 중지하고 F16 공개 범위를 사용자와 재검토한다. 비용·시간 기준·보안·독립 검수 및 배포 승인을 공개 활성화 조건으로 둔다.
+- **발송 엔진 부하 도구(V2-P0-26).** 승인된 JUnit과 JDK 표준 동시성·HTTP 기능으로 합성 작업과 가짜 푸시 서버를 구성한다. 별도 부하 도구나 유료 서비스 없이 고정 시드, 응답 지연·오류 주입, 원시 집계와 비교를 재현할 수 있다. 전용 도구는 실행·계측 편의가 있지만 이번 범위의 추가 의존성이므로 제외한다. 시나리오·샘플 규모·단계별 비교는 TEST_PLAN에 둔다.
+
 표의 요약만으로 판단 과정이 드러나지 않는 항목만 기록한다. 형식: 선택 / 이유 / 검토한 대안과 기각 이유. D-005·D-006의 상세 근거는 D-009로 대체되어 삭제했으며 Git 이력에 남아 있다.
 
 ### 서비스 재정의 (D-009)

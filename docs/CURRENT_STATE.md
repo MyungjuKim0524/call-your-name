@@ -1,6 +1,6 @@
 # 현재 상태
 
-> 마지막 갱신: 2026-12-21 (Phase 2 종료 · D-014 공식 점검선 1 통과)
+> 마지막 갱신: 2026-12-21 (Phase 2 종료 · Phase 3 착수 전 개발 계획 확정)
 
 ## 대상 버전·Phase
 
@@ -14,7 +14,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**(2026-12-21, CI·V2/v1 운영·iOS Safari 확인 PASS). Phase 0·1·2 독립 검수 PASS. 다음: Phase 3 선행 조사(`V2-P0-19·20·26`) 및 `V2-P1-08` 환경변수 마무리 | [PLANNING_V2](planning/PLANNING_V2.md) · [PRD_V2](planning/PRD_V2.md) |
+| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**(2026-12-21, CI·V2/v1 운영·iOS Safari 확인 PASS). Phase 0·1·2 독립 검수 PASS. Phase 3 선행 계획(`V2-P0-19·20·26`) 완료, 구현 미착수. 다음: `V2-P1-08` 도구 설정 확인 및 `V2-P3-01` | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [PRD_V2](planning/PRD_V2.md) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
@@ -71,7 +71,7 @@
 ## 다음 작업
 
 1. **V2 일정 첫 추정([D-019](DECISIONS.md), Phase 2~5):** `V2-start` 정합화 기준 21~39일(기준 30일, [active §4](tasks/active.md#4-v2-일정-첫-추정-2026-12-21))이 작성돼 있다. Phase 2 실적과 대조해 필요 시 갱신한다.
-2. **Phase 3 선행 조사([D-019](DECISIONS.md) (C)):** `V2-P0-19`(Web Push 지원 범위) · `V2-P0-20`(무료 백엔드 호스팅 선택 `[사용자]`) · `V2-P0-26`(발송 엔진 부하 측정 계획 `[사용자]` 도구 승인). **Phase 3 구현은 점검선 1 공식 통과(`240c744`, R32 2차 PASS) 및 선행 조사·승인 완료 후에만 시작**한다.
+2. **Phase 3 선행 계획 완료([D-019](DECISIONS.md) (C)):** `V2-P0-19·20·26` 문서 검토 완료. 무료 파일럿 후보는 Render Free + Cloudflare Workers Free Cron + 별도 V2용 Supabase Free PostgreSQL이다. NTF-02 허용 오차는 5분이다. 구현 순서와 수용 기준은 [active §5](tasks/active.md#5-v2-phase-3-개발-계획), 측정 절차는 [TEST_PLAN](testing/TEST_PLAN.md#phase-3-검증-계획과-기술적-근거)에 있다.
 3. **원격 반영·머지 후 확인 완료(2026-12-21, PR #28 `ca1516b`):**
    - 필수 검사 `secret-scan`·`frontend-tests`([D-022](DECISIONS.md)) PR·`main` push 모두 SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 6/6 일치, v1 SHA-256 일치, iOS Safari 실기기(효과음·플레이·`S09` `tel:` 발신 창) 확인 완료.
    - 후속 문구 수정(`reply.body.3` `힘 들면`→`힘들면`, `S07` `ltr.close.banjjak.1` `— 별둥` 제거)은 Phase 4에서 함께 반영([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
@@ -84,6 +84,8 @@ Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 
 - 없음. Phase 2 종료·점검선 1 통과(2026-12-21). 원격 push·PR 생성 승인 완료(2026-12-21). 운영 배포 확인은 PR 머지 후 진행.
 
 ## 미해결 위험
+
+- Phase 3 Docker 빌드·통합 테스트, 외부 계정별 무료 한도·예약 발송·Web Push 실기기 검증, R32는 NOT RUN. 공개 운영 채택은 파일럿 결과와 별도 배포 승인에 따른다. [TEST_REPORT](testing/TEST_REPORT.md#v2-phase-3-착수-전-계획-검토)
 
 - **Phase 2 머지 후 잔여 `NOT RUN` (2026-12-21, [TEST_REPORT](testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass)):**
   - *(해소 2026-12-21: PR·`main` push CI SUCCESS, 운영 배포 V2 6/6·v1 불변, `S09` `tel:` 발신 창·효과음·플레이 iOS Safari 실기기 확인, 수동 확인·`S07 2/2` 육안 확인)*
