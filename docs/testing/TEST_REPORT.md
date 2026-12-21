@@ -25,6 +25,57 @@
 | 2026-12-21 | V2 Phase 2 R32 1차 REVISE 수정(차단 4건·비차단 정리) 후 로컬 재검증 (L2) | **PASS** (로컬: QA21 700건 `E01·E02`만·A0·B0, 단위 **51/51**, E2E **110/110**, 수동 HTML **4/4**) | 구현 세션 자체 검증이며 **R32 독립 재검수(2차) 대기**. 공식 점검선 1·Phase 2 종료 **미선언**. 수정 기준 `298adef`, `29e152e`로 커밋. 아래 "R32 1차 REVISE 수정 및 재검증" 절 참조 |
 | 2026-12-21 | V2 Phase 2 종료·점검선 1 독립 재검수 (R32, 2차) | **PASS** (점검선 1 로컬 검증 조건 충족) | 대상 `76ffc19`(제품 변경 `29e152e`, 기준 `298adef`). 1차 차단 4건 해소: `S08` 안내·`S10` 삭제 직후 모션/소리 즉시 복원(OS 보통·줄임 양쪽)·수동 HTML 4/4·RIGHTS/SCENARIO(381건 중 배지 패턴 외 불일치 0)/QA06·QA21 점검표. QA21 700건, 단위 51/51, E2E 110/110(재시도 0), 독립 결함 주입 3종 검출. CI·실기기 `tel:`·타 브라우저·운영 배포 NOT RUN. 아래 2차 절 참조 |
 | 2026-12-21 | PR #28 머지 후 CI·운영 배포·v1 불변·iOS Safari 실기기 확인 | **PASS** | 머지 `ca1516b`. PR·main push CI(`50672911127`) `secret-scan`·`frontend-tests` SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 6/6 일치, v1 응답 SHA-256 일치, iOS Safari 실기기(효과음·플레이·`S09` `tel:` 발신 창) 사용자 확인 완료. 아래 절 참조 |
+| 2026-12-21 | V2-P3-01 Spring Boot·Gradle·Compose·멀티 스테이지 빌드 (L3) | **로컬 검증 PASS** (R32·CI 실행·주요 버전 승인 대기 → `IN_PROGRESS`) | 기준 `bb851b2`. JUnit 2/2, `.dockerignore` 합성 제외(`70.87kB`), 멀티 스테이지 `503,365,358B` vs JDK 비교 `1,369,790,559B` (**-63.25%**), 무캐시·캐시 각 3회 측정, `api`·`worker` 동일 이미지·비루트 `10001`·named volume·Flyway V1·DB 재시작/재생성 영속성 PASS. 아래 절 참조 |
+
+## V2-P3-01 구현 및 로컬 컨테이너 검증 (L3, 2026-12-21)
+
+- **상태:** 구현·로컬 검증 완료(**`IN_PROGRESS`**, L3 작업이므로 R32 독립 검수·주요 버전 승인·CI 실제 러너 실행 전까지 `DONE` 미선언).
+- **기준 커밋 / 워크트리:** `bb851b2` 기반, `D:\dev\wt\call-your-name-phase3` (`feat/v2-phase3`).
+
+### 실행 환경 및 베이스 이미지
+
+| 항목 | 실측값 |
+| --- | --- |
+| 호스트 CPU / RAM | 12th Gen Intel Core i5-1240P (12C/16T) / 15.69 GB |
+| Docker Desktop / Engine / Buildx / Compose | `4.103.0` (249122) / `29.10.2` / `v0.39.0` / `v5.8.1`, `desktop-linux`, `overlayfs`, `linux/amd64` (WSL2 16 CPU / 7.6 GiB) |
+| Docker 데이터 VHDX 실제 경로 | `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx` (4,289,724,416 B), `main\ext4.vhdx` (109,051,904 B) — D-017 표(`D:\dev\docker`)와 경로·이름 상이 |
+| 캐시·도구 상태 | 호스트 `java`·`gradle` 미설치, `GRADLE_USER_HOME`·`JAVA_HOME` 미설정, `FNM_DIR=C:\dev\fnm`, `C:\Users\kpsone\.gradle` 미생성(`False`), 검증 전후 여유 `C:` `66.59→66.52 GB`, `D:` `885.38→879.63 GB` |
+| 빌더 베이스 이미지 | `eclipse-temurin:21-jdk-noble` (`sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630`, `676,618,495 B`) |
+| 런타임 베이스 이미지 | `eclipse-temurin:21-jre-noble` (`sha256:24993b031606539deb2743c4623a63285995177fcabbf8f99378a241dddab5f7`, `403,219,082 B`) |
+| DB 이미지 | `postgres:17.6-alpine` (`sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94`, `397,621,977 B`) |
+
+### 컨테이너 이미지 크기 및 빌드 시간 측정 (3회 반복)
+
+- 측정 조건: 베이스 이미지 사전 pull 완료, 동일 커밋 워킹트리(`bb851b2`+`V2-P3-01` 구현), 동일 머신·Docker Engine(`linux/amd64`), 외부 네트워크(Maven Central / Gradle CDN) 연결. 단일 스테이지 JDK 비교 Dockerfile은 로컬 스크래치 전용(저장소 미커밋).
+- `docker image inspect`의 `.Size`는 로컬 이미지 크기(바이트)이며 레지스트리 전송 크기와 혼용하지 않는다.
+
+| 구분 | `docker image inspect` 크기 | JAR 크기 | 무캐시 빌드 3회 (중앙값) | 캐시 재빌드 3회 (중앙값) | 컨텍스트 전송 | 실행 사용자 / 도구 |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| 멀티 스테이지 (`backend/Dockerfile`) | **`503,365,358 B`** (480.05 MiB) | `52,659,028 B` | `88.07s`, `133.39s`, `102.05s` (**`102.05s`**) | `4.05s`, `2.73s`, `2.74s` (**`2.74s`**) | `568B`(`.dockerignore`), `1.03kB`(증분) | `10001:10001`, `javac`·`gradle`·`/workspace` 없음 |
+| 단일 스테이지 JDK 비교 (로컬 전용) | `1,369,790,559 B` (1,306.33 MiB) | `52,659,028 B` | `95.80s`, `119.62s`, `96.18s` (**`96.18s`**) | `4.20s`, `2.72s`, `2.74s` (**`2.74s`**) | `568B`, `1.03kB`(증분) | `0:0`(root), `javac`·`/workspace` 존재 |
+
+- 크기 절감: **`-866,425,201 B` (`-63.25%`)**.
+
+### 기능·보안·영속성 검증 결과
+
+| 항목 | 실행 명령 / 방법 | 결과 | 실제 결과 |
+| --- | --- | --- | --- |
+| Gradle Wrapper 생성 | Docker `eclipse-temurin:21-jdk-noble`에서 Gradle `9.9.4` SHA-256(`b2e94884...de9f9b`) 검증 후 `wrapper` 생성 | **PASS** | `gradle-wrapper.properties`에 `distributionSha256Sum`·`validateDistributionUrl=true` 포함 |
+| 단위 테스트 (JUnit) | Docker 컨테이너 `sh ./gradlew --no-daemon test` (`GRADLE_USER_HOME=/tmp/gradle`) | **PASS** | `HealthControllerTest` `tests=2, failures=0, errors=0, skipped=0` (200 OK 응답·503 DB 예외 미노출) |
+| `.dockerignore` 제외 | `backend/`에 합성 파일(`.env.synthetic-test`, `synthetic-secret.pem`, `synthetic.log`, `local.properties`, `build/synthetic-artifact.tmp`) 생성 후 `alpine:3.20` 컨텍스트 덤프, 검증 후 삭제 | **PASS** | `transferring context: 70.87kB`, 합성 파일·`src/test/` 모두 미포함 확인 후 삭제(`Test-Path` 전원 `False`) |
+| Compose 문법 | `docker compose config --quiet` | **PASS** | 종료 코드 0 |
+| 이미지 공유·비루트·named volume | `POSTGRES_PORT=15432 BACKEND_PORT=18080 docker compose up -d --wait db api worker` + `docker inspect` | **PASS** | `api`·`worker` 동일 이미지(`sha256:46f6a14a...`), 양쪽 `User=10001:10001`, `db` 마운트 `Type=volume` (`call-your-name-phase3_postgres_data`, `/var/lib/postgresql/data`) |
+| 헬스·Flyway V1·워커 기동/종료 | `Invoke-WebRequest http://127.0.0.1:18080/api/health`, `psql`, `docker compose logs worker`, `docker compose stop worker` | **PASS** | HTTP `200` `{"mode":"api","status":"ok"}`, `flyway_schema_history` `version=1, success=t`, `v2_bootstrap_marker` `baseline=v2-p3-01`, `worker` 4.336s 기동 및 `Worker mode started (bootstrap_marker=v2-p3-01)`, SIGTERM 시 `Worker mode stopping` |
+| DB 재시작·재생성 영속성 | `restart_check` 행 삽입 → `docker compose restart db` → `docker compose down` + `up -d --wait db api worker` | **PASS** | 재시작·재생성 후에도 `restart_check=ok-v2-p3-01` 유지, `flyway_rows=1`, 헬스 HTTP `200` |
+| 정리 | `docker compose down -v --remove-orphans`, `docker rmi gureume-gidae-backend:jdk-compare-local`, `docker volume rm gureum_tmp_gradle` | **PASS** | 로컬 테스트 리소스 정리 완료(기존 타 프로젝트 컨테이너·이미지·볼륨 미변경) |
+| 기본 포트 `5432` 바인딩 | `docker compose up` (기본 포트) | **환경 충돌** | 호스트 PID `6372`가 `0.0.0.0:5432`·`[::]:5432` 점유 중(`bind: forbidden by access permissions`). `POSTGRES_PORT=15432`·`BACKEND_PORT=18080`으로 검증 완료 |
+
+### `NOT RUN` (미실행·대기)
+
+- **GitHub Actions `backend-docker` 실제 러너 실행** (`ubuntu-24.04`, PR push 전)
+- **R32 독립 검수** (L3 필수, 구현 세션과 분리된 새 세션)
+- **주요 버전 선택 사용자 확정** (`Spring Boot 4.2.0`, `Java 21`, `Gradle 9.9.4`, `PostgreSQL 17.6-alpine`)
+- 운영 배포, 외부 호스팅, 알림 구독 API(`V2-P3-02`), 발송 엔진·부하 비교(`V2-P3-03`), 외부 파일럿·실기기(`V2-P3-04`)
 
 ## V2-P0-20 무료 호스팅 공식 문서 검토 (L2)
 

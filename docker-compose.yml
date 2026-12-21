@@ -1,2 +1,67 @@
-# 로컬 개발 환경. backend/, frontend/, ai/ 구현 후 서비스 정의를 채웁니다.
-services: {}
+# 로컬 개발 및 Phase 3 검증 환경 (V2-P3-01)
+# - PostgreSQL 데이터는 Docker named volume에 저장한다(Windows 폴더 bind mount 금지, D-017).
+# - api와 worker는 동일한 멀티 스테이지 이미지(gureume-gidae-backend:local)를 공유한다.
+# - 기본 포트는 127.0.0.1에만 바인딩한다. 운영 비밀값은 여기에 두지 않는다(R13).
+
+services:
+  db:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gureum_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-gureum}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  api:
+    image: gureume-gidae-backend:local
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      APP_MODE: api
+      SERVER_PORT: 8080
+      SPRING_FLYWAY_ENABLED: "true"
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-gureum_dev}
+      DB_USERNAME: ${POSTGRES_USER:-gureum}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf \"GET /api/health HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\n\\r\\n\" >&3 && grep -q \"200\" <&3'"
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 20s
+
+  worker:
+    image: gureume-gidae-backend:local
+    pull_policy: never
+    environment:
+      APP_MODE: worker
+      SPRING_MAIN_WEB_APPLICATION_TYPE: none
+      SPRING_FLYWAY_ENABLED: "false"
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-gureum_dev}
+      DB_USERNAME: ${POSTGRES_USER:-gureum}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only}
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

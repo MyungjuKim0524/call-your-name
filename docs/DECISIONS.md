@@ -48,6 +48,21 @@
 - **측정 기준과 후속 조치.** 1분 호출 주기를 기준으로 예약 시각부터 5분까지를 최초 발송 시도 창으로 사용한다. 푸시 서비스 수락과 기기 수신은 별도로 측정한다. 콜드 스타트, DB 연결 재개 및 호출 지연은 실측 후 평가한다. 파일럿 실패 시 트리거와 검증용 서비스부터 중지하고 F16 공개 범위를 사용자와 재검토한다. 비용·시간 기준·보안·독립 검수 및 배포 승인을 공개 활성화 조건으로 둔다.
 - **발송 엔진 부하 도구(V2-P0-26).** 승인된 JUnit과 JDK 표준 동시성·HTTP 기능으로 합성 작업과 가짜 푸시 서버를 구성한다. 별도 부하 도구나 유료 서비스 없이 고정 시드, 응답 지연·오류 주입, 원시 집계와 비교를 재현할 수 있다. 전용 도구는 실행·계측 편의가 있지만 이번 범위의 추가 의존성이므로 제외한다. 시나리오·샘플 규모·단계별 비교는 TEST_PLAN에 둔다.
 
+### V2-P3-01 백엔드 주요 버전 선택 (사용자 승인 대기)
+
+V2-P3-01 구현 시 승인 범위 기술(Spring Boot, Spring Data JPA, PostgreSQL, Flyway, Gradle, JUnit)의 구체 주요 버전이 기존 문서에 고정되어 있지 않아, 2026-12-21 지원 주기를 확인한 뒤 최소 의존성으로 골격을 구성했다. 아래 선택안은 **사용자 확인·확정 전 임시 기준**이다(AGENTS 4.5).
+
+| 항목 | 적용 버전 | 근거 | 검토한 대안 |
+| --- | --- | --- | --- |
+| Spring Boot | `4.2.0` (`2026-11-19`) | OSS 보안 지원 `2027-12-31`까지(1년+). 공개 1개월 경과 안정판 | `3.5.x`(OSS EOL `2026-06-30` 종료), `4.0.x`(OSS EOL `2026-12-31` 임박), `4.1.4`(OSS `2027-07-31`), `4.2.1`(`2026-12-18` 공개 3일차 — D-018 신중 원칙으로 보류) |
+| Java | `21` LTS (`eclipse-temurin:21-jdk-noble` / `21-jre-noble`) | 장기 지원 LTS, Spring Boot 4.2 호환(17~27), Ubuntu 24.04 glibc 런타임 | Java 17(유지 기간 더 짧음), Java 25(선택지이나 보수적으로 21 적용) |
+| Gradle Wrapper | `9.9.4` (SHA-256 `b2e94884...de9f9b` 고정) | Spring Boot 4.2 공식 지원, 보안 패치 포함 | Gradle 8.14+(유지 가능하나 9.x 신규 프로젝트 기준) |
+| 의존성 관리 플러그인 | `io.spring.dependency-management` `1.1.7` | Spring Boot 4.2 표준 Gradle 조합 | Gradle `platform()` BOM 단독 |
+| PostgreSQL (로컬) | `postgres:17.6-alpine` | 로컬 Docker에 이미 캐시되어 있으며 경량 | `postgres:16-alpine`, `postgres:18` |
+| 스타터 | `webmvc`, `data-jpa`, `flyway`, `flyway-database-postgresql`, `postgresql`, 테스트(`test`, `webmvc-test`, `junit-platform-launcher`) | PRD §5.2·V2-P3-01 최소 범위. Lombok·Actuator·Testcontainers·부하 도구 미도입 | 추가 라이브러리(승인 전 미도입) |
+
+- **D-017 경로 실측 차이(2026-12-21):** 현재 Docker Desktop 데이터 VHDX는 **`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`**로 확인했다(D-017 표의 계획 경로 `D:\dev\docker`와 경로·이름이 다름). 영구 설정은 변경하지 않고 실측 경로만 기록한다.
+
 표의 요약만으로 판단 과정이 드러나지 않는 항목만 기록한다. 형식: 선택 / 이유 / 검토한 대안과 기각 이유. D-005·D-006의 상세 근거는 D-009로 대체되어 삭제했으며 Git 이력에 남아 있다.
 
 ### 서비스 재정의 (D-009)

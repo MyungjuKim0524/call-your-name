@@ -1,0 +1,41 @@
+# Local build outputs and Gradle caches
+.gradle/
+build/
+out/
+bin/
+test-results/
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets and local environment overrides (never enter build context)
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+local.properties
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# Logs and temporary files
+*.log
+*.tmp
+logs/
+tmp/
+
+# Non-runtime files (not needed for packaging app.jar)
+src/test/
+Dockerfile*
+.dockerignore
+README*
+.gitkeep

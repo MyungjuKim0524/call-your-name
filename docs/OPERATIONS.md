@@ -145,5 +145,49 @@ CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대�
 - 보안 헤더(CSP 등)와 `frontend/tests/` 공개 노출 여부 결정(5.4)
 - 배포 환경 대상 자동 smoke test(없음)
 - 롤백 실행 검증(없음)
-- 백엔드·AI 서비스·Docker 실행·배포·롤백은 Phase 3 이후 이 문서에 추가
+- 백엔드·AI 서비스·Docker 실행·배포·롤백은 Phase 3 이후 이 문서에 추가 (아래 §10에서 V2-P3-01 로컬 백엔드·Compose 범위 추가)
 - 커스텀 도메인·기존 주소와의 연결은 출시 전에 별도 결정(D-015)
+
+## 10. V2 백엔드·Compose 로컬 실행 (V2-P3-01)
+
+> 기준: Spring Boot `4.2.0`(주요 버전 사용자 승인 대기 — [DECISIONS](DECISIONS.md#v2-p3-01-백엔드-주요-버전-선택-사용자-승인-대기)), Java `21` LTS(`eclipse-temurin:21-jdk-noble` → `21-jre-noble`), Gradle Wrapper `9.9.4`(SHA-256 검증 고정), PostgreSQL `17.6-alpine`, Flyway.
+
+### 10.1 실행·테스트·빌드 명령
+
+저장소 루트에서 실행한다. 호스트에 JDK·Gradle이 없어도 Docker만으로 실행할 수 있다.
+
+| 목적 | 명령 | 비고 |
+| --- | --- | --- |
+| Compose 설정 검증 | `docker compose config --quiet` | 환경변수 치환·문법 점검 |
+| 단위 테스트 (Docker) | `docker run --rm -e GRADLE_USER_HOME=/tmp/gradle -v "$PWD/backend:/workspace" -w /workspace eclipse-temurin:21-jdk-noble sh ./gradlew --no-daemon test` | 호스트 C: 캐시 미생성 |
+| 이미지 빌드 | `docker compose build api` | 컨텍스트 `backend/`, 멀티 스테이지(`gureume-gidae-backend:local`), `api`·`worker` 공유 |
+| 스택 기동 | `docker compose up -d --wait db api worker` | 기본 포트 `127.0.0.1:5432`(DB)·`127.0.0.1:8080`(API). 충돌 시 `POSTGRES_PORT`·`BACKEND_PORT` 지정 |
+| 헬스 확인 | `curl -sf http://127.0.0.1:8080/api/health` | `{"status":"ok","mode":"api"}` (비밀값·DB 오류 원문 미노출) |
+| 중지(데이터 유지) | `docker compose down` | named volume `postgres_data` 유지 |
+| 초기화(로컬 데이터 삭제) | `docker compose down -v --remove-orphans` | 로컬 개발·테스트 전용. 운영 데이터 금지(R17) |
+
+### 10.2 환경변수 계약 (백엔드·Compose)
+
+- `.env.example`에 변수명과 안전한 예시만 둔다(실제 비밀값 커밋 금지, R13).
+- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`(기본 `5432`), `BACKEND_PORT`(기본 `8080`), `APP_MODE`(`api` 또는 `worker`), `SERVER_PORT`(기본 `8080`), `SPRING_FLYWAY_ENABLED`(`api`: `true`, `worker`: `false`), `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+- `docker-compose.yml`의 기본 비밀번호는 **로컬 격리 개발 전용**이며 운영 환경에서는 사용하지 않는다.
+- 기본 포트는 `127.0.0.1`에만 바인딩한다. **로컬 주의(2026-12-21 확인):** 개발 PC에서 호스트 PID `6372`가 `0.0.0.0:5432`·`[::]:5432`를 점유 중이므로 검증 시 `POSTGRES_PORT=15432`, `BACKEND_PORT=18080`으로 우회 실행했다(호스트 서비스 변경 없음).
+
+### 10.3 Flyway 마이그레이션·롤백 원칙
+
+- 스키마 변경은 `backend/src/main/resources/db/migration/V{n}__{desc}.sql`로 관리한다(`spring.jpa.hibernate.ddl-auto=validate`). `v1`의 `supabase/schema.sql`은 변경하지 않는다.
+- `api` 컨테이너만 기동 시 마이그레이션을 실행하고(`SPRING_FLYWAY_ENABLED=true`), `worker`는 `api` healthy 이후 `SPRING_FLYWAY_ENABLED=false`로 기동한다.
+- V1(`V1__init_baseline.sql`)은 부트스트랩 확인 테이블 `v2_bootstrap_marker`만 만든다.
+- **롤백:** 앱 컨테이너는 이전 이미지 태그·커밋으로 되돌린다. DB 마이그레이션 롤백은 자동 `clean`이나 파괴적 `DROP`을 쓰지 않고, 로컬 격리 검증에서만 `docker compose down -v`로 초기화한다. 운영 스키마 롤백은 V2-P3-02/04에서 forward-fix 마이그레이션·백업 기준으로 확정한다.
+
+### 10.4 CI 연동 (`backend-docker`)
+
+- `.github/workflows/ci.yml`의 `backend-docker` job은 `backend/`, `docker-compose.yml`, `.github/workflows/ci.yml` 변경 시에만 `docker compose config --quiet`, JDK 컨테이너 JUnit, 이미지 빌드·비루트(`10001:10001`)/도구 미포함 점검, `db`·`api`·`worker` 기동·헬스·Flyway·named volume·`worker` 기동 로그를 검증한다.
+- 기존 필수 검사 `secret-scan`·`frontend-tests`([D-008](DECISIONS.md), [D-022](DECISIONS.md))는 변경하지 않았다. `backend-docker`의 main 필수 검사 지정 여부와 실제 GitHub Actions 러너 실행 결과는 PR 생성 후 확인한다(현재 NOT RUN).
+
+### 10.5 저장 위치(D-017) 실측 현황 (2026-12-21)
+
+- Docker Desktop `4.103.0` / Engine `29.10.2` 서버 정상 연결 확인.
+- 실제 Docker 데이터 VHDX 경로: **`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`** (4,289,724,416 B 확인, `D:\DockerData\DockerDesktopWSL\main\ext4.vhdx` 109,051,904 B). [D-017](DECISIONS.md) 표의 계획 경로(`D:\dev\docker`)와 경로·이름이 다르며 영구 설정은 변경하지 않았다.
+- 호스트 `java`·`gradle` 미설치, `GRADLE_USER_HOME`·`JAVA_HOME`·`PLAYWRIGHT_BROWSERS_PATH`·`PIP_CACHE_DIR` 미설정, `FNM_DIR=C:\dev\fnm`. `C:\Users\kpsone\.gradle` 미생성 확인(Docker 컨테이너 내부에서만 빌드·테스트).
+- PostgreSQL 데이터는 named volume(`call-your-name-phase3_postgres_data`, `/var/lib/postgresql/data`)을 사용하며 Windows 폴더 bind mount를 사용하지 않는다.

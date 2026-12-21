@@ -104,3 +104,95 @@ jobs:
           path: frontend/tests/e2e/test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  # V2-P3-01: backend/ 또는 docker-compose.yml·워크플로 변경 시 Compose 검증, 단위 테스트,
+  # 멀티 스테이지 이미지 빌드·비루트/도구 미포함 검사 및 api·worker·PostgreSQL 기동을 검증한다.
+  # 추가 서드파티 Action·secrets·쓰기 권한을 사용하지 않는다.
+  backend-docker:
+    name: backend-docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout (full history for change detection)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect backend or Compose changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_AFTER_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            FILES="$(git diff --name-only "${PR_BASE_SHA}...${PR_HEAD_SHA}")"
+          elif [ -n "$PUSH_BEFORE_SHA" ] && [ "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            FILES="$(git diff --name-only "${PUSH_BEFORE_SHA}..${PUSH_AFTER_SHA}")"
+          else
+            FILES="$(git show --name-only --pretty="" "${PUSH_AFTER_SHA}")"
+          fi
+          if echo "$FILES" | grep -qE '^(backend/|docker-compose\.yml$|\.github/workflows/ci\.yml$)'; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "Backend/Compose changes detected."
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            echo "No backend/Compose changes; skipping Docker build and startup checks."
+          fi
+
+      - name: Validate Compose configuration
+        if: steps.changes.outputs.should_run == 'true'
+        run: docker compose config --quiet
+
+      - name: Run backend unit tests in JDK container
+        if: steps.changes.outputs.should_run == 'true'
+        run: |
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e GRADLE_USER_HOME=/tmp/gradle \
+            -v "${GITHUB_WORKSPACE}/backend:/workspace" \
+            -w /workspace \
+            eclipse-temurin:21-jdk-noble \
+            sh ./gradlew --no-daemon test
+
+      - name: Build backend image and verify runtime isolation
+        if: steps.changes.outputs.should_run == 'true'
+        run: |
+          docker compose build api
+          docker run --rm --entrypoint sh gureume-gidae-backend:local -c '
+            test "$(id -u)" != "0"
+            ! command -v javac >/dev/null 2>&1
+            ! command -v gradle >/dev/null 2>&1
+            test -f /app/app.jar
+            echo "Verified non-root uid=$(id -u), no javac/gradle, /app/app.jar present"
+          '
+
+      - name: Start Compose stack and verify health, worker, and Flyway migration
+        if: steps.changes.outputs.should_run == 'true'
+        run: |
+          docker compose up -d --wait db api worker
+          HEALTH_BODY="$(curl -sf http://127.0.0.1:8080/api/health)"
+          echo "Health response: ${HEALTH_BODY}"
+          echo "${HEALTH_BODY}" | grep -q '"status":"ok"'
+          docker compose exec -T db psql -U gureum -d gureum_dev -tAc "SELECT marker_value FROM v2_bootstrap_marker WHERE marker_key = 'baseline';" | grep -qx 'v2-p3-01'
+          docker compose exec -T db psql -U gureum -d gureum_dev -tAc "SELECT success FROM flyway_schema_history WHERE version = '1';" | grep -qx 't'
+          WORKER_STATE="$(docker inspect --format '{{.State.Running}}' "$(docker compose ps -q worker)")"
+          test "${WORKER_STATE}" = "true"
+          for i in $(seq 1 30); do
+            if docker compose logs worker | grep -q "Worker mode started (bootstrap_marker=v2-p3-01)"; then
+              break
+            fi
+            sleep 2
+          done
+          docker compose logs worker | grep -q "Worker mode started (bootstrap_marker=v2-p3-01)"
+          VOLUME_TYPE="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Type}}{{end}}{{end}}' "$(docker compose ps -q db)")"
+          test "${VOLUME_TYPE}" = "volume"
+
+      - name: Print status and clean up Compose stack
+        if: always() && steps.changes.outputs.should_run == 'true'
+        run: |
+          docker compose ps || true
+          docker compose down -v --remove-orphans || true
