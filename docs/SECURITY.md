@@ -17,7 +17,7 @@
 ### V2 기기 내 데이터 정책 (V2-P0-15, 기기 저장 확정 — 2026-12-21, [D-025](DECISIONS.md))
 
 - 근거: AGENTS R19, PRD_V2 ONB-01·LTR-07~10·STY-05·COMMON-01, [SCREEN_DESIGN](design/SCREEN_DESIGN.md) §1·§3, [D-025](DECISIONS.md).
-- 상태: **기기 저장 항목 6종 확정(2026-12-21, 사용자 승인 — 추천안 채택).** 서버 항목(`push_subscriptions`)은 Phase 3 설계에서 확정한다.
+- 상태: **기기 저장 항목 6종([D-025](DECISIONS.md)) 및 조건부 7번째 키 `gureum_v2_notification`([D-027](DECISIONS.md)) 확정.** 서버 테이블(`push_subscriptions`, `reminder_deliveries`)은 Phase 3(`V2-P3-02`·`03`) 구현 완료(R32 2차 독립 재검수 대기).
 
 #### 확정 기기 저장 항목 (`localStorage`, `gureum_v2_` 접두사, 서버 미전송)
 
@@ -35,7 +35,7 @@
 
 - 저장소는 `localStorage`만 쓰고 접근은 `LocalStore`(`frontend/src/storage/localStore.js`)를 거친다. 쿠키·`sessionStorage`·IndexedDB는 쓰지 않는다. (근거: 추가 의존성·IndexedDB 비동기 복잡도 0, v1 키 `call_your_name_guestbook_v1`과 완전 격리, 역할별 키 분리로 부분 손상 시 해당 키만 기본값 복구)
 - 저장소를 쓸 수 없는 환경(`QuotaExceededError`, 시크릿 모드, 저장소 차단, JSON 손상)에서는 예외로 중단하지 않고 메모리로 대체한다.
-- 서버로 보내지 않는다. 위 6종 모두 네트워크 요청·서버 로그·분석 이벤트에 넣지 않는다(R19). 이름과 모든 본문은 `textContent`로만 화면에 넣는다.
+- 이름·마음 데이터는 서버로 보내지 않는다. 위 기기 저장 6종 모두 네트워크 요청·서버 로그·분석 이벤트에 넣지 않으며, 조건부 7번째 키(`gureum_v2_notification`)도 사용자가 `S10`에서 알림을 켜거나 변경·해지할 때만 관리 메타(`/api/v1/reminders`)로 전송하고 이름·마음 데이터는 포함하지 않는다(R19). 이름과 모든 본문은 `textContent`로만 화면에 넣는다.
 - 이름 입력 화면은 실명·연락처 입력을 유도하지 않는다(R19).
 - **보존 기간·용량 상한:** 사용자가 삭제하기 전까지 기기에 보관한다. `localStorage` 약 5MB 한도 초과를 막기 위해 편지·답장 쌍 기준 **최대 200통**(약 200~240KB, 5% 미만) 상한을 두고, 초과 시 **열람 완료된 가장 오래된 쌍부터** 정리한다(미열람 답장 보호).
 - **전체 삭제(`S10`):** `[기기 저장 기록 지우고 첫 방문으로]` 클릭 시 **인라인 확인 단계 1회**(`"저장된 이름, 편지, 답장, 기록이 모두 지워져요. 되돌릴 수 없어요."` + `[정말 지우기]` / `[취소]`)를 거친 뒤 접두사 `gureum_v2_` 키만 삭제하고 메모리를 초기화해 S01로 이동한다(v1 키 보존).
@@ -51,10 +51,10 @@
 - **클라이언트 `fetch` 예외(`V2-P3-02`):** `frontend/src` 안에서 `fetch`는 `frontend/src/features/pushClient.js` **단 한 모듈**에서만 허용하며, 사용자가 `S10`에서 명시적으로 알림 조회·등록·변경·해지를 요청할 때만 호출한다. 이름·고민·감정·편지·활동 기록은 요청에 포함하지 않는다(정적 보안 테스트로 강제).
 - **클라이언트 조건부 저장 키(`gureum_v2_notification`, 확정 — 2026-12-22 [D-027](DECISIONS.md)):** 사용자가 `S10`에서 알림을 켤 때만 `{ id, manageToken, remindTime, timeZone, active }`를 `LocalStore`에 저장하며(일반 루틴 이용 시 미생성), `S10` 전체 삭제(`clearAll()`) 시 함께 제거한다.
 - **`NTF-05` vs `D-025` 충돌 해소(확정 — 2026-12-22 [D-027](DECISIONS.md)):** `D-025`(IndexedDB 미사용)를 유지하고 `PRD_V2 NTF-05`·`PLANNING_V2 §6`을 이름 없는 승인 고정 문구 기준으로 개정했다. `frontend/sw.js`는 서버 페이로드의 `name`/`body`를 무시하고 승인된 고정 문구 목록만 표시한다.
-- **`V2-P3-03` 발송 워커 보안·로깅 제약 (구현 전 설계, 세션 3B 적용 필수):**
+- **`V2-P3-03` 발송 워커 보안·로깅 제약 (구현 완료 — R32 2차 독립 재검수 대기):**
   - **최소 페이로드 (`NTF-05`, R19):** 워커가 푸시 서비스에 전송하는 페이로드에는 승인된 `messageCode`만 포함하며 사용자 이름·고민·감정·편지·활동 기록은 절대 넣지 않는다.
   - **`reminder_deliveries` 데이터 경계:** `endpoint`·`p256dh`·`auth` 원문·암호문과 사용자 마음 데이터를 복제하지 않는다(`subscription_id` FK만 참조). `failure_reason`은 고정 사유 코드만 저장한다.
-  - **HTTP 클라이언트 예외 원문 로깅 금지 (`QA11`, R19):** JDK `java.net.http.HttpClient` 예외(`IOException`, `HttpTimeoutException`, `ConnectException`)의 `getMessage()`에는 요청 대상 `endpoint` URL 원문이 포함될 수 있다. 워커는 예외 메시지와 스택 트레이스 원문을 로그·DB에 그대로 남기지 않고 고정 오류 코드(`CONNECT_ERROR`, `READ_TIMEOUT` 등)와 `endpoint_hash` 앞 8자리(`endpointHashPrefix`)·`deliveryId`·`subscriptionId`·`httpStatus`만 기록한다.
+  - **HTTP 클라이언트·워커 예외 원문 로깅 금지 (`QA11`, R19):** JDK `java.net.http.HttpClient` 예외(`IOException`, `HttpTimeoutException`, `ConnectException`)의 `getMessage()`에는 요청 대상 `endpoint` URL 원문이 포함될 수 있다. 워커는 예외 메시지와 스택 트레이스 원문을 로그·DB에 그대로 남기지 않고 고정 오류 코드(`CONNECT_ERROR`, `READ_TIMEOUT` 등)와 안전 이벤트(`event=delivery_decrypt_failed`, `event=delivery_item_error` + `errorType`)·`endpoint_hash` 앞 8자리(`endpointHashPrefix`)·`deliveryId`·`subscriptionId`·`httpStatus`만 기록한다.
   - **불명확 구간 처리 정책 확정 ([D-027](DECISIONS.md), 2026-12-22):** 외부 푸시 수락 후 응답·DB 기록 유실 구간(U1·U2)은 **결정안 A(송출 직전 `dispatch_started_at` 커밋 + 비재시도 `FAILED`/`OUTCOME_AMBIGUOUS_NO_RETRY` 격리 + 별도 계측)**로 확정했다([ARCHITECTURE §6](ARCHITECTURE.md#6-외부-푸시-수락-불명확-구간-분석-및-확정-정책-d-027-2026-12-22-사용자-승인)).
 
 #### 정책 대비 구현 검증 (V2-P1-05 2026-12-18, V2-P2-04·R32 1차 수정 2026-12-21 갱신)

@@ -11,6 +11,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app.dispatch")
 public class DispatchProperties {
 
+    static final int MAX_WORKER_ID_LENGTH = 64;
+
     private boolean enabled = true;
     private String workerId = "worker-local";
     private int batchSize = 50;
@@ -59,7 +61,21 @@ public class DispatchProperties {
     }
 
     public void setWorkerId(String workerId) {
-        this.workerId = workerId;
+        this.workerId = resolveWorkerId(workerId, System.getenv("HOSTNAME"));
+    }
+
+    static String resolveWorkerId(String configured, String hostnameEnv) {
+        if (configured != null && !configured.isBlank()) {
+            return configured.trim();
+        }
+        if (hostnameEnv != null && !hostnameEnv.isBlank()) {
+            String sanitized = hostnameEnv.trim().replaceAll("[^A-Za-z0-9._-]", "-");
+            String candidate = "worker-" + sanitized;
+            return candidate.length() <= MAX_WORKER_ID_LENGTH
+                    ? candidate
+                    : candidate.substring(0, MAX_WORKER_ID_LENGTH);
+        }
+        return "worker-local";
     }
 
     public int getBatchSize() {

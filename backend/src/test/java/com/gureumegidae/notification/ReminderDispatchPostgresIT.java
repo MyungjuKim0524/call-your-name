@@ -444,7 +444,8 @@ class ReminderDispatchPostgresIT {
         enqueueService.enqueueBatch(now, 10);
         fakePush.resetCounters();
 
-        assertThrows(RuntimeException.class, () -> dispatchService.dispatchBatch("w-u1b", 10));
+        assertEquals(1, dispatchService.dispatchBatch("w-u1b", 10));
+        assertEquals("CLAIMED", deliveryFor(subCrash).get("status"));
         assertNotNull(deliveryFor(subCrash).get("dispatch_started_at"));
         assertEquals(1, fakePush.acceptedCount());
 
@@ -459,6 +460,88 @@ class ReminderDispatchPostgresIT {
         assertEquals(1, fakePush.totalHttpAttempts());
         assertEquals(1, fakePush.acceptedCount()); // ZERO external duplicate acceptances
         assertEquals(1L, metrics.getAmbiguousCount());
+    }
+
+    @Test
+    void p3AmbU1_markDispatchStartedExtendsLeasePreventsFalseU1AndAllowsFinalizeRetry() {
+        Instant now = Instant.now();
+        UUID subId = insertSubscription(fakePush.endpoint("lease-extend"), "21:00", "Asia/Seoul", now.minusSeconds(5), LocalDate.now());
+        enqueueService.enqueueBatch(now, 10);
+
+        // Worker A claims the batch; simulate prior items having consumed most of the initial 2s lease.
+        ReminderDispatchService.ClaimedDelivery claimed = dispatchService.claimBatch("worker-A", now, 10).get(0);
+        Instant pgNow = jdbcTemplate.queryForObject("SELECT NOW()", Timestamp.class).toInstant();
+        Instant almostExpiredLease = pgNow.plusMillis(300);
+        jdbcTemplate.update(
+                "UPDATE reminder_deliveries SET lease_until = ? WHERE id = ?",
+                Timestamp.from(almostExpiredLease),
+                claimed.id());
+        ReminderDispatchService.ClaimedDelivery nearlyExpiredClaim = new ReminderDispatchService.ClaimedDelivery(
+                claimed.id(),
+                claimed.subscriptionId(),
+                claimed.scheduledAt(),
+                claimed.attempts(),
+                claimed.endpointHashPrefix(),
+                claimed.endpointCiphertext(),
+                claimed.p256dhCiphertext(),
+                claimed.authCiphertext(),
+                claimed.claimedSubUpdatedAt(),
+                claimed.leaseToken(),
+                almostExpiredLease);
+
+        AtomicBoolean workerBChecked = new AtomicBoolean(false);
+        AtomicInteger workerBClaimed = new AtomicInteger(-1);
+        AtomicBoolean leaseExtended = new AtomicBoolean(false);
+        AtomicInteger finalizeHookCalls = new AtomicInteger(0);
+
+        fakePush.setDecider((path, body, attempt) -> {
+            // Confirm markDispatchStarted atomically extended lease_until past the nearly-expired initial lease.
+            Instant activeLease = jdbcTemplate.queryForObject(
+                    "SELECT lease_until FROM reminder_deliveries WHERE id = ?",
+                    Timestamp.class,
+                    claimed.id()).toInstant();
+            leaseExtended.set(activeLease.isAfter(almostExpiredLease.plusMillis(1000)));
+
+            // Wait (using PG clock) until strictly past almostExpiredLease while HTTP POST is still in flight.
+            while (!Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                    "SELECT NOW() > ?", Boolean.class, Timestamp.from(almostExpiredLease.plusMillis(40))))) {
+                try {
+                    Thread.sleep(20L);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+
+            // Worker B MUST NOT falsely isolate this active delivery as U1 (OUTCOME_AMBIGUOUS_NO_RETRY).
+            workerBClaimed.set(dispatchService.dispatchBatch("worker-B", 10));
+            workerBChecked.set(true);
+            return FakePushServer.FakeResponse.ok(201);
+        });
+
+        // Also verify finalizeDelivery retry window uses the extended leaseUntil (not the expired initial lease).
+        dispatchService.setBeforeSentCommitHook(id -> {
+            if (finalizeHookCalls.incrementAndGet() == 1) {
+                throw new IllegalStateException("Simulated transient DB failure after initial lease");
+            }
+        });
+
+        dispatchService.processClaimed(nearlyExpiredClaim);
+
+        assertTrue(leaseExtended.get(), "markDispatchStarted must extend lease_until to now + leaseDuration");
+        assertTrue(workerBChecked.get(), "Worker B check must have executed while HTTP POST was in flight");
+        assertEquals(0, workerBClaimed.get(), "Worker B must not reclaim or isolate an active extended lease");
+        assertEquals(2, finalizeHookCalls.get(), "finalizeDelivery must retry using the extended leaseUntil");
+
+        Map<String, Object> row = deliveryFor(subId);
+        assertEquals("SENT", row.get("status"));
+        assertNull(row.get("failure_reason"));
+        assertNull(row.get("lease_until"));
+        assertEquals(1, ((Number) row.get("attempts")).intValue());
+        assertEquals(1, fakePush.totalHttpAttempts());
+        assertEquals(1, fakePush.acceptedCount());
+        assertEquals(0L, metrics.getAmbiguousCount());
+        assertEquals(0L, metrics.getStaleWriteBlocked());
     }
 
     @Test
@@ -743,28 +826,36 @@ class ReminderDispatchPostgresIT {
                     Date.valueOf(LocalDate.now()));
 
             assertEquals(1, enqueueService.enqueueBatch(now, 10));
-            assertThrows(IllegalStateException.class, () -> dispatchService.dispatchBatch("w-dec-fail", 10));
+            assertEquals(1, dispatchService.dispatchBatch("w-dec-fail", 10));
 
             Map<String, Object> row = deliveryFor(subId);
-            assertEquals("CLAIMED", row.get("status"));
+            assertEquals("PENDING", row.get("status"));
             assertNull(row.get("dispatch_started_at"), "dispatch_started_at must remain NULL when decrypt fails");
+            assertNull(row.get("lease_token"));
+            assertNull(row.get("lease_until"));
+            assertNull(row.get("failure_reason"));
             assertEquals(0, ((Number) row.get("attempts")).intValue());
+            assertTrue(((Timestamp) row.get("next_attempt_at")).toInstant().isAfter(now));
             assertEquals(0, fakePush.totalHttpAttempts());
             assertEquals(0L, metrics.getAmbiguousCount());
 
-            // Verify log emits safe event code only (no ciphertext or secret)
+            // Deferred row must not spin-claim immediately before next_attempt_at.
+            assertEquals(0, dispatchService.dispatchBatch("w-dec-spin-check", 10));
+
+            // Verify log emits safe event code only (no ciphertext, key, or stack trace).
             assertTrue(appender.list.stream().anyMatch(e -> e.getFormattedMessage().contains("event=delivery_decrypt_failed")));
             for (ILoggingEvent event : appender.list) {
                 assertFalse(event.getFormattedMessage().contains("CORRUPT_CANARY"));
+                assertNull(event.getThrowableProxy(), "Decrypt failure log must not expose stack traces");
             }
 
-            // Once valid ciphertext is restored and lease expires, worker reclaims as pre-send and succeeds (no false U1)
+            // Once valid ciphertext is restored and next_attempt_at arrives, worker sends cleanly (no false U1).
             jdbcTemplate.update(
                     "UPDATE push_subscriptions SET endpoint_ciphertext = ? WHERE id = ?",
                     crypto.encrypt(canaryEndpoint),
                     subId);
             jdbcTemplate.update(
-                    "UPDATE reminder_deliveries SET lease_until = NOW() - INTERVAL '1 second' WHERE subscription_id = ?",
+                    "UPDATE reminder_deliveries SET next_attempt_at = NOW() - INTERVAL '1 second' WHERE subscription_id = ?",
                     subId);
 
             assertEquals(1, dispatchService.dispatchBatch("w-dec-ok", 10));
@@ -773,8 +864,140 @@ class ReminderDispatchPostgresIT {
             assertEquals(1, ((Number) recovered.get("attempts")).intValue());
             assertEquals(1, fakePush.totalHttpAttempts());
             assertEquals(1, fakePush.acceptedCount());
-            assertEquals(1L, metrics.getReclaimedPreSend());
             assertEquals(0L, metrics.getAmbiguousCount());
+
+            // Past retryDeadline (scheduled_at + retryMaxWindow 30m): terminates as FAILED (RETRY_EXHAUSTED).
+            UUID exhaustedSubId = UUID.randomUUID();
+            String exhaustedHash = crypto.sha256Hex(fakePush.endpoint("decrypt-exhausted"));
+            jdbcTemplate.update(
+                    """
+                    INSERT INTO push_subscriptions (
+                        id, endpoint_hash, endpoint_ciphertext, p256dh_ciphertext, auth_ciphertext,
+                        remind_time, time_zone, active, manage_token_hash, next_due_at, next_due_local_date,
+                        created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, '21:00', 'Asia/Seoul', TRUE, ?, NOW() + INTERVAL '1 day', ?, NOW(), NOW())
+                    """,
+                    exhaustedSubId,
+                    exhaustedHash,
+                    canaryCiphertext,
+                    crypto.encrypt(ReminderInputValidatorTest.validP256dh()),
+                    crypto.encrypt(ReminderInputValidatorTest.validAuth()),
+                    crypto.sha256Hex("token-" + exhaustedSubId),
+                    Date.valueOf(LocalDate.now().plusDays(1)));
+            jdbcTemplate.update(
+                    """
+                    INSERT INTO reminder_deliveries (
+                        id, subscription_id, kind, local_date, scheduled_at,
+                        status, attempts, next_attempt_at, created_at, updated_at
+                    ) VALUES (?, ?, 'DAILY', ?, ?, 'PENDING', 0, NOW() - INTERVAL '1 second', NOW(), NOW())
+                    """,
+                    UUID.randomUUID(),
+                    exhaustedSubId,
+                    Date.valueOf(LocalDate.now()),
+                    Timestamp.from(now.minus(Duration.ofMinutes(31))));
+
+            assertEquals(1, dispatchService.dispatchBatch("w-dec-exhaust", 10));
+            Map<String, Object> exhausted = deliveryFor(exhaustedSubId);
+            assertEquals("FAILED", exhausted.get("status"));
+            assertEquals("RETRY_EXHAUSTED", exhausted.get("failure_reason"));
+            assertNotNull(exhausted.get("completed_at"));
+            assertNull(exhausted.get("dispatch_started_at"));
+            assertNull(exhausted.get("lease_token"));
+            assertNull(exhausted.get("lease_until"));
+            assertEquals(0, ((Number) exhausted.get("attempts")).intValue());
+            assertEquals(0L, metrics.getAmbiguousCount());
+            assertEquals(1L, metrics.getFailedRetryExhausted());
+        } finally {
+            dispatchLogger.detachAppender(appender);
+        }
+    }
+
+    @Test
+    void p3Sec03_decryptPoisonPillAndItemErrorDoNotStarveBatch() {
+        Logger dispatchLogger = (Logger) LoggerFactory.getLogger(ReminderDispatchService.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        dispatchLogger.addAppender(appender);
+
+        try {
+            // (a) Item #1 fails decryption; healthy items #2~#4 in the SAME batch MUST immediately complete SENT.
+            Instant now = Instant.now();
+            String canaryCiphertext = "v1:POISON_CANARY_IV:POISON_CANARY_CT";
+            UUID poisonSub = UUID.randomUUID();
+            jdbcTemplate.update(
+                    """
+                    INSERT INTO push_subscriptions (
+                        id, endpoint_hash, endpoint_ciphertext, p256dh_ciphertext, auth_ciphertext,
+                        remind_time, time_zone, active, manage_token_hash, next_due_at, next_due_local_date,
+                        created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, '21:00', 'Asia/Seoul', TRUE, ?, ?, ?, NOW(), NOW())
+                    """,
+                    poisonSub,
+                    crypto.sha256Hex(fakePush.endpoint("poison-0")),
+                    canaryCiphertext,
+                    crypto.encrypt(ReminderInputValidatorTest.validP256dh()),
+                    crypto.encrypt(ReminderInputValidatorTest.validAuth()),
+                    crypto.sha256Hex("token-" + poisonSub),
+                    Timestamp.from(now.minusSeconds(10)),
+                    Date.valueOf(LocalDate.now()));
+            UUID ok1 = insertSubscription(fakePush.endpoint("ok-batch-1"), "21:00", "Asia/Seoul", now.minusSeconds(5), LocalDate.now());
+            UUID ok2 = insertSubscription(fakePush.endpoint("ok-batch-2"), "21:00", "Asia/Seoul", now.minusSeconds(5), LocalDate.now());
+            UUID ok3 = insertSubscription(fakePush.endpoint("ok-batch-3"), "21:00", "Asia/Seoul", now.minusSeconds(5), LocalDate.now());
+
+            assertEquals(4, enqueueService.enqueueBatch(now, 10));
+            // Force poison item to be strictly #1 in ORDER BY next_attempt_at, id.
+            jdbcTemplate.update(
+                    "UPDATE reminder_deliveries SET next_attempt_at = NOW() - INTERVAL '10 seconds' WHERE subscription_id = ?",
+                    poisonSub);
+
+            assertEquals(4, dispatchService.dispatchBatch("w-batch-ok", 10));
+
+            Map<String, Object> poisonRow = deliveryFor(poisonSub);
+            assertEquals("PENDING", poisonRow.get("status"));
+            assertNull(poisonRow.get("dispatch_started_at"));
+            assertNull(poisonRow.get("failure_reason"));
+            assertEquals(0, ((Number) poisonRow.get("attempts")).intValue());
+            for (UUID okSub : List.of(ok1, ok2, ok3)) {
+                assertEquals("SENT", deliveryFor(okSub).get("status"));
+                assertEquals(1, ((Number) deliveryFor(okSub).get("attempts")).intValue());
+            }
+            assertEquals(3, fakePush.acceptedCount());
+            assertEquals(0L, metrics.getAmbiguousCount());
+            // Deferred poison row is not immediately re-claimed in the next poll.
+            assertEquals(0, dispatchService.dispatchBatch("w-batch-ok", 10));
+
+            // (b) Non-decrypt RuntimeException on item #1 is isolated with safe event=delivery_item_error log.
+            fakePush.resetCounters();
+            UUID errSub = insertSubscription(fakePush.endpoint("err-item-1"), "21:00", "Asia/Seoul", now.minusSeconds(5), LocalDate.now());
+            UUID okAfterErr = insertSubscription(fakePush.endpoint("ok-after-err"), "21:00", "Asia/Seoul", now.minusSeconds(5), LocalDate.now());
+            assertEquals(2, enqueueService.enqueueBatch(now, 10));
+            UUID errDeliveryId = (UUID) deliveryFor(errSub).get("id");
+            jdbcTemplate.update(
+                    "UPDATE reminder_deliveries SET next_attempt_at = NOW() - INTERVAL '10 seconds' WHERE id = ?",
+                    errDeliveryId);
+
+            String canaryErrorMsg = "RAW_ITEM_ERROR_CANARY_SECRET";
+            dispatchService.setBeforeSentCommitHook(id -> {
+                if (id.equals(errDeliveryId)) {
+                    throw new RuntimeException(canaryErrorMsg);
+                }
+            });
+
+            assertEquals(2, dispatchService.dispatchBatch("w-batch-err", 10));
+            assertEquals("CLAIMED", deliveryFor(errSub).get("status"));
+            assertNotNull(deliveryFor(errSub).get("dispatch_started_at"));
+            assertEquals("SENT", deliveryFor(okAfterErr).get("status"));
+            assertEquals(2, fakePush.acceptedCount());
+
+            assertTrue(appender.list.stream().anyMatch(
+                    e -> e.getFormattedMessage().contains("event=delivery_item_error")
+                            && e.getFormattedMessage().contains("errorType=RuntimeException")));
+            for (ILoggingEvent event : appender.list) {
+                String msg = event.getFormattedMessage();
+                assertFalse(msg.contains("POISON_CANARY"));
+                assertFalse(msg.contains(canaryErrorMsg));
+                assertNull(event.getThrowableProxy());
+            }
         } finally {
             dispatchLogger.detachAppender(appender);
         }

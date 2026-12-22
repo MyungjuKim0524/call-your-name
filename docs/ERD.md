@@ -53,7 +53,7 @@
 
 - 상태 불변 CHECK(`chk_push_subscriptions_next_due_state`):
   - `(active = TRUE AND next_due_at IS NOT NULL AND next_due_local_date IS NOT NULL) OR (active = FALSE AND next_due_at IS NULL AND next_due_local_date IS NULL)`
-  - `V3` 마이그레이션 적용 시 기존 `active = TRUE` 행을 먼저 백필한 뒤 CHECK를 추가한다. 세션 3B는 `PushSubscriptionService`(`POST`/`PATCH`/`DELETE`/`deactivateAsExpired`)와 `PushSubscriptionPostgresIT`(raw SQL 제약 테스트 및 `DELETE FROM reminder_deliveries` 선행 정리)를 함께 갱신한다.
+  - `V3` 마이그레이션 적용 시 기존 `active = TRUE` 행을 먼저 백필한 뒤 CHECK를 추가한다(`PushSubscriptionService` 및 `PushSubscriptionPostgresIT` 동기화 완료).
 - 대상 조회 부분 인덱스 (`NTF-11` 전후 `EXPLAIN ANALYZE` 비교 대상):
   - `idx_push_subscriptions_active_next_due` ON `push_subscriptions (next_due_at, id) WHERE active = TRUE`
   - **설계 근거:** 기존 `idx_push_subscriptions_active_time_zone (active, time_zone, remind_time)`만으로는 다수 시간대에 걸친 "지금 발송할 구독" 조회 시 전체 활성 행 스캔 또는 시간대별 다중 쿼리가 필요하고 자정/DST 경계 계산이 복잡해진다. `next_due_at`을 물질화(materialize)하면 단일 B-tree 범위 스캔(`WHERE active = TRUE AND next_due_at <= :now ORDER BY next_due_at, id LIMIT :batch FOR UPDATE SKIP LOCKED`)으로 `O(log N + K)` 조회가 가능하다.
@@ -123,15 +123,15 @@ erDiagram
         timestamptz deactivated_at
         timestamptz expiration_time
         varchar manage_token_hash
-        timestamptz next_due_at "V3 예정"
-        date next_due_local_date "V3 예정"
+        timestamptz next_due_at
+        date next_due_local_date
         timestamptz created_at
         timestamptz updated_at
     }
 
     reminder_deliveries {
         uuid id PK
-        uuid subscription_id FK "V3 예정"
+        uuid subscription_id FK
         varchar kind "UK(sub,kind,date)"
         date local_date "UK(sub,kind,date)"
         timestamptz scheduled_at
@@ -141,6 +141,7 @@ erDiagram
         varchar claimed_by
         uuid lease_token
         timestamptz lease_until
+        timestamptz claimed_sub_updated_at
         timestamptz dispatch_started_at
         timestamptz first_attempted_at
         timestamptz attempted_at
@@ -151,5 +152,5 @@ erDiagram
         timestamptz updated_at
     }
 
-    push_subscriptions ||--o{ reminder_deliveries : "1:N (V3 예정)"
+    push_subscriptions ||--o{ reminder_deliveries : "1:N"
 ```

@@ -31,6 +31,48 @@
 | 2026-12-22 | V2-P3-03 정시 발송 엔진 구현 및 QA10·11·16~18 검증 (세션 3B, L3) | **로컬 검증 PASS · R32 독립 검수 대기 (`IN_PROGRESS`)** | 기준 `7e292cf`(`feat/v2-phase3`). 단위·PG17.6 **36/36 PASS**(skip 1 벤치마크, `P3-SEC-02` 복호화 선행/거짓 `U1` 방지 회귀 포함), 클린 3× `QA18` 벤치마크(21/21 런, 누락·중복·모호 0), `EXPLAIN ANALYZE`(10k `enqueue_due` `0.123ms` vs `3.488ms`, **28.4×**), Compose `--scale worker=2`·`docker kill` 복구·로그 미노출 PASS, 이미지 `503,528,609 B`(`+92,292 B`). L3 R32 독립 검수 전 `DONE` 미선언. 아래 절 참조 |
 | 2026-12-22 | V2-P3-01·02·03 L3 독립 검수 (R32, 1차) | **REVISE** (`IN_PROGRESS` 유지 · Phase 3 종료/점검선 2 보류) | 대상 `4fd7977`(계획 기준 `bb851b2`, `main` `7aae362`). 프론트 단위 57/57·QA21 745건·Playwright E2E 124/124·v1 불변·비밀값 스캔 0건 PASS. 차단 4건: ① `ci.yml` `backend-docker` 워커 로그 grep 불일치(CI 실패 확정), ② `markDispatchStarted` 임대 미갱신으로 배치 후반 정상 건 거짓 U1 격리 위험, ③ `dispatchBatch` 항목별 예외 미격리(poison-pill 배치 기아), ④ Docker Engine 미연결로 L3 실물 PG17.6·컨테이너 독립 재실행 `NOT RUN`. 아래 절 참조 |
 
+| 2026-12-22 | V2-P3-01·02·03 R32 1차 REVISE 수정 및 재검증 (L3) | **로컬 검증 PASS · R32 2차 독립 재검수 대기 (`IN_PROGRESS`)** | 기준 `ad8e63e`(R32 1차 대상 `4fd7977`). 차단 1~3 및 확정 비차단 정리 완료(V1~V3 스키마 무변경). JUnit+실물 PG17.6 **39/39**(skip 1 벤치마크), 멀티 스테이지 이미지 `503,531,098 B`(`uid=10001`), Compose `--scale worker=2`·Flyway V1~V3·고유 `workerId`·`docker kill` 복구(`defer_pending`)·로그 비밀값 미노출, 단위 **57/57**, QA21 **745건**(A0·B0), E2E **124/124**(재시도 0), `v1` diff 0줄. 아래 절 참조 |
+
+## V2-P3-01·02·03 R32 1차 REVISE 수정 및 재검증 (L3, 2026-12-22)
+
+- **상태:** 로컬 수정·실물 PostgreSQL 17.6·Compose `--scale worker=2`·프론트 회귀 **PASS** (**`IN_PROGRESS` 유지** — L3 작업이므로 분리 세션 R32 2차 독립 재검수 PASS 전 `DONE` 미표시).
+- **기준 / 워크트리:** 브랜치 `feat/v2-phase3`(`D:\dev\wt\call-your-name-phase3`), 기준 커밋 `ad8e63e`(R32 1차 대상 `4fd7977`). Flyway `V1~V3` 무변경(`V4` 미추가), 신규 서드파티 의존성 0, 추가 비용 0원.
+- **환경·Docker·D-017 실측:** `docker version` Client `29.10.2` / Server Docker Desktop `4.103.0 (249122)` Engine `29.10.2`(`linux/amd64`) 정상 연결. VHDX `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx` **`11,093,934,080 B`**([D-027](../DECISIONS.md)으로 D-017 충족 확정). 호스트 `C:\Users\kpsone\.gradle`=`False`(빌드 캐시는 임시 named volume `gureum_p3_rev_gradle` 사용 후 삭제).
+- **이미지:** `gureume-gidae-backend:local` (`sha256:f3237457a631a14edb3ff50f22c5a57d8aa1ae43d14d7cceacc3f6d20fa248d6`) **`503,531,098 B`** (직전 `503,528,609 B` 대비 `+2,489 B`), `uid=10001`, `javac`/`gradle` 미포함, `/app/app.jar` 확인.
+
+### 1. R32 1차 지적 사항 수정 내역
+
+| 구분 | 파일 | 조치 내용 |
+| --- | --- | --- |
+| **차단 1** (`backend-docker` CI) | `.github/workflows/ci.yml` | 워커 기동 로그 검사를 `"Worker mode started (bootstrap_marker=v2-p3-01,"`로 수정, `flyway_schema_history` V1·V2·V3 모두 `success='t'` 검증, Gradle 테스트 전 `docker compose up -d --wait db` 기동 및 동적 Compose 네트워크 + `TEST_DB_URL=jdbc:postgresql://db:5432/gureum_dev` 전달, `PushSubscriptionPostgresIT`·`ReminderDispatchPostgresIT` XML(`failures=0/errors=0/skipped=0`) 강제 확인 추가. `secret-scan`·`frontend-tests` 필수 검사·권한·액션 SHA 고정 무변경 |
+| **차단 2** (배치 후반 거짓 U1) | `ReminderDispatchService.java` | `markDispatchStarted` 기존 `UPDATE`에서 `lease_until = now + leaseDuration`을 원자적 연장(추가 DB 쓰기 0, `RETURNING attempts, lease_until`), `StartResult`가 갱신 `leaseUntil`을 반환하고 `processClaimed`·`finalizeDelivery` 재시도 창 검사에 전달 |
+| **차단 3** (poison-pill 배치 기아) | `ReminderDispatchService.java` | `dispatchBatch` 루프 항목별 `try/catch`(`event=delivery_item_error ... errorType={}`, 원문·스택 미노출). 복호화 실패(`IllegalStateException`) 시 `dispatch_started_at=NULL`·`attempts`·`ambiguousCount` 미증가 유지, `now + maxBackoff <= scheduled_at + retryMaxWindow`면 `PENDING`(`next_attempt_at=now+maxBackoff`, `failure_reason=NULL`) 지연 복귀, 초과 시 `FAILED`(`RETRY_EXHAUSTED`, `completed_at=now`) 종결(`event=delivery_decrypt_failed`, 암호문·키·스택 미노출) |
+| **비차단** (워커 식별자) | `docker-compose.yml`, `application.properties`, `DispatchProperties.java` | `DISPATCH_WORKER_ID` 미설정 시 `HOSTNAME` 기반 `worker-<HOSTNAME>`(최대 64자) 생성(`HOSTNAME` 부재 시 `worker-local`, 명시 값 호환 유지) |
+| **비차단** (미사용 메서드) | `ReminderDispatchService.java` | 인라인 R3 SQL을 `PushSubscriptionService.deactivateAsExpiredIfUnchanged` 위임으로 일원화 |
+| **비차단** (노후 문서·예시) | `CURRENT_STATE.md`, `ARCHITECTURE.md`, `ERD.md`, `SECURITY.md`, `OPERATIONS.md`, `.env.example` | 세션 3A/3B 노후 문구, `V3 예정` 제거 및 `claimed_sub_updated_at` 추가, 7번째 조건부 키·구현 상태 동기화, `DISPATCH_*` 예시 추가(비밀값 없음) |
+
+### 2. 재검증 실행 명령 및 실제 결과
+
+| 항목 | 실행 명령 / 환경 | 결과 | 실제 관측값 |
+| --- | --- | --- | --- |
+| Compose 설정 검증 | `docker compose config --quiet` | **PASS** | 종료 코드 0 |
+| 백엔드 JUnit + 실물 PG 17.6 (`ci.yml` 동일 네트워크) | `docker run --rm --network call-your-name-phase3_default -e GRADLE_USER_HOME=/tmp/gradle -e TEST_DB_URL=jdbc:postgresql://db:5432/gureum_dev ... sh ./gradlew --no-daemon test --rerun-tasks` | **PASS (39/39, skip 1)** | 1차 시도에서 Docker 컨테이너 일시적 DNS 오류(`repo.maven.apache.org: No address associated with hostname`) 발생 → `getent hosts` 정상 확인 후 재시도 `BUILD SUCCESSFUL in 11m 54s`(`GRADLE_EXIT=0`, `HOST_DOT_GRADLE=False`). `HealthControllerTest` 2/2, `PushSecretCryptoTest` 3/3, `PushSubscriptionPostgresIT` 3/3(`skipped=0`), `RateLimitFilterTest` 1/1, `ReminderControllerTest` 5/5, `ReminderDispatchPostgresIT` **15/15**(`skipped=0`, 신규 `p3AmbU1_markDispatchStartedExtendsLeasePreventsFalseU1AndAllowsFinalizeRetry`·`p3Sec03_decryptPoisonPillAndItemErrorDoNotStarveBatch` 및 갱신 `p3Sec02`·`p3AmbU1` 포함, `[P3-LSE-01] recovery_elapsed_ms=2192`), `ReminderInputValidatorTest` 4/4, `ReminderScheduleCalculatorTest` **6/6**(신규 `resolvesWorkerIdWithHostnameFallbackAndLengthCap`), `ReminderDispatchBenchmarkIT` `tests=1, skipped=1`(벤치마크 제외) |
+| 이미지 빌드·격리 점검 | `docker compose build api` + `docker run --rm --entrypoint id/sh gureume-gidae-backend:local` | **PASS** | `503,531,098 B`(`sha256:f3237457a631...`), `RUNTIME_UID=10001`, `JAVAC=ABSENT`, `GRADLE=ABSENT`, `JAR=PRESENT` |
+| Compose `--scale worker=2`·`ci.yml` 검사·`docker kill` 복구·로그 점검 | `POSTGRES_PORT=15432 BACKEND_PORT=18080 docker compose up -d --wait --scale worker=2 db api worker` + `docker kill` | **PASS** | `GET /api/health` → `{"status":"ok","mode":"api"}`, `v2_bootstrap_marker=v2-p3-01`, `FLYWAY_V1=t`, `FLYWAY_V2=t`, `FLYWAY_V3=t`, `DB_VOLUME_TYPE=volume`(`call-your-name-phase3_postgres_data`). 고유 `workerId` 2건 확인: `worker-1` `worker-eb4e62392e1e`, `worker-2` `worker-5406044e1487`(기동 로그 패턴 일치 2건). `worker-1` 강제 종료 후 `worker-2`가 송출 전 `CLAIMED` 행(`66666666-...`)을 `event=delivery_reclaimed_presend workerId=worker-5406044e1487`로 재선점하고 `event=delivery_decrypt_failed action=defer_pending` 처리(`RECOVERED_ROW=PENDING|0|NULL|NULL|NULL|true`). **`WORKER_CYCLE_ERR_COUNT=0`**, **`COMPOSE_LOG_SECRET_LEAKED=False`** |
+| 정리 | `docker compose down -v --remove-orphans`, `docker volume rm gureum_p3_rev_gradle` | **PASS** | 임시 컨테이너·네트워크·볼륨 삭제 완료, `HOST_DOT_GRADLE=False` |
+| 프론트 단위·정적 보안 | `node --test frontend/tests/*.test.mjs` | **PASS** | **57/57 PASS** |
+| QA21 표현 금지 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS** | **745건 PASS**(`temporaryCount: 0`, `failures: []`, `warnings: []`, 승인 예외 `E01·E02`만 적용) |
+| Playwright E2E 전체 회귀 | `npx playwright test` (`frontend/tests/e2e`) | **PASS** | **124/124 PASS**(`13.6m`, desktop+mobile, `notifications-settings.spec.mjs` 14건 포함, 재시도 0, `E2E_EXIT=0`, Gradle 병행 실행으로 벽시계 시간 증가) |
+| v1 보존(`R18·IP-05`) | `git diff --name-only 7aae362..HEAD -- index.html supabase/ docs/archive/v1/` | **PASS** | `V1_DIFF_COUNT=0` |
+
+### 3. 미실행 (`NOT RUN`) 및 참고 관찰
+
+- **R32 2차 독립 재검수 (`V2-P3-01·02·03`):** 필수 미완료(재검수 PASS 전 `DONE` 미표시).
+- **GitHub Actions `backend-docker` 실제 러너 실행:** 원격 push 전이므로 미실행.
+- **`10k w4_b50` 참고 벤치마크:** 선택 항목으로 본 수정 세션에서는 미실행(`ReminderDispatchBenchmarkIT` 기본 `configs` 유지).
+- **외부 파일럿·실기기 Web Push (`V2-P3-04`):** 미착수.
+- **참고:** `ci.yml`처럼 동일 `db`에서 `ReminderDispatchPostgresIT` 실행 직후 `api`·`worker`를 기동하면 마지막 테스트가 남긴 손상 테스트 행이 워커 기동 시 1회 `event=delivery_decrypt_failed action=defer_pending`을 출력한다(무해·비밀값 미노출·`worker_cycle_error=0`).
+
 ## V2-P3-01·02·03 L3 독립 검수 (R32, 1차, 2026-12-22) — REVISE
 
 - **판정:** **`REVISE`** — `V2-P3-01`, `V2-P3-02`, `V2-P3-03` 모두 `IN_PROGRESS` 유지(`DONE` 미표시). `V2-P3-04` 미착수 및 R32 미통과 상태이므로 **Phase 3 종료 및 D-014 점검선 2 판단은 보류**한다.

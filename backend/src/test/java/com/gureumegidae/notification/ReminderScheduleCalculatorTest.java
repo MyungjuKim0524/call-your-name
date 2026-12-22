@@ -117,4 +117,22 @@ class ReminderScheduleCalculatorTest {
         props.setLeaseDuration(Duration.ofSeconds(18));
         assertThrows(IllegalStateException.class, props::validateLeaseInvariant);
     }
+
+    @Test
+    void resolvesWorkerIdWithHostnameFallbackAndLengthCap() {
+        assertEquals("worker-explicit", DispatchProperties.resolveWorkerId(" worker-explicit ", "abc123def456"));
+        assertEquals("worker-abc123def456", DispatchProperties.resolveWorkerId("", "abc123def456"));
+        assertEquals("worker-abc123def456", DispatchProperties.resolveWorkerId("   ", "abc123def456"));
+        assertEquals("worker-local", DispatchProperties.resolveWorkerId(null, ""));
+        assertEquals("worker-host-1", DispatchProperties.resolveWorkerId(null, "host 1"));
+
+        String longHost = "h".repeat(100);
+        String resolved = DispatchProperties.resolveWorkerId("", longHost);
+        assertEquals(DispatchProperties.MAX_WORKER_ID_LENGTH, resolved.length());
+        assertTrue(resolved.startsWith("worker-"));
+
+        DispatchProperties props = new DispatchProperties();
+        props.setWorkerId("worker-custom-01");
+        assertEquals("worker-custom-01", props.getWorkerId());
+    }
 }

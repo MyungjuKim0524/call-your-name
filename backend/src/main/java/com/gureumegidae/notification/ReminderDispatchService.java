@@ -34,6 +34,7 @@ public class ReminderDispatchService {
     private final TransactionTemplate transactionTemplate;
     private final PushSecretCrypto crypto;
     private final PushTransport pushTransport;
+    private final PushSubscriptionService subscriptionService;
     private final DispatchProperties properties;
     private final DispatchMetrics metrics;
     private final Clock clock;
@@ -47,9 +48,18 @@ public class ReminderDispatchService {
             TransactionTemplate transactionTemplate,
             PushSecretCrypto crypto,
             PushTransport pushTransport,
+            PushSubscriptionService subscriptionService,
             DispatchProperties properties,
             DispatchMetrics metrics) {
-        this(jdbcTemplate, transactionTemplate, crypto, pushTransport, properties, metrics, Clock.systemUTC());
+        this(
+                jdbcTemplate,
+                transactionTemplate,
+                crypto,
+                pushTransport,
+                subscriptionService,
+                properties,
+                metrics,
+                Clock.systemUTC());
     }
 
     ReminderDispatchService(
@@ -57,6 +67,7 @@ public class ReminderDispatchService {
             TransactionTemplate transactionTemplate,
             PushSecretCrypto crypto,
             PushTransport pushTransport,
+            PushSubscriptionService subscriptionService,
             DispatchProperties properties,
             DispatchMetrics metrics,
             Clock clock) {
@@ -64,6 +75,7 @@ public class ReminderDispatchService {
         this.transactionTemplate = transactionTemplate;
         this.crypto = crypto;
         this.pushTransport = pushTransport;
+        this.subscriptionService = subscriptionService;
         this.properties = properties;
         this.metrics = metrics;
         this.clock = clock;
@@ -81,7 +93,17 @@ public class ReminderDispatchService {
         Instant now = Instant.now(clock);
         List<ClaimedDelivery> claimed = claimBatch(workerId, now, batchSize);
         for (ClaimedDelivery delivery : claimed) {
-            processClaimed(delivery);
+            try {
+                processClaimed(delivery);
+            } catch (RuntimeException ex) {
+                // Isolate per-item failures so healthy items already CLAIMED in the batch finish without starvation.
+                log.error(
+                        "event=delivery_item_error deliveryId={} subscriptionId={} hashPrefix={} errorType={}",
+                        delivery.id(),
+                        delivery.subscriptionId(),
+                        delivery.endpointHashPrefix(),
+                        ex.getClass().getSimpleName());
+            }
         }
         return claimed.size();
     }
@@ -89,7 +111,16 @@ public class ReminderDispatchService {
     int dispatchBatch(String workerId, Instant now, int batchSize) {
         List<ClaimedDelivery> claimed = claimBatch(workerId, now, batchSize);
         for (ClaimedDelivery delivery : claimed) {
-            processClaimed(delivery, now);
+            try {
+                processClaimed(delivery, now);
+            } catch (RuntimeException ex) {
+                log.error(
+                        "event=delivery_item_error deliveryId={} subscriptionId={} hashPrefix={} errorType={}",
+                        delivery.id(),
+                        delivery.subscriptionId(),
+                        delivery.endpointHashPrefix(),
+                        ex.getClass().getSimpleName());
+            }
         }
         return claimed.size();
     }
@@ -280,12 +311,8 @@ public class ReminderDispatchService {
             p256dh = crypto.decrypt(delivery.p256dhCiphertext());
             auth = crypto.decrypt(delivery.authCiphertext());
         } catch (IllegalStateException ex) {
-            log.error(
-                    "event=delivery_decrypt_failed deliveryId={} subscriptionId={} hashPrefix={}",
-                    delivery.id(),
-                    delivery.subscriptionId(),
-                    delivery.endpointHashPrefix());
-            throw ex;
+            handleDecryptFailure(delivery, startNow);
+            return;
         }
 
         StartResult start = markDispatchStarted(delivery, startNow);
@@ -301,20 +328,93 @@ public class ReminderDispatchService {
                 properties.getMessageCode(),
                 delivery.id().toString()));
 
-        finalizeDelivery(delivery, start.attempts(), sendResult);
+        finalizeDelivery(delivery, start.attempts(), start.leaseUntil(), sendResult);
+    }
+
+    /**
+     * Handles pre-send decryption failure without modifying V3 schema or incrementing attempts/ambiguousCount.
+     * Defers back to PENDING by maxBackoff if within retryDeadline (scheduled_at + retryMaxWindow),
+     * otherwise terminates as FAILED (RETRY_EXHAUSTED). Never logs ciphertext, keys, or stack traces.
+     */
+    private void handleDecryptFailure(ClaimedDelivery delivery, Instant now) {
+        Timestamp nowTs = Timestamp.from(now);
+        Instant retryDeadline = delivery.scheduledAt().plus(properties.getRetryMaxWindow());
+        Instant nextAttemptAt = now.plus(properties.getMaxBackoff());
+        boolean shouldDefer = !nextAttemptAt.isAfter(retryDeadline);
+
+        Boolean updated = transactionTemplate.execute(status -> {
+            if (shouldDefer) {
+                int rows = jdbcTemplate.update(
+                        """
+                        UPDATE reminder_deliveries
+                        SET status = 'PENDING',
+                            next_attempt_at = ?,
+                            dispatch_started_at = NULL,
+                            lease_token = NULL,
+                            lease_until = NULL,
+                            failure_reason = NULL,
+                            updated_at = ?
+                        WHERE id = ? AND status = 'CLAIMED' AND lease_token = ?
+                        """,
+                        Timestamp.from(nextAttemptAt),
+                        nowTs,
+                        delivery.id(),
+                        delivery.leaseToken());
+                if (rows == 0) {
+                    recordStale("decrypt_defer", delivery);
+                    return false;
+                }
+                return true;
+            }
+
+            int rows = jdbcTemplate.update(
+                    """
+                    UPDATE reminder_deliveries
+                    SET status = 'FAILED',
+                        failure_reason = 'RETRY_EXHAUSTED',
+                        dispatch_started_at = NULL,
+                        completed_at = ?,
+                        lease_token = NULL,
+                        lease_until = NULL,
+                        updated_at = ?
+                    WHERE id = ? AND status = 'CLAIMED' AND lease_token = ?
+                    """,
+                    nowTs,
+                    nowTs,
+                    delivery.id(),
+                    delivery.leaseToken());
+            if (rows == 0) {
+                recordStale("decrypt_exhausted", delivery);
+                return false;
+            }
+            metrics.recordFailedRetryExhausted();
+            return true;
+        });
+
+        if (Boolean.TRUE.equals(updated)) {
+            log.error(
+                    "event=delivery_decrypt_failed deliveryId={} subscriptionId={} hashPrefix={} action={}",
+                    delivery.id(),
+                    delivery.subscriptionId(),
+                    delivery.endpointHashPrefix(),
+                    shouldDefer ? "defer_pending" : "retry_exhausted");
+        }
     }
 
     /**
      * Short TX immediately before HTTP send (D-027 Option A + R2 active re-check).
+     * Atomically extends lease_until to now + leaseDuration so late items in a batch retain the full
+     * lease invariant (no false U1 isolation during legitimate in-flight HTTP calls).
      */
     StartResult markDispatchStarted(ClaimedDelivery delivery, Instant now) {
         Timestamp nowTs = Timestamp.from(now);
+        Timestamp extendedLeaseUntilTs = Timestamp.from(now.plus(properties.getLeaseDuration()));
         return transactionTemplate.execute(status -> {
             List<Map<String, Object>> subRows = jdbcTemplate.queryForList(
                     "SELECT active, deactivation_reason, expiration_time FROM push_subscriptions WHERE id = ? FOR SHARE",
                     delivery.subscriptionId());
             if (subRows.isEmpty()) {
-                return new StartResult(false, delivery.attempts());
+                return new StartResult(false, delivery.attempts(), delivery.leaseUntil());
             }
             Map<String, Object> sub = subRows.get(0);
             boolean active = Boolean.TRUE.equals(sub.get("active"));
@@ -343,41 +443,43 @@ public class ReminderDispatchService {
                 } else if (expiredRows > 0) {
                     metrics.recordClientExpired();
                 }
-                return new StartResult(false, delivery.attempts());
+                return new StartResult(false, delivery.attempts(), delivery.leaseUntil());
             }
 
-            List<Integer> updatedAttempts = jdbcTemplate.query(
+            List<StartResult> updated = jdbcTemplate.query(
                     """
                     UPDATE reminder_deliveries
                     SET dispatch_started_at = ?,
                         attempts = attempts + 1,
                         first_attempted_at = COALESCE(first_attempted_at, ?),
                         attempted_at = ?,
+                        lease_until = ?,
                         updated_at = ?
                     WHERE id = ?
                       AND status = 'CLAIMED'
                       AND lease_token = ?
                       AND lease_until > ?
-                    RETURNING attempts
+                    RETURNING attempts, lease_until
                     """,
-                    (rs, rowNum) -> rs.getInt(1),
+                    (rs, rowNum) -> new StartResult(true, rs.getInt(1), rs.getTimestamp(2).toInstant()),
                     nowTs,
                     nowTs,
                     nowTs,
+                    extendedLeaseUntilTs,
                     nowTs,
                     delivery.id(),
                     delivery.leaseToken(),
                     nowTs);
-            if (updatedAttempts.isEmpty()) {
+            if (updated.isEmpty()) {
                 metrics.recordStaleWriteBlocked();
                 log.warn(
                         "event=dispatch_stale_write_blocked phase=start deliveryId={} subscriptionId={} hashPrefix={}",
                         delivery.id(),
                         delivery.subscriptionId(),
                         delivery.endpointHashPrefix());
-                return new StartResult(false, delivery.attempts());
+                return new StartResult(false, delivery.attempts(), delivery.leaseUntil());
             }
-            return new StartResult(true, updatedAttempts.get(0));
+            return updated.get(0);
         });
     }
 
@@ -386,6 +488,15 @@ public class ReminderDispatchService {
      * idempotently inside the remaining lease window (reducing U1 likelihood).
      */
     boolean finalizeDelivery(ClaimedDelivery delivery, int attempts, PushTransport.PushSendResult result) {
+        return finalizeDelivery(delivery, attempts, delivery.leaseUntil(), result);
+    }
+
+    boolean finalizeDelivery(
+            ClaimedDelivery delivery,
+            int attempts,
+            Instant leaseUntil,
+            PushTransport.PushSendResult result) {
+        Instant retryWindowEnd = leaseUntil != null ? leaseUntil : delivery.leaseUntil();
         if (result.outcome() == PushTransport.Outcome.ACCEPTED_2XX) {
             int maxRetries = Math.max(1, properties.getFinalizeMaxRetries());
             for (int i = 1; i <= maxRetries; i++) {
@@ -399,7 +510,7 @@ public class ReminderDispatchService {
                             delivery.id(),
                             delivery.subscriptionId(),
                             delivery.endpointHashPrefix());
-                    if (i == maxRetries || !Instant.now(clock).isBefore(delivery.leaseUntil())) {
+                    if (i == maxRetries || !Instant.now(clock).isBefore(retryWindowEnd)) {
                         throw ex;
                     }
                     sleepQuietly(properties.getFinalizeRetryDelay());
@@ -437,25 +548,9 @@ public class ReminderDispatchService {
                         recordStale("expired", delivery);
                         yield false;
                     }
-                    // R3: conditional deactivation so a stale 404/410 never clobbers a concurrent POST re-registration.
-                    jdbcTemplate.update(
-                            """
-                            UPDATE push_subscriptions
-                            SET active = FALSE,
-                                deactivation_reason = ?,
-                                deactivated_at = ?,
-                                next_due_at = NULL,
-                                next_due_local_date = NULL,
-                                updated_at = ?
-                            WHERE id = ?
-                              AND active = TRUE
-                              AND updated_at <= ?
-                            """,
-                            result.reasonCode(),
-                            nowTs,
-                            nowTs,
-                            delivery.subscriptionId(),
-                            delivery.claimedSubUpdatedAt());
+                    // R3: delegate conditional deactivation so a stale 404/410 never clobbers a concurrent POST re-registration.
+                    subscriptionService.deactivateAsExpiredIfUnchanged(
+                            delivery.subscriptionId(), result.reasonCode(), delivery.claimedSubUpdatedAt());
                     if ("EXPIRED_404".equals(result.reasonCode())) {
                         metrics.recordExpired404();
                     } else {
@@ -781,6 +876,6 @@ public class ReminderDispatchService {
             Instant leaseUntil) {
     }
 
-    record StartResult(boolean proceed, int attempts) {
+    record StartResult(boolean proceed, int attempts, Instant leaseUntil) {
     }
 }
