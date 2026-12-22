@@ -184,8 +184,8 @@ v1은 이름을 불러 주는 캐릭터가 고민별로 위로하는 비주얼 �
 | HTML/CSS/Vanilla JS ES Modules, FSM | 기존 화면·FSM 재사용, 프레임워크 전면 전환 없음 |
 | SVG·Canvas·Pointer Events | 캐릭터, 장면 연출, 덜어내기 인터랙션, 편지 이미지 |
 | Tone.js / Web Audio API | 환경음, 벽난로·호흡 사운드 |
-| IndexedDB(또는 LocalStorage) | 루틴 기록, 편지, 이름(선택), 설정. 서버 미전송 |
-| Service Worker + Web Push | 알림 수신. 알림 본문에 이름·고민을 넣지 않고, 이름은 서비스 워커가 기기 저장소에서 채운다 |
+| LocalStorage (`LocalStore`) | 루틴 기록, 편지·답장, 이름(선택), 설정, 알림 관리 메타(알림 켤 때만). 서버 미전송·IndexedDB 미사용 ([D-025](../DECISIONS.md)·[D-027](../DECISIONS.md)) |
+| Service Worker + Web Push | 알림 수신. 서버 페이로드에 이름·고민을 넣지 않고, 서비스 워커는 이름 없는 승인 고정 문구만 표시한다 ([D-027](../DECISIONS.md)) |
 | Spring Boot·Spring Data JPA | 알림 구독·예약 API, 예약 발송 작업 |
 | PostgreSQL·Flyway | 구독·발송 기록의 관계 제약과 마이그레이션 |
 | JUnit·PostgreSQL 통합 테스트·Playwright | 발송 중복 방지·시간대 경계, 루틴 흐름, 모바일/PC 회귀 |

@@ -29,6 +29,7 @@
 | 다음 날 답장 기록 | `gureum_v2_replies` | `replyRecord[]` (`v2-reply-record.1`, `unlockLocalDate`·`openedAtLocalDate`·`bodyText` 등 포함) | S07 편지 조합 시 연결 생성, 열람 시 `openedAtLocalDate` 갱신(멱등). **미열람 답장(`openedAtLocalDate === null`)은 만료·자동 정리하지 않음**(`LTR-10`) | S10 전체 삭제(확인 1회) |
 | 활동 요약 | `gureum_v2_activity` | `{ visitCount, doneCount, lastVisitLocalDate, nextSeq }` | 루틴 완료·`[해냈어]` 자기 보고 시 갱신. **완료율·연속 기록·미완료 횟수·공백 일수 필드는 두지 않음** | S10 전체 삭제(확인 1회) |
 | 기기 설정 | `gureum_v2_prefs` | `{ reducedMotion }` (`boolean`) | 사용자가 전역 바 모션 줄임 토글을 눌렀을 때. **`soundEnabled`는 자동 재생 제한(`COMMON-01`) 준수를 위해 저장·자동 복원하지 않고 매 방문 꺼짐으로 시작** | S10 전체 삭제(확인 1회) |
+| 알림 구독 관리 메타 *(조건부 7번째 키, [D-027](DECISIONS.md))* | `gureum_v2_notification` | `{ id, manageToken, remindTime, timeZone, active }` | 사용자가 `S10`에서 알림을 켤 때만 저장(일반 루틴·미사용 시 생성하지 않음). 이름·마음 데이터 미포함 | `S10` 알림 끄기(해지), `S10` 전체 삭제(확인 1회, best-effort 해지 포함) |
 
 규칙·설계 근거([D-025](DECISIONS.md)):
 
@@ -48,17 +49,13 @@
   - `/api/v1/**`는 명시적 출처 CORS(와일드카드 `*` 미사용, `allowCredentials: false`), IP 기반 고정 윈도우 요청 제한(단일 인스턴스 기준, 클라이언트 IP 로깅 금지)을 적용한다.
   - 로그에는 이벤트명·구독 UUID·`endpoint_hash` 앞 8자리·시각·시간대·상태 코드만 남긴다(QA11).
 - **클라이언트 `fetch` 예외(`V2-P3-02`):** `frontend/src` 안에서 `fetch`는 `frontend/src/features/pushClient.js` **단 한 모듈**에서만 허용하며, 사용자가 `S10`에서 명시적으로 알림 조회·등록·변경·해지를 요청할 때만 호출한다. 이름·고민·감정·편지·활동 기록은 요청에 포함하지 않는다(정적 보안 테스트로 강제).
-- **클라이언트 신규 저장 키 후보(`gureum_v2_notification`, `[사용자 확인 필요]`):** 사용자가 `S10`에서 알림을 켤 때만 `{ id, manageToken, remindTime, timeZone, active }`를 `LocalStore`에 저장하며, 일반 루틴 이용 시 생성하지 않는다. `S10` 전체 삭제(`clearAll()`) 시 함께 지워진다.
-- **요구사항 충돌 보고(`NTF-05` vs `D-025` IndexedDB 금지, `[사용자 결정 필요]`):**
-  - `PRD_V2 NTF-05`는 "이름은 서비스 워커가 기기 저장소에서 채움"이라고 적고 있으나, `D-025`는 "쿠키·`sessionStorage`·IndexedDB는 쓰지 않는다"고 확정했다.
-  - 브라우저는 `ServiceWorkerGlobalScope`에서 `localStorage` 접근을 허용하지 않는다.
-  - `V2-P3-02`는 **`D-025`(IndexedDB 미사용)를 우선 준수**하여 `frontend/sw.js`가 이름 없는 승인된 고정 문구 목록만 표시하고, 서버 페이로드에 `name`/`body`가 들어와도 무시하도록 구현했다.
-  - 선택안: ① **(A)** `D-025`에 서비스 워커 이름 표시 전용 1키 IndexedDB 예외를 승인(해지·삭제 시 함께 제거), ② **(B)** `NTF-05`를 이름 없는 고정 문구 기준으로 개정.
+- **클라이언트 조건부 저장 키(`gureum_v2_notification`, 확정 — 2026-12-22 [D-027](DECISIONS.md)):** 사용자가 `S10`에서 알림을 켤 때만 `{ id, manageToken, remindTime, timeZone, active }`를 `LocalStore`에 저장하며(일반 루틴 이용 시 미생성), `S10` 전체 삭제(`clearAll()`) 시 함께 제거한다.
+- **`NTF-05` vs `D-025` 충돌 해소(확정 — 2026-12-22 [D-027](DECISIONS.md)):** `D-025`(IndexedDB 미사용)를 유지하고 `PRD_V2 NTF-05`·`PLANNING_V2 §6`을 이름 없는 승인 고정 문구 기준으로 개정했다. `frontend/sw.js`는 서버 페이로드의 `name`/`body`를 무시하고 승인된 고정 문구 목록만 표시한다.
 - **`V2-P3-03` 발송 워커 보안·로깅 제약 (구현 전 설계, 세션 3B 적용 필수):**
   - **최소 페이로드 (`NTF-05`, R19):** 워커가 푸시 서비스에 전송하는 페이로드에는 승인된 `messageCode`만 포함하며 사용자 이름·고민·감정·편지·활동 기록은 절대 넣지 않는다.
   - **`reminder_deliveries` 데이터 경계:** `endpoint`·`p256dh`·`auth` 원문·암호문과 사용자 마음 데이터를 복제하지 않는다(`subscription_id` FK만 참조). `failure_reason`은 고정 사유 코드만 저장한다.
   - **HTTP 클라이언트 예외 원문 로깅 금지 (`QA11`, R19):** JDK `java.net.http.HttpClient` 예외(`IOException`, `HttpTimeoutException`, `ConnectException`)의 `getMessage()`에는 요청 대상 `endpoint` URL 원문이 포함될 수 있다. 워커는 예외 메시지와 스택 트레이스 원문을 로그·DB에 그대로 남기지 않고 고정 오류 코드(`CONNECT_ERROR`, `READ_TIMEOUT` 등)와 `endpoint_hash` 앞 8자리(`endpointHashPrefix`)·`deliveryId`·`subscriptionId`·`httpStatus`만 기록한다.
-  - **불명확 구간 처리 결정 대기 (`[사용자 결정 필요]`):** 외부 푸시 수락 후 응답·DB 기록 유실 구간(U1·U2)의 정책 선택(결정안 A: 비재시도 `FAILED` 격리 vs 결정안 B: 제한 재시도 + 별도 계측)은 [ARCHITECTURE "외부 푸시 수락 불명확 구간 분석"](ARCHITECTURE.md#6-외부-푸시-수락-불명확-구간-분석-및-사용자-결정-필요-항목-사용자-결정-필요)에 기록했다.
+  - **불명확 구간 처리 정책 확정 ([D-027](DECISIONS.md), 2026-12-22):** 외부 푸시 수락 후 응답·DB 기록 유실 구간(U1·U2)은 **결정안 A(송출 직전 `dispatch_started_at` 커밋 + 비재시도 `FAILED`/`OUTCOME_AMBIGUOUS_NO_RETRY` 격리 + 별도 계측)**로 확정했다([ARCHITECTURE §6](ARCHITECTURE.md#6-외부-푸시-수락-불명확-구간-분석-및-확정-정책-d-027-2026-12-22-사용자-승인)).
 
 #### 정책 대비 구현 검증 (V2-P1-05 2026-12-18, V2-P2-04·R32 1차 수정 2026-12-21 갱신)
 

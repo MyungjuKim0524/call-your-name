@@ -150,7 +150,7 @@ CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대�
 
 ## 10. V2 백엔드·Compose 로컬 실행 (V2-P3-01)
 
-> 기준: Spring Boot `4.2.0`(주요 버전 사용자 승인 대기 — [DECISIONS](DECISIONS.md#v2-p3-01-백엔드-주요-버전-선택-사용자-승인-대기)), Java `21` LTS(`eclipse-temurin:21-jdk-noble` → `21-jre-noble`), Gradle Wrapper `9.9.4`(SHA-256 검증 고정), PostgreSQL `17.6-alpine`, Flyway.
+> 기준: Spring Boot `4.2.0`(2026-12-22 공식 확정 — [DECISIONS D-027](DECISIONS.md#v2-p3-01-백엔드-주요-버전-선택-확정--2026-12-22-d-027)), Java `21` LTS(`eclipse-temurin:21-jdk-noble` → `21-jre-noble`), Gradle Wrapper `9.9.4`(SHA-256 검증 고정), PostgreSQL `17.6-alpine`, Flyway.
 
 ### 10.1 실행·테스트·빌드 명령
 

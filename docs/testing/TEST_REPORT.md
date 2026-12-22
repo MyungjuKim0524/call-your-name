@@ -27,7 +27,7 @@
 | 2026-12-21 | PR #28 머지 후 CI·운영 배포·v1 불변·iOS Safari 실기기 확인 | **PASS** | 머지 `ca1516b`. PR·main push CI(`50672911127`) `secret-scan`·`frontend-tests` SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 6/6 일치, v1 응답 SHA-256 일치, iOS Safari 실기기(효과음·플레이·`S09` `tel:` 발신 창) 사용자 확인 완료. 아래 절 참조 |
 | 2026-12-21 | V2-P3-01 Spring Boot·Gradle·Compose·멀티 스테이지 빌드 (L3) | **로컬 검증 PASS** (R32·CI 실행·주요 버전 승인 대기 → `IN_PROGRESS`) | 기준 `bb851b2`. JUnit 2/2, `.dockerignore` 합성 제외(`70.87kB`), 멀티 스테이지 `503,365,358B` vs JDK 비교 `1,369,790,559B` (**-63.25%**), 무캐시·캐시 각 3회 측정, `api`·`worker` 동일 이미지·비루트 `10001`·named volume·Flyway V1·DB 재시작/재생성 영속성 PASS. 아래 절 참조 |
 | 2026-12-22 | V2-P3-02 알림 구독 API·서비스 워커·설정 화면(S10) (L3) | **로컬 검증 PASS** (R32·실기기·CI·정책 결정 대기 → `IN_PROGRESS`) | 기준 `4c629ca`. JUnit+PG17.6 **18/18**(스킵 0, `PushSubscriptionPostgresIT` 3/3 포함), 라이브 HTTP 스모크(`200/201/204/400/401/403/409/429`·CORS·로그 미노출), `node --test` **57/57**, QA21 **745건**(A0·B0, `E01·E02`만), Playwright E2E **124/124**(재시도 0). 아래 절 참조 |
-| 2026-12-22 | V2-P3-03 발송 엔진 구현 전 설계 검토 (세션 3A, L3) | **설계 문서 완료 · 컨테이너/통합 검증 `NOT RUN`** (`IN_PROGRESS`, 세션 3B 구현·R32 대기) | 기준 `caf1f71`(`bb851b2` 이후 `V2-P3-01`·`02`). `docker version` Server 미연결 → 컨테이너 검증 `NOT RUN`. 실제 VHDX `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`(`10,459,545,600 B`). 상태 전이·경합·`V3` ERD·검증 표·**외부 푸시 수락 불명확 구간(U1·U2) 대안 및 사용자 결정 항목** 정리. 아래 절 참조 |
+| 2026-12-22 | V2-P3-03 발송 엔진 구현 전 설계 검토 (세션 3A, L3) | **설계 문서·[D-027](../DECISIONS.md) 정책 확정 완료 · 컨테이너/통합 검증 `NOT RUN`** (`IN_PROGRESS`, 세션 3B 구현·R32 대기) | 기준 `caf1f71`(`bb851b2` 이후 `V2-P3-01`·`02`). `docker version` Server 미연결 → 컨테이너 검증 `NOT RUN`. 실제 VHDX `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`(`10,459,545,600 B`, `D-027`로 D-017 충족 확정). 상태 전이·경합·`V3` ERD·검증 표 및 **외부 푸시 수락 불명확 구간(U1·U2) 결정안 A 확정(`D-027`)** 완료. 아래 절 참조 |
 
 ## V2-P3-03 구현 전 설계 검토 (세션 3A, L3 설계 단계, 2026-12-22)
 
@@ -47,10 +47,9 @@
 
 ### 설계 대조에서 식별한 핵심 쟁점 및 세션 3B 인계 주의사항
 
-1. **외부 푸시 수락 불명확 구간(`U1`·`U2`) 사용자 결정 필요 (`[사용자 결정 필요]`):**
-   - `U1`(푸시 `201` 수락 후 DB `SENT` 커밋 전 크래시) 및 `U2`(HTTP 송출 후 응답 읽기 타임아웃/소켓 리셋)에서는 외부 수락 여부를 확정할 수 없다.
-   - 일방적 `SENT` 처리(기각안 C)는 조용한 누락과 계측 왜곡을 유발하므로 기각했다.
-   - **결정안 A(At-Most-Once, 엄격 중복 0 우선, `FAILED`/`OUTCOME_AMBIGUOUS_NO_RETRY` 격리)** vs **결정안 B(At-Least-Once, 도달·복구 우선, 제한 재시도 + `Topic`/`sw.js tag` 완화 + 불명확 중복 별도 계측)** 각각의 누락·중복 위험과 `NTF-03`·`NTF-09`·`QA16`·`QA17` 충돌을 [ARCHITECTURE §6](../ARCHITECTURE.md#6-외부-푸시-수락-불명확-구간-분석-및-사용자-결정-필요-항목-사용자-결정-필요)에 정리했다.
+1. **외부 푸시 수락 불명확 구간(`U1`·`U2`) 및 Phase 3 미결정 5건 일괄 확정 ([D-027](../DECISIONS.md), 2026-12-22 사용자 승인):**
+   - `U1`(푸시 `201` 수락 후 DB `SENT` 커밋 전 프로세스 종료) 및 `U2`(HTTP 송출 후 응답 읽기 타임아웃·소켓 리셋)는 **결정안 A(At-Most-Once, 송출 직전 `dispatch_started_at` 커밋 + 비재시도 `FAILED`/`OUTCOME_AMBIGUOUS_NO_RETRY` 격리 + `ambiguous_count` 별도 계측)**로 확정했다(일방적 `SENT` 기각, `PRD_V2 NTF-09`·`QA17` 반영, [ARCHITECTURE §6](../ARCHITECTURE.md#6-외부-푸시-수락-불명확-구간-분석-및-확정-정책-d-027-2026-12-22-사용자-승인)).
+   - 동시에 `D-025` 유지·`NTF-05` 이름 없는 고정 문구 개정, `gureum_v2_notification` 7번째 조건부 키 승인, `V2-P3-01` 백엔드 주요 버전 확정, D-017 Docker VHDX 현재 D NTFS 경로 충족 확정을 `D-027`로 마감했다.
 2. **구독 API ↔ 워커 경합 보강(`V2-P3-02` 코드 대조 결과):**
    - `PushSubscriptionService.deactivateAsExpired(id, reason)`는 현재 `updated_at` 조건 없이 비활성화한다. 세션 3B에서 워커의 `404`/`410` 만료 처리가 동시 `POST` 재등록을 덮어쓰지 않도록 `updated_at <= claimedSubUpdatedAt` 조건부 만료 가드를 추가해야 한다([ARCHITECTURE §5 R3](../ARCHITECTURE.md#5-해지만료변경-경합-처리-ntf-04-ntf-10)).
    - `DELETE /api/v1/reminders/{id}`는 구독 비활성화와 동일 트랜잭션에서 `reminder_deliveries`의 `PENDING` 행을 즉시 `EXPIRED`(`UNSUBSCRIBED`)로 전환해야 한다(R1).

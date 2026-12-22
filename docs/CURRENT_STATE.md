@@ -1,6 +1,6 @@
 # 현재 상태
 
-> 마지막 갱신: 2026-12-22 (V2-P3-03 구현 전 설계 완료·세션 3B 인계, R32·정책 결정 대기)
+> 마지막 갱신: 2026-12-22 (V2-P3-03 구현 전 설계 및 D-027 Phase 3 정책 일괄 확정 · 세션 3B 인계)
 
 ## 대상 버전·Phase
 
@@ -14,7 +14,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**. Phase 3 `V2-P3-01`·`V2-P3-02` 구현·로컬 검증 완료, **`V2-P3-03` 구현 전 설계(세션 3A) 완료·세션 3B 인계**(`IN_PROGRESS`, **R32 독립 검수·주요 버전 승인·CI 실행·NTF-05/D-025 및 U1·U2 불명확 구간 정책 결정 대기**). 다음: `V2-P3-03` 세션 3B 구현·검증 또는 `V2-P3-01~02` R32 | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [V2-P3-03 설계](ARCHITECTURE.md#v2-p3-03-정시-발송-엔진-구현-전-설계-세션-3a-구현-인계-세션-3b) · [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-03-구현-전-설계-검토-세션-3a-l3-설계-단계-2026-12-22) |
+| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**. Phase 3 `V2-P3-01`·`V2-P3-02` 구현·로컬 검증 완료, **`V2-P3-03` 구현 전 설계(세션 3A) 및 [D-027](DECISIONS.md) 정책 일괄 확정 완료·세션 3B 인계**(`IN_PROGRESS`, **세션 3B 구현/PG 통합·CI 실행·R32 독립 검수 대기**). 다음: `V2-P3-03` 세션 3B 구현·검증 또는 `V2-P3-01~02` R32 | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [D-027](DECISIONS.md) · [V2-P3-03 설계](ARCHITECTURE.md#v2-p3-03-정시-발송-엔진-구현-전-설계-세션-3a-구현-인계-세션-3b) · [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-03-구현-전-설계-검토-세션-3a-l3-설계-단계-2026-12-22) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
@@ -85,8 +85,10 @@ Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 
 
 ## 미해결 위험
 
-- **Phase 3 잔여 `NOT RUN` · 미결정 사항 (2026-12-22):** `V2-P3-01`·`V2-P3-02` GitHub Actions `backend-docker` 실제 러너 실행, 주요 버전 선택 사용자 승인([DECISIONS](DECISIONS.md#v2-p3-01-백엔드-주요-버전-선택-사용자-승인-대기)), **R32 독립 검수**, **`NTF-05`(SW 이름 표시) vs `D-025`(IndexedDB 금지) 충돌 결정**, **`gureum_v2_notification` 저장 키 확인**([SECURITY](SECURITY.md)), **`V2-P3-03` 외부 푸시 수락 불명확 구간(U1·U2) 처리 정책 결정**(결정안 A 비재시도 `FAILED` 격리 vs 결정안 B 제한 재시도 + 별도 계측, [ARCHITECTURE](ARCHITECTURE.md#6-외부-푸시-수락-불명확-구간-분석-및-사용자-결정-필요-항목-사용자-결정-필요)). `V2-P3-03` 제품 구현·PostgreSQL 통합·인덱스/부하 비교(세션 3B) 및 `V2-P3-04`(외부 파일럿·Web Push 실기기) 미착수(`NOT RUN`). 공개 운영 채택은 파일럿 결과와 별도 배포 승인에 따른다. [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-03-구현-전-설계-검토-세션-3a-l3-설계-단계-2026-12-22)
-- **D-017 Docker VHDX 경로 차이 및 환경 점검(2026-12-22 재확인):** 실제 경로 `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`(`10,459,545,600 B`, 계획 표 `D:\dev\docker`와 다름). 세션 3A 시점 `docker version`은 Client `29.10.2` 확인, **Docker Engine Server 미연결**(`dockerDesktopLinuxEngine` 파이프 미응답 → 컨테이너 검증 `NOT RUN`). 개발 PC 호스트 PID `6372`가 `5432` 점유 중(로컬 Compose 검증 시 `POSTGRES_PORT=15432`·`BACKEND_PORT=18080` 사용). `C:\Users\kpsone\.gradle` 미생성(`NONE`), 기존 `C:\Users\kpsone\.m2`(1항목)·`C:\Users\kpsone\AppData\Local\ms-playwright`(5항목) 존재, `FNM_DIR=C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정(영구 설정 변경 없음).
+- **Phase 3 잔여 `NOT RUN` (2026-12-22, 정책 결정 5건은 [D-027](DECISIONS.md) 해소 완료):**
+  - *(해소 2026-12-22, [D-027](DECISIONS.md) 사용자 승인: ① `U1`·`U2` 불명확 구간=결정안 A 비재시도 `FAILED` 격리·계측 및 `NTF-09`/`QA17` 해석, ② `D-025` 유지·`NTF-05` 이름 없는 고정 문구 개정, ③ `gureum_v2_notification` 7번째 조건부 키 승인, ④ `V2-P3-01` 백엔드 주요 버전 확정, ⑤ D-017 Docker VHDX 현재 D NTFS 경로 충족 확정)*
+  - **잔여 `NOT RUN`:** `V2-P3-01`·`V2-P3-02` GitHub Actions `backend-docker` 실제 러너 실행, **L3 R32 독립 검수**(`V2-P3-01`·`02`·`03`), `V2-P3-03` 제품 구현·PostgreSQL 17.6 통합·`EXPLAIN ANALYZE`·부하 비교(세션 3B), `V2-P3-04`(외부 파일럿·Web Push 실기기). 공개 운영 채택은 파일럿 결과와 별도 배포 승인에 따른다. [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-03-구현-전-설계-검토-세션-3a-l3-설계-단계-2026-12-22)
+- **로컬 실행 환경 참고(2026-12-22 재확인):** Docker VHDX 경로(`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`, `10,459,545,600 B`)는 [D-027](DECISIONS.md)으로 D-017 충족 확정. 단, 세션 3A 시점 `docker version`은 Client `29.10.2` 확인·**Docker Engine Server 미연결**(컨테이너 검증 `NOT RUN`, 세션 3B 전 Docker Desktop 기동 필요). 개발 PC 호스트 PID `6372`가 `5432` 점유 중(로컬 Compose 검증 시 `POSTGRES_PORT=15432`·`BACKEND_PORT=18080` 사용). `C:\Users\kpsone\.gradle` 미생성(`NONE`), 기존 `C:\Users\kpsone\.m2`(1항목)·`C:\Users\kpsone\AppData\Local\ms-playwright`(5항목) 잔존, `FNM_DIR=C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정(`V2-P1-08` 잔여, 영구 설정 변경 없음).
 
 - **Phase 2 머지 후 잔여 `NOT RUN` (2026-12-21, [TEST_REPORT](testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass)):**
   - *(해소 2026-12-21: PR·`main` push CI SUCCESS, 운영 배포 V2 6/6·v1 불변, `S09` `tel:` 발신 창·효과음·플레이 iOS Safari 실기기 확인, 수동 확인·`S07 2/2` 육안 확인)*

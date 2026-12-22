@@ -82,7 +82,7 @@
 | 경로 | 책임 |
 | --- | --- |
 | `frontend/index.html` | V2 진입점. 전역 바(소리·모션 감소·도움받을 곳 `#safety-guide-btn`), `#app-root` 마운트 영역, 서비스 성격 안내 문구, 캐릭터 공용 defs(`#crayonBrush`·`#blushPink`·`#blushPeach`, `SHARED_SVG_DEFS`와 같아야 하며 테스트가 검사) |
-| `frontend/sw.js` | 서비스 워커 (`V2-P3-02`): `push`·`notificationclick`·`pushsubscriptionchange` 처리. 승인된 고정 문구 목록만 표시하고 서버 `name`/`body` 필드는 무시(D-025 IndexedDB 미사용 준수, NTF-05 충돌 결정 대기). 클릭 시 같은 출처 `./`만 열음 |
+| `frontend/sw.js` | 서비스 워커 (`V2-P3-02`, [D-027](DECISIONS.md)): `push`·`notificationclick`·`pushsubscriptionchange` 처리. `D-025`(IndexedDB 미사용)·`D-027`(`NTF-05` 개정)에 따라 이름 없는 승인 고정 문구 목록만 표시하고 서버 `name`/`body` 필드는 무시. 클릭 시 같은 출처 `./`만 열음 |
 | `frontend/assets/styles.css` | 크림·베이지·브라운 팔레트 스타일, 모바일·PC 반응형, `prefers-reduced-motion` 및 수동 모션 감소 지원 |
 | `frontend/src/main.js` | 앱 부트스트랩(`bootstrapApp`), 첫 방문 판정(S01/S02 분기), 루틴(S03~S07)·우편함(S08)·도움받을 곳(S09)·전역 컨트롤(소리·모션)과 `NavigationController` 초기화. `V2-P0-15` 승인 6종(`D-025`)은 `LocalStore`에 영속화하고 `soundEnabled`는 미저장 |
 | `frontend/src/core/lifecycle.js` | `ResourceScope`: 화면 단위 `setTimeout`·`setInterval`·`requestAnimationFrame`·`EventTarget` 리스너·커스텀 disposer 추적 및 일괄 해제(RTN-05), 활성 리소스 계측(`getActiveCounts`) |
@@ -260,7 +260,7 @@
 | `PENDING` | 워커 선점(Claim) | `next_attempt_at <= now` AND `s.active=TRUE` AND 미만료 | `CLAIMED` | `FOR UPDATE SKIP LOCKED` → `status='CLAIMED', claimed_by=:w, lease_token=:tok, lease_until=now+leaseDur, dispatch_started_at=NULL` | 커밋 후 HTTP 준비 |
 | `PENDING` | 사용자 해지(`DELETE`) | `DELETE` API TX 내부 | `EXPIRED` | 구독 `UNSUBSCRIBED`와 동일 TX에서 `PENDING` 행 일괄 `EXPIRED`(`UNSUBSCRIBED`, `completed_at=now`) | 즉시 중단(`NTF-04`) |
 | `PENDING` | 선점 시 구독 비활성/만료 확인 | `s.active=FALSE` OR `s.expiration_time <= now` | `EXPIRED` | `status='EXPIRED', failure_reason=COALESCE(s.deactivation_reason,'CLIENT_EXPIRED'), completed_at=now` | HTTP 0회 |
-| `CLAIMED` (`dispatch_started_at IS NULL`) | HTTP 송출 직전 마킹 *(결정안 A 필수, B 선택)* | `lease_token=:tok` AND `now < lease_until` | `CLAIMED` (`dispatch_started_at=now`) | 짧은 TX: `dispatch_started_at=now, attempts=attempts+1, first_attempted_at=COALESCE(first_attempted_at, now), attempted_at=now` | 직후 HTTP `POST` 송출 |
+| `CLAIMED` (`dispatch_started_at IS NULL`) | HTTP 송출 직전 마킹 **([D-027](DECISIONS.md) 필수 적용)** | `lease_token=:tok` AND `now < lease_until` | `CLAIMED` (`dispatch_started_at=now`) | 짧은 TX: `dispatch_started_at=now, attempts=attempts+1, first_attempted_at=COALESCE(first_attempted_at, now), attempted_at=now` | 직후 HTTP `POST` 송출 |
 | `CLAIMED` | 푸시 `2xx` (`200/201/202`) | `status='CLAIMED' AND lease_token=:tok` | `SENT` | `status='SENT', last_http_status=:code, completed_at=now, lease_until=NULL, lease_token=NULL` (일시 DB 오류 시 남은 임대 내 2~3회 멱등 재시도) | 완료 (비활성 구독 재활성화 금지) |
 | `CLAIMED` | `429` · 일시 `5xx` · **연결 전 실패**(DNS/연결 거부/연결 타임아웃) | `lease_token=:tok` AND `s.active=TRUE` AND `attempts < maxAttempts` AND `nextRetryAt <= retryDeadline` | `PENDING` | `status='PENDING', next_attempt_at=:nextRetryAt, lease_until=NULL, lease_token=NULL, dispatch_started_at=NULL, last_http_status=:code, failure_reason=:reason` | 백오프 대기 후 재시도 (`429`는 `Retry-After` 존중·상한 적용) |
 | `CLAIMED` | 위 일시 오류 + 한도/마감 초과 | `lease_token=:tok` AND (`attempts >= maxAttempts` OR `nextRetryAt > retryDeadline`) | `FAILED` | `status='FAILED', lease_until=NULL, lease_token=NULL, last_http_status=:code, failure_reason='RETRY_EXHAUSTED', completed_at=now` | 종료 (`NTF-10`) |
@@ -268,7 +268,7 @@
 | `CLAIMED` | 푸시 `404` 또는 `410` | `lease_token=:tok` | `EXPIRED` | 동일 TX에서 delivery `EXPIRED`(`EXPIRED_404`/`EXPIRED_410`) + 조건부 구독 만료(`active=TRUE AND updated_at <= :claimedSubUpdatedAt`) | 구독 비활성화 + 재시도 중단 |
 | `CLAIMED` | 영구 `4xx` (`400/401/403/413`) | `lease_token=:tok` | `FAILED` | `status='FAILED', lease_until=NULL, lease_token=NULL, last_http_status=:code, failure_reason='PERMANENT_HTTP_4XX', completed_at=now` | 구독 유지, 재시도 중단 |
 | `CLAIMED` (`dispatch_started_at IS NULL`) | 임대 만료(송출 전 크래시) | `lease_until <= now` AND `dispatch_started_at IS NULL` | `CLAIMED` (재선점) 또는 `EXPIRED`(비활성) | 새 `workerId`·`lease_token`·`lease_until` 발급 (`attempts` 미증가) | **중복 0·누락 0** 재처리 |
-| `CLAIMED` (`dispatch_started_at IS NOT NULL`) | **불명확 구간 U1(임대 만료) / U2(읽기 타임아웃·연결 끊김)** | `lease_until <= now` (U1) 또는 `ReadTimeout/EOF` (U2) | **[사용자 결정 필요]** A: `FAILED`(`OUTCOME_AMBIGUOUS_NO_RETRY`) / B: `PENDING`(한도 내 재시도) | 펜싱 검증 후 승인된 정책에 따라 전이. **일방적 `SENT` 기록 금지** | 아래 §6 분석 참조 |
+| `CLAIMED` (`dispatch_started_at IS NOT NULL`) | **불명확 구간 U1(임대 만료) / U2(읽기 타임아웃·연결 끊김)** | `lease_until <= now` (U1) 또는 `ReadTimeout/EOF` (U2) | **`FAILED`** (`OUTCOME_AMBIGUOUS_NO_RETRY`, [D-027](DECISIONS.md) 확정) | 펜싱 검증 후 `status='FAILED', failure_reason='OUTCOME_AMBIGUOUS_NO_RETRY', completed_at=now, lease_until=NULL, lease_token=NULL` (`ambiguous_count` 별도 집계). **일방적 `SENT` 기록·재시도 금지** | 외부 중복 수락 0건 보장 (아래 §6 참조) |
 | `CLAIMED` | 지연된 구 워커의 뒤늦은 갱신 | `lease_token != :tok` | `(변경 없음)` | `UPDATE ... WHERE id=:id AND status='CLAIMED' AND lease_token=:tok` → `0 rows` | stale write 차단, 경고 로그 |
 | `SENT` / `FAILED` / `EXPIRED` | 모든 이벤트 | 종단 상태 | `(불변)` | 전이 없음 | 재처리 불가 |
 
@@ -300,7 +300,7 @@
 | **R4. `PATCH` (시각/시간대 변경) vs 당일 이미 생성된 발송 건** | 당일 `SENT`/`CLAIMED`/`PENDING` 존재 중 시각 변경 | `PATCH` 시 당일 `local_date`에 `reminder_deliveries` 행 존재 여부를 확인해 있으면 `next_due_at`을 `local_date + 1일`로 설정(없으면 `S(d) >= now`인 가장 이른 슬롯) | 당일 중복 발송 0건(`NTF-03`), 다음 날부터 변경 시각 반영 |
 | **R5. 다중 워커/Cron 동시 Enqueue** | 복수 워커가 같은 분에 `push_subscriptions` 조회 | `push_subscriptions` 조회에 `FOR UPDATE SKIP LOCKED` + `reminder_deliveries` `ON CONFLICT (subscription_id, kind, local_date) DO NOTHING` 이중 방어 | 행 잠금 경합 최소화 + DB 유일성 절대 보장 |
 
-#### 6. 외부 푸시 수락 불명확 구간 분석 및 사용자 결정 필요 항목 (`[사용자 결정 필요]`)
+#### 6. 외부 푸시 수락 불명확 구간 분석 및 확정 정책 ([D-027](DECISIONS.md), 2026-12-22 사용자 승인)
 
 > 배경: [TEST_PLAN V2-P0-26](testing/TEST_PLAN.md#발송-엔진-비교-v2-p0-26)은 *"로컬 발송 상태의 유일성, 외부 요청 횟수, 푸시 서비스 수락 횟수를 따로 센다. 응답 유실로 외부 수락 여부를 결정할 수 없는 구간은 재시도와 중복 위험을 설계 검수에 올리고 실제 관측 결과로 판정한다. DB 제약만으로 외부 중복 수신 방지를 판정하지 않는다."*고 명시한다.
 
@@ -328,10 +328,10 @@ Web Push(RFC 8030)는 PostgreSQL과 외부 푸시 서비스(FCM/APNs/Mozilla aut
 | **결정안 A: At-Most-Once (엄격 중복 0 우선, `FAILED` 격리·비재시도)** | HTTP 송출 직전 `dispatch_started_at`을 짧은 TX로 커밋. U1(임대 만료 시 `dispatch_started_at IS NOT NULL`) 또는 U2(읽기 타임아웃/EOF) 시 재시도하지 않고 `FAILED`(`OUTCOME_AMBIGUOUS_NO_RETRY`)로 격리 + `ambiguous_count` 별도 집계 | **존재 (> 0)** — `dispatch_started_at` 커밋 직후 TCP 도달 전 크래시 또는 요청 패킷 유실 시 당일 1회 누락 | **0 (엄격 보장)** — 외부 푸시 수락 횟수 항상 `<= 1` | `NTF-03`·`NTF-09`·`NFR-06`·`QA16`의 "외부 수락 기준 중복 0건"을 엄격 충족. **충돌:** `NTF-09`의 "처리 도중 강제 종료 시 재처리"는 송출 전 크래시만 자동 재처리(송출 중/후 크래시는 `FAILED` 격리)로, `QA17`의 "타임아웃"은 연결 타임아웃=재시도 / 읽기 타임아웃=비재시도 격리로 해석 명시 필요. 건당 DB 쓰기 1회 추가 |
 | **결정안 B: At-Least-Once (도달·복구 우선, 제한 재시도 + `Topic`/SW `tag` 완화)** | U1(임대 만료) 및 U2(읽기 타임아웃/EOF) 모두 `maxAttempts` 내 재시도. RFC 8030 `Topic`(`d-<local_date>`) + `sw.js` `tag`/`renotify: false` 병행, `external_accepted_count`와 `ambiguous_retry_count` 별도 계측 | **매우 낮음 (~0)** — 한도 내 재시도로 미도달 복구 | **존재 (> 0)** — 푸시 서버가 이미 `201` 수락한 U1·U2에서는 외부 수락 횟수 2회 발생 가능 | `NTF-09`(강제 종료 후 재처리)·`QA17`(읽기 타임아웃 포함 재시도) 기대에 부합, 추가 DB 쓰기 0. **충돌:** `NTF-03`·`NTF-09`·`NFR-06`·`QA16`의 "중복 0건"을 **"DB 행 1건 + 명확 구간(동시 잠금·송출 전 크래시·429/5xx 재시도) 외부 중복 0건, 불명확 구간(U1·U2)은 별도 계측·수용"**으로 해석 명시 필요 |
 
-- **권장안 및 사용자 결정 요청 (`[사용자 결정 필요]`):**
-  - 서비스 성격("하루 끝 1회 부드러운 알림, 중복 알림이 오면 부담감 유발 가능" vs "가끔 1건 누락보다 워커 복구·도달 우선")과 `PRD_V2` 해석에 직결되므로 에이전트가 임의로 확정하지 않고 사용자 결정을 요청한다.
-  - **추천(세션 3A 의견):** 포트폴리오/기술 검증의 투명성과 `NTF-03`/`NTF-09`의 "중복 발송 0건" 문구를 외부 수락 기준으로까지 지키려면 **결정안 A(송출 직전 `dispatch_started_at` 기록 + U1·U2 비재시도 `FAILED` 격리)**가 명쾌하고, 반대로 일시적 네트워크 읽기 타임아웃 복구율과 단순성(DB 쓰기 1회 절감)을 우선한다면 **결정안 B(재시도 + `Topic`/`tag` 완화 + 불명확 구간 중복 별도 계측)**가 실용적이다.
-  - **세션 3B 구현 방어:** 어느 안이 선택되든 `AmbiguousOutcomePolicy` (`FAIL_NO_RETRY` vs `RETRY_BOUNDED`)를 명시적 설정/전략으로 분리해 두면, 공통 엔진(구간 분리·펜싱·임대·백오프·계측)을 그대로 구현하면서 두 시나리오 모두 가짜 푸시 서버 결함 주입으로 관측·비교할 수 있다. 단, 기본 운영 정책은 사용자 결정 전까지 확정으로 표기하지 않는다.
+- **확정 정책 (2026-12-22, 사용자 승인, [D-027](DECISIONS.md)):**
+  - **결정안 A (At-Most-Once, 엄격 중복 0 우선)를 기본 정책으로 확정**한다. HTTP 송출 직전 `dispatch_started_at` 커밋(건당 DB 쓰기 1회 추가)을 필수로 적용하고, `U1`(임대 만료 시 `dispatch_started_at IS NOT NULL`)과 `U2`(송출 후 응답 읽기 타임아웃·소켓 리셋)는 재시도하지 않고 `FAILED`(`OUTCOME_AMBIGUOUS_NO_RETRY`)로 격리하며 `ambiguous_count`를 별도 집계한다.
+  - 송출 전 크래시(`dispatch_started_at IS NULL`)·연결 전 실패(DNS/거부/연결 타임아웃)·`429`/`5xx` 명시 거절은 기존대로 안전하게 재처리/재시도한다.
+  - `PRD_V2` `NTF-09`·`QA17` 해석도 이에 맞춰 갱신했다. 세션 3B에서는 결정안 A를 기본 구현하되, 가짜 푸시 서버 결함 주입(`P3-AMB-U1`, `P3-AMB-U2`)으로 로컬 상태·외부 요청·푸시 수락·누락·중복 카운터를 모두 분리 계측해 검증한다.
 
 ### V2-P0-19 Web Push 지원 범위
 
