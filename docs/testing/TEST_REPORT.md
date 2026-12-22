@@ -28,6 +28,81 @@
 | 2026-12-21 | V2-P3-01 Spring Boot·Gradle·Compose·멀티 스테이지 빌드 (L3) | **로컬 검증 PASS** (R32·CI 실행·주요 버전 승인 대기 → `IN_PROGRESS`) | 기준 `bb851b2`. JUnit 2/2, `.dockerignore` 합성 제외(`70.87kB`), 멀티 스테이지 `503,365,358B` vs JDK 비교 `1,369,790,559B` (**-63.25%**), 무캐시·캐시 각 3회 측정, `api`·`worker` 동일 이미지·비루트 `10001`·named volume·Flyway V1·DB 재시작/재생성 영속성 PASS. 아래 절 참조 |
 | 2026-12-22 | V2-P3-02 알림 구독 API·서비스 워커·설정 화면(S10) (L3) | **로컬 검증 PASS** (R32·실기기·CI·정책 결정 대기 → `IN_PROGRESS`) | 기준 `4c629ca`. JUnit+PG17.6 **18/18**(스킵 0, `PushSubscriptionPostgresIT` 3/3 포함), 라이브 HTTP 스모크(`200/201/204/400/401/403/409/429`·CORS·로그 미노출), `node --test` **57/57**, QA21 **745건**(A0·B0, `E01·E02`만), Playwright E2E **124/124**(재시도 0). 아래 절 참조 |
 | 2026-12-22 | V2-P3-03 발송 엔진 구현 전 설계 검토 (세션 3A, L3) | **설계 문서·[D-027](../DECISIONS.md) 정책 확정 완료 · 컨테이너/통합 검증 `NOT RUN`** (`IN_PROGRESS`, 세션 3B 구현·R32 대기) | 기준 `caf1f71`(`bb851b2` 이후 `V2-P3-01`·`02`). `docker version` Server 미연결 → 컨테이너 검증 `NOT RUN`. 실제 VHDX `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`(`10,459,545,600 B`, `D-027`로 D-017 충족 확정). 상태 전이·경합·`V3` ERD·검증 표 및 **외부 푸시 수락 불명확 구간(U1·U2) 결정안 A 확정(`D-027`)** 완료. 아래 절 참조 |
+| 2026-12-22 | V2-P3-03 정시 발송 엔진 구현 및 QA10·11·16~18 검증 (세션 3B, L3) | **로컬 검증 PASS · R32 독립 검수 대기 (`IN_PROGRESS`)** | 기준 `7e292cf`(`feat/v2-phase3`). 단위·PG17.6 **35/35 PASS**(skip 1 벤치마크), 클린 3× `QA18` 벤치마크(21/21 런, 누락·중복·모호 0), `EXPLAIN ANALYZE`(10k `enqueue_due` `0.123ms` vs `3.488ms`, **28.4×**), Compose `--scale worker=2`·`docker kill` 복구·로그 미노출 PASS, 이미지 `503,528,609 B`(`+92,292 B`). L3 R32 독립 검수 전 `DONE` 미선언. 아래 절 참조 |
+
+## V2-P3-03 구현 및 QA10·11·16~18 검증 (세션 3B, L3, 2026-12-22)
+
+- **상태:** 구현·로컬 실물 PostgreSQL 17.6·부하 비교·Compose 다중 워커 스모크 **PASS** (**`IN_PROGRESS`**, L3 작업이므로 분리 세션 R32 독립 검수 전 `DONE` 미선언).
+- **기준 커밋 / 워크트리:** `7e292cf` (`feat/v2-phase3`, `D:\dev\wt\call-your-name-phase3`, Phase 3 계획 기준 `bb851b2`).
+- **실행 환경 / D-017 실측:** Windows 11, 12th Gen Intel Core i5-1240P (12C/16T) / RAM 15.69 GB, Docker Desktop `4.103.0` / Engine `29.10.2` (`desktop-linux`, `linux/amd64`), Java `21.0.13.1` (`eclipse-temurin:21-jdk-noble`), Gradle `9.9.4`, PostgreSQL `17.6-alpine`. 실제 VHDX **`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`** (`10,459,545,600 B`, `D-027`로 D-017 충족 확정). `C:\Users\kpsone\.gradle` 미생성(`False`), 빌드 캐시는 Docker named volume `gureum_p3_03_gradle` 사용 후 삭제. 호스트 `5432`는 PID `6372` 점유 중 → Compose `POSTGRES_PORT=15432`, `BACKEND_PORT=18080`.
+- **이미지 크기:** `gureume-gidae-backend:local` (`sha256:12dea2028006ef171018ce782bb0aa0f77d8329d4c6a95f4f393c561d4fa228a`) **`503,528,609 B`** (`V2-P3-02` `503,436,317 B` 대비 **`+92,292 B`**, 신규 서드파티 의존성 0).
+
+### 1. 단위 · 실물 PostgreSQL 17.6 통합 · Compose 다중 워커 스모크 결과
+
+| 검증 항목 | 실행 명령 / 환경 | 결과 | 실제 관측값 |
+| --- | --- | --- | --- |
+| 전체 단위 + PG 17.6 통합 (`QA09~11, QA16~17`) | `docker run --rm --network call-your-name-phase3_default ... eclipse-temurin:21-jdk-noble sh -c "./gradlew --no-daemon test"` (`TEST_DB_URL=jdbc:postgresql://db:5432/gureum_dev`) | **PASS (35/35, skip 1)** | `HealthControllerTest` 2/2, `PushSecretCryptoTest` 3/3, `PushSubscriptionPostgresIT` 3/3, `RateLimitFilterTest` 1/1, `ReminderControllerTest` 5/5, `ReminderInputValidatorTest` 4/4, `ReminderScheduleCalculatorTest` 5/5, `ReminderDispatchPostgresIT` **12/12**(`P3-TZ-01`·`02`, `P3-WIN-01`+나노초 회귀, `P3-UNQ-01`, `P3-LCK-01` 200건 4워커, `P3-LSE-01` **`recovery_elapsed_ms=2196`**, `P3-LSE-02`, `P3-AMB-U1`, `P3-AMB-U2`, `P3-RSP-01`, `P3-RAC-01`, `P3-SEC-01`). `ReminderDispatchBenchmarkIT` 1건은 기본 실행에서 env 미설정으로 skip. `BUILD SUCCESSFUL in 3m 18s` |
+| 구현 중 발견·수정 (버그) | `RUN_DISPATCH_BENCHMARK=true` 1차 예비 실행 | **수정·회귀 PASS** | Java `Instant.now()`(나노초) vs PG `TIMESTAMPTZ`(마이크로초) 반올림 오차로 `now.isBefore(nextDueAt)`가 `WINDOW_MISSED`로 오분류되던 실제 버그 발견. `ReminderEnqueueService`에 `truncatedTo(ChronoUnit.MICROS)` + `if (effectiveNow.isBefore(sub.nextDueAt())) continue;` 가드 적용 및 `p3Win01` 회귀 통과. `ReminderDispatchService`에 테스트 시계 일관성 오버로드(`dispatchBatch(workerId, now, batchSize)`) 추가 |
+| Compose 다중 워커 스모크·강제 종료 복구·로그 점검 | `POSTGRES_PORT=15432 BACKEND_PORT=18080 docker compose up -d --build --wait --scale worker=2 db api worker` + `docker kill` | **PASS** | `flyway_schema_history` V1(`init baseline`)·V2(`create push subscriptions`)·V3(`create reminder deliveries`) 모두 `success=t`. `GET /api/health` → `200` (`{"status":"ok","mode":"api"}`). `worker-1` 강제 종료 후 `worker-2`가 송출 전 `CLAIMED` 행(`66666666-...`, `lease_until = NOW()+2s`)을 `event=delivery_reclaimed_presend`로 재선점(`claimed_by=worker-compose`, `attempts=1`, `started=t`). 의도적 비암호문(`v1:placeholder:ep`)에 대한 `IllegalStateException`도 스택·원문 없이 `event=worker_cycle_error errorType=IllegalStateException`만 기록. **`COMPOSE_LOG_SECRET_LEAKED=False`** |
+| 정리 | `docker compose down -v --remove-orphans`, `docker volume rm gureum_p3_03_gradle` | **PASS** | 임시 컨테이너·네트워크·볼륨 전부 삭제 완료(`CLEANUP_DONE=true`), `C:\Users\kpsone\.gradle`=`False` |
+
+### 2. 인덱스 전후 `EXPLAIN (ANALYZE, BUFFERS)` (`P3-IDX-01`, 로컬 합성 데이터 `seed=20261222`)
+
+> 조건: 선택도 5% 현재 도래 + 서울 21~23시 60% / 외 40% 편향 분포(`N=1,000`·`10,000`), `ANALYZE` 후 트랜잭션 롤백 하 실행. 로컬 합성 데이터 기준이며 운영 성능 보장이 아니다(`NFR-09`).
+
+| 규모 | 쿼리 | 조건 | 실행 계획 | Buffers (`shared hit`) | Planning (ms) | Execution (ms) | 비교 |
+| --- | --- | --- | --- | --- | ---: | ---: | --- |
+| `N=1,000` | `enqueue_due` | **Index ON** | `Bitmap Index Scan (idx_push_subscriptions_active_next_due)` → `Bitmap Heap Scan` → `Sort` | scan `6` / total `69` | `0.743` | **`0.200`** | 기준 |
+| `N=1,000` | `enqueue_due` | Index OFF | `Seq Scan` (`Rows Removed by Filter: 950`) → `Sort` | scan `72` / total `122` | `0.467` | `0.380` | **1.9× 느림** |
+| `N=1,000` | `claim_pending` | **Index ON** | `Index Scan (idx_reminder_deliveries_pending_due)` | scan `2` / total `57, read=1` | `0.746` | **`0.117`** | 기준 |
+| `N=1,000` | `claim_pending` | Index OFF | `Bitmap Heap Scan (idx_reminder_deliveries_sub_pending 폴백)` → `Sort` | scan `2` / total `52` | `0.271` | `0.144` | 1.2× 느림 |
+| `N=10,000` | `enqueue_due` | **Index ON** | `Index Scan (idx_push_subscriptions_active_next_due)` (정렬 제거) | scan `52` / total `102` | `0.621` | **`0.123`** | 기준 |
+| `N=10,000` | `enqueue_due` | Index OFF | `Seq Scan` (`Rows Removed by Filter: 9,500`) → `Sort` (95kB) | scan `715` / total `765` | `0.478` | `3.488` | **28.4× 느림** |
+| `N=10,000` | `claim_pending` | **Index ON** | `Index Scan (idx_reminder_deliveries_pending_due)` (정렬 제거) | scan `47` / total `97, read=1` | `0.548` | **`0.111`** | 기준 |
+| `N=10,000` | `claim_pending` | Index OFF | `Bitmap Heap Scan (idx_reminder_deliveries_sub_pending 폴백)` → `Sort` (56kB) | scan `13` / total `63` | `0.335` | `0.580` | **5.2× 느림** |
+
+### 3. 클린 3× 부하 비교 (`P3-LOAD-01` / `QA18`, 단일 분 집중·가짜 푸시 10ms 지연)
+
+> 명령: `RUN_DISPATCH_BENCHMARK=true ./gradlew --no-daemon test --tests com.gureumegidae.notification.ReminderDispatchBenchmarkIT --info` (`BUILD SUCCESSFUL in 19m 26s`, `seed=20261222`, 전 설정 `missing=0`, `duplicates=0`, `ambiguous=0`, `windowMissed=0`).
+> 지연 지표는 `first_attempted_at - scheduled_at`(ms) 기준. HTTP 시도 횟수와 푸시 수락 횟수는 별도 집계. 실제 푸시 서비스 미사용.
+
+| 설정 | 런 | 소요(s) | 처리량(tps) | p50(ms) | p95(ms) | p99(ms) | max(ms) | SENT | FAILED | EXPIRED | 누락 | 중복 | HTTP 시도 | 푸시 수락 | 재시도 | 모호(U1·U2) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `1k_baseline_w1_b50_idxON` | 1 | 24.517 | 40.8 | 14,312 | 23,379 | 24,315 | 24,564 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| `1k_baseline_w1_b50_idxON` | 2 | 22.211 | 45.0 | 11,658 | 21,184 | 22,026 | 22,249 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| `1k_baseline_w1_b50_idxON` | 3 | 22.813 | 43.8 | 12,216 | 21,757 | 22,635 | 22,849 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| **`1k_baseline_w1_b50_idxON`** | **중앙값** | **22.813** | **43.8** | **12,216** | **21,757** | **22,635** | **22,849** | - | - | - | - | - | - | - | - | - |
+| `1k_w4_b50_idxON` | 1 | 6.085 | 164.3 | 3,774 | 5,851 | 6,049 | 6,123 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| `1k_w4_b50_idxON` | 2 | 6.145 | 162.7 | 3,699 | 5,870 | 6,093 | 6,177 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| `1k_w4_b50_idxON` | 3 | 5.666 | 176.5 | 3,364 | 5,410 | 5,615 | 5,696 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| **`1k_w4_b50_idxON`** | **중앙값** | **6.085** | **164.3** | **3,699** | **5,851** | **6,049** | **6,123** | - | - | - | - | - | - | - | - | - |
+| `1k_w4_b200_idxON` | 1 | 9.085 | 110.1 | 3,539 | 8,104 | 8,927 | 9,115 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| `1k_w4_b200_idxON` | 2 | 9.229 | 108.4 | 3,872 | 8,272 | 9,062 | 9,278 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| `1k_w4_b200_idxON` | 3 | 9.172 | 109.0 | 3,466 | 8,173 | 8,997 | 9,209 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| **`1k_w4_b200_idxON`** | **중앙값** | **9.172** | **109.0** | **3,539** | **8,173** | **8,997** | **9,209** | - | - | - | - | - | - | - | - | - |
+| `1k_w4_b50_idxOFF` | 1 | 6.038 | 165.6 | 3,508 | 5,823 | 6,025 | 6,068 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| `1k_w4_b50_idxOFF` | 2 | 5.640 | 177.3 | 3,376 | 5,445 | 5,607 | 5,672 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| `1k_w4_b50_idxOFF` | 3 | 5.564 | 179.7 | 3,527 | 5,361 | 5,547 | 5,591 | 1,000 | 0 | 0 | 0 | 0 | 1,000 | 1,000 | 0 | 0 |
+| **`1k_w4_b50_idxOFF`** | **중앙값** | **5.640** | **177.3** | **3,508** | **5,445** | **5,607** | **5,672** | - | - | - | - | - | - | - | - | - |
+| `1k_w4_b50_idxON_faults` *(2% 429→201, 2% 410)* | 1 | 6.264 | 156.4 | 3,588 | 5,679 | 5,880 | 5,984 | 980 | 0 | 20 | 0 | 0 | 1,020 | 980 | 20 | 0 |
+| `1k_w4_b50_idxON_faults` | 2 | 6.423 | 152.6 | 3,721 | 5,899 | 6,066 | 6,129 | 980 | 0 | 20 | 0 | 0 | 1,020 | 980 | 20 | 0 |
+| `1k_w4_b50_idxON_faults` | 3 | 6.461 | 151.7 | 3,761 | 5,940 | 6,123 | 6,197 | 980 | 0 | 20 | 0 | 0 | 1,020 | 980 | 20 | 0 |
+| **`1k_w4_b50_idxON_faults`** | **중앙값** | **6.423** | **152.6** | **3,721** | **5,899** | **6,066** | **6,129** | - | - | - | - | - | - | - | - | - |
+| `10k_baseline_w1_b50_idxON` | 1 | 214.197 | 46.7 | 112,991 | 205,507 | 212,878 | 214,642 | 10,000 | 0 | 0 | 0 | 0 | 10,000 | 10,000 | 0 | 0 |
+| `10k_baseline_w1_b50_idxON` | 2 | 208.379 | 48.0 | 110,302 | 199,455 | 207,073 | 208,830 | 10,000 | 0 | 0 | 0 | 0 | 10,000 | 10,000 | 0 | 0 |
+| `10k_baseline_w1_b50_idxON` | 3 | 214.214 | 46.7 | 104,417 | 203,923 | 212,837 | 214,653 | 10,000 | 0 | 0 | 0 | 0 | 10,000 | 10,000 | 0 | 0 |
+| **`10k_baseline_w1_b50_idxON`** | **중앙값** | **214.197** | **46.7** | **110,302** | **203,923** | **212,837** | **214,642** | - | - | - | - | - | - | - | - | - |
+| `10k_w4_b200_idxON` | 1 | 62.639 | 159.6 | 37,368 | 59,194 | 62,249 | 63,200 | 10,000 | 0 | 0 | 0 | 0 | 10,000 | 10,000 | 0 | 0 |
+| `10k_w4_b200_idxON` | 2 | 61.785 | 161.9 | 36,689 | 58,246 | 61,402 | 62,325 | 10,000 | 0 | 0 | 0 | 0 | 10,000 | 10,000 | 0 | 0 |
+| `10k_w4_b200_idxON` | 3 | 86.457 | 115.7 | 45,957 | 80,732 | 85,712 | 87,139 | 10,000 | 0 | 0 | 0 | 0 | 10,000 | 10,000 | 0 | 0 |
+| **`10k_w4_b200_idxON`** | **중앙값** | **62.639** | **159.6** | **37,368** | **59,194** | **62,249** | **63,200** | - | - | - | - | - | - | - | - | - |
+
+- **관찰 및 설계 근거:**
+  - 단일 워커 기준선 대비 4워커 `SKIP LOCKED`는 `1k`에서 **3.75×** (`43.8→164.3 tps`), `10k`에서 **3.42×** (`46.7→159.6 tps`) 처리량 향상(전 건 `5분 = 300s` 허용 오차 이내, 누락·중복 0).
+  - `1k`에서 `batchSize=200`(`109.0 tps`)은 `batchSize=50`(`164.3 tps`)보다 느렸는데, 4워커 × 200건 = 800건을 첫 웨이브에서 선점해 마지막 200건이 불균형 분배되며 꼬리 지연(`p95=8,173ms`)이 증가하기 때문이다.
+  - `1k` 단분 전량 도래 버스트에서는 테이블이 ~72페이지라 `idxOFF`와 `idxON` 처리량 차이가 미미하나, 선택도 5% 편향 분포(`N=10,000`) `EXPLAIN ANALYZE`에서는 부분 인덱스가 `enqueue_due` **28.4×**, `claim_pending` **5.2×** 빨랐다.
+  - **경미한 개선 후보(비차단):** Compose 스모크 중 `markDispatchStarted` 직후 `crypto.decrypt` 실패(`IllegalStateException`) 시 `dispatch_started_at`이 이미 찍혀 임대 만료 후 `OUTCOME_AMBIGUOUS_NO_RETRY`로 격리됨을 확인했다(재시도 루프·중복 0으로 안전). 복호화를 `markDispatchStarted` 이전으로 옮기면 암호화 키 불일치 시 거짓 `U1` 카운트를 줄일 수 있다(R32 검수 시 함께 확인 권장).
+- **미실행(`NOT RUN`):** 분리 세션 **R32 독립 검수**(`V2-P3-01·02·03`), GitHub Actions `backend-docker` 실제 러너 실행, 외부 파일럿·실기기 Web Push(`V2-P3-04`).
 
 ## V2-P3-03 구현 전 설계 검토 (세션 3A, L3 설계 단계, 2026-12-22)
 

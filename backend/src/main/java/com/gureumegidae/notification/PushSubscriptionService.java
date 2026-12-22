@@ -1,7 +1,12 @@
 package com.gureumegidae.notification;
 
+import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -9,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -26,6 +32,7 @@ public class PushSubscriptionService {
     private final PushSecretCrypto crypto;
     private final ReminderInputValidator validator;
     private final TransactionTemplate transactionTemplate;
+    private final JdbcTemplate jdbcTemplate;
     private final Clock clock;
     private final String vapidPublicKey;
 
@@ -35,8 +42,9 @@ public class PushSubscriptionService {
             PushSecretCrypto crypto,
             ReminderInputValidator validator,
             TransactionTemplate transactionTemplate,
+            JdbcTemplate jdbcTemplate,
             @Value("${app.push.vapid-public-key:}") String vapidPublicKey) {
-        this(repository, crypto, validator, transactionTemplate, Clock.systemUTC(), vapidPublicKey);
+        this(repository, crypto, validator, transactionTemplate, jdbcTemplate, Clock.systemUTC(), vapidPublicKey);
     }
 
     PushSubscriptionService(
@@ -44,12 +52,14 @@ public class PushSubscriptionService {
             PushSecretCrypto crypto,
             ReminderInputValidator validator,
             TransactionTemplate transactionTemplate,
+            JdbcTemplate jdbcTemplate,
             Clock clock,
             String vapidPublicKey) {
         this.repository = repository;
         this.crypto = crypto;
         this.validator = validator;
         this.transactionTemplate = transactionTemplate;
+        this.jdbcTemplate = jdbcTemplate;
         this.clock = clock;
         this.vapidPublicKey = vapidPublicKey == null ? "" : vapidPublicKey.trim();
     }
@@ -86,6 +96,8 @@ public class PushSubscriptionService {
             if (existingOpt.isPresent()) {
                 created = false;
                 PushSubscriptionEntity existing = existingOpt.get();
+                ReminderScheduleCalculator.NextSlot nextSlot = resolveNextSlot(
+                        existing.getId(), now, validated.remindTime(), validated.timeZone());
                 existing.reregister(
                         endpointCiphertext,
                         p256dhCiphertext,
@@ -94,6 +106,8 @@ public class PushSubscriptionService {
                         validated.timeZone(),
                         validated.expirationTime(),
                         manageTokenHash,
+                        nextSlot.dueAtUtc(),
+                        nextSlot.localDate(),
                         now);
                 saved = repository.saveAndFlush(existing);
                 log.info(
@@ -104,6 +118,8 @@ public class PushSubscriptionService {
                         saved.getTimeZone());
             } else {
                 created = true;
+                ReminderScheduleCalculator.NextSlot nextSlot = ReminderScheduleCalculator.nextSlotAtOrAfter(
+                        now, validated.remindTime(), validated.timeZone(), null);
                 PushSubscriptionEntity entity = new PushSubscriptionEntity(
                         UUID.randomUUID(),
                         endpointHash,
@@ -114,6 +130,8 @@ public class PushSubscriptionService {
                         validated.timeZone(),
                         validated.expirationTime(),
                         manageTokenHash,
+                        nextSlot.dueAtUtc(),
+                        nextSlot.localDate(),
                         now);
                 saved = repository.saveAndFlush(entity);
                 log.info(
@@ -159,7 +177,17 @@ public class PushSubscriptionService {
                 throw ReminderApiException.conflict("Subscription is inactive or expired");
             }
 
-            entity.updateSchedule(validated.remindTime(), validated.timeZone(), now);
+            String targetRemindTime = validated.remindTime() != null ? validated.remindTime() : entity.getRemindTime();
+            String targetTimeZone = validated.timeZone() != null ? validated.timeZone() : entity.getTimeZone();
+            ReminderScheduleCalculator.NextSlot nextSlot =
+                    resolveNextSlot(entity.getId(), now, targetRemindTime, targetTimeZone);
+
+            entity.updateSchedule(
+                    validated.remindTime(),
+                    validated.timeZone(),
+                    nextSlot.dueAtUtc(),
+                    nextSlot.localDate(),
+                    now);
             PushSubscriptionEntity saved = repository.saveAndFlush(entity);
             log.info(
                     "event=subscription_updated id={} hashPrefix={} remindTime={} timeZone={}",
@@ -200,11 +228,29 @@ public class PushSubscriptionService {
 
             entity.deactivate(REASON_UNSUBSCRIBED, now);
             repository.saveAndFlush(entity);
+            // R1: atomically expire all PENDING deliveries in the same TX so retries stop immediately.
+            int cancelled = jdbcTemplate.update(
+                    """
+                    UPDATE reminder_deliveries
+                    SET status = 'EXPIRED',
+                        failure_reason = ?,
+                        completed_at = ?,
+                        lease_token = NULL,
+                        lease_until = NULL,
+                        updated_at = ?
+                    WHERE subscription_id = ?
+                      AND status = 'PENDING'
+                    """,
+                    REASON_UNSUBSCRIBED,
+                    Timestamp.from(now),
+                    Timestamp.from(now),
+                    entity.getId());
             log.info(
-                    "event=subscription_unsubscribed id={} hashPrefix={} reason={}",
+                    "event=subscription_unsubscribed id={} hashPrefix={} reason={} cancelledPending={}",
                     entity.getId(),
                     crypto.hashPrefix(entity.getEndpointHash()),
-                    REASON_UNSUBSCRIBED);
+                    REASON_UNSUBSCRIBED,
+                    cancelled);
         });
     }
 
@@ -233,6 +279,63 @@ public class PushSubscriptionService {
                     validReason);
             return true;
         }));
+    }
+
+    /**
+     * R3 conditional expiration guard for dispatch workers handling 404/410:
+     * only deactivates if the subscription has not been updated/re-registered after claimedSubUpdatedAt.
+     */
+    public boolean deactivateAsExpiredIfUnchanged(UUID id, String reason, Timestamp claimedSubUpdatedAt) {
+        String validReason = validator.validateExpirationReason(reason);
+        Instant now = Instant.now(clock);
+        Timestamp nowTs = Timestamp.from(now);
+        return Boolean.TRUE.equals(transactionTemplate.execute(status -> {
+            int updated = jdbcTemplate.update(
+                    """
+                    UPDATE push_subscriptions
+                    SET active = FALSE,
+                        deactivation_reason = ?,
+                        deactivated_at = ?,
+                        next_due_at = NULL,
+                        next_due_local_date = NULL,
+                        updated_at = ?
+                    WHERE id = ?
+                      AND active = TRUE
+                      AND updated_at <= ?
+                    """,
+                    validReason,
+                    nowTs,
+                    nowTs,
+                    id,
+                    claimedSubUpdatedAt);
+            if (updated > 0) {
+                log.info("event=subscription_expired id={} reason={} guarded=true", id, validReason);
+            }
+            return updated > 0;
+        }));
+    }
+
+    /**
+     * R4 guard: if a delivery row already exists for today's local date in the target zone,
+     * schedule the next slot starting from tomorrow so we never fire twice on the same local date.
+     */
+    private ReminderScheduleCalculator.NextSlot resolveNextSlot(
+            UUID subscriptionId, Instant now, String remindTime, String timeZone) {
+        LocalDate targetLocalToday = now.atZone(ZoneId.of(timeZone)).toLocalDate();
+        List<Integer> existing = jdbcTemplate.query(
+                """
+                SELECT 1
+                FROM reminder_deliveries
+                WHERE subscription_id = ?
+                  AND kind = 'DAILY'
+                  AND local_date = ?
+                LIMIT 1
+                """,
+                (rs, rowNum) -> rs.getInt(1),
+                subscriptionId,
+                Date.valueOf(targetLocalToday));
+        LocalDate minExclusive = existing.isEmpty() ? null : targetLocalToday;
+        return ReminderScheduleCalculator.nextSlotAtOrAfter(now, remindTime, timeZone, minExclusive);
     }
 
     public record RegistrationResult(boolean created, ReminderDtos.ReminderRegistrationResponse body) {}

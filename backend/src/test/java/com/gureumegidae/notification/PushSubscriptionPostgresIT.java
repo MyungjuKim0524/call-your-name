@@ -61,6 +61,7 @@ class PushSubscriptionPostgresIT {
 
     @BeforeEach
     void cleanTable() {
+        jdbcTemplate.execute("DELETE FROM reminder_deliveries");
         jdbcTemplate.execute("DELETE FROM push_subscriptions");
     }
 
@@ -158,7 +159,8 @@ class PushSubscriptionPostgresIT {
 
         jdbcTemplate.update(
                 "INSERT INTO push_subscriptions (id, endpoint_hash, endpoint_ciphertext, p256dh_ciphertext, auth_ciphertext, "
-                        + "remind_time, time_zone, active, manage_token_hash) VALUES (?, ?, 'v1:x:y', 'v1:x:y', 'v1:x:y', '21:00', 'Asia/Seoul', true, ?)",
+                        + "remind_time, time_zone, active, manage_token_hash, next_due_at, next_due_local_date) "
+                        + "VALUES (?, ?, 'v1:x:y', 'v1:x:y', 'v1:x:y', '21:00', 'Asia/Seoul', true, ?, NOW() + INTERVAL '1 hour', CURRENT_DATE)",
                 UUID.randomUUID(),
                 validHash,
                 validTokenHash);
@@ -168,7 +170,8 @@ class PushSubscriptionPostgresIT {
                 DataIntegrityViolationException.class,
                 () -> jdbcTemplate.update(
                         "INSERT INTO push_subscriptions (id, endpoint_hash, endpoint_ciphertext, p256dh_ciphertext, auth_ciphertext, "
-                                + "remind_time, time_zone, active, manage_token_hash) VALUES (?, ?, 'v1:x:y', 'v1:x:y', 'v1:x:y', '21:00', 'Asia/Seoul', true, ?)",
+                                + "remind_time, time_zone, active, manage_token_hash, next_due_at, next_due_local_date) "
+                                + "VALUES (?, ?, 'v1:x:y', 'v1:x:y', 'v1:x:y', '21:00', 'Asia/Seoul', true, ?, NOW() + INTERVAL '1 hour', CURRENT_DATE)",
                         UUID.randomUUID(),
                         validHash,
                         validTokenHash));
@@ -178,7 +181,8 @@ class PushSubscriptionPostgresIT {
                 DataIntegrityViolationException.class,
                 () -> jdbcTemplate.update(
                         "INSERT INTO push_subscriptions (id, endpoint_hash, endpoint_ciphertext, p256dh_ciphertext, auth_ciphertext, "
-                                + "remind_time, time_zone, active, manage_token_hash) VALUES (?, ?, 'v1:x:y', 'v1:x:y', 'v1:x:y', '25:99', 'Asia/Seoul', true, ?)",
+                                + "remind_time, time_zone, active, manage_token_hash, next_due_at, next_due_local_date) "
+                                + "VALUES (?, ?, 'v1:x:y', 'v1:x:y', 'v1:x:y', '25:99', 'Asia/Seoul', true, ?, NOW() + INTERVAL '1 hour', CURRENT_DATE)",
                         UUID.randomUUID(),
                         "c".repeat(64),
                         validTokenHash));
@@ -210,8 +214,19 @@ class PushSubscriptionPostgresIT {
                 DataIntegrityViolationException.class,
                 () -> jdbcTemplate.update(
                         "INSERT INTO push_subscriptions (id, endpoint_hash, endpoint_ciphertext, p256dh_ciphertext, auth_ciphertext, "
-                                + "remind_time, time_zone, active, manage_token_hash) VALUES (?, 'BAD', 'v1:x:y', 'v1:x:y', 'v1:x:y', '21:00', 'Asia/Seoul', true, ?)",
+                                + "remind_time, time_zone, active, manage_token_hash, next_due_at, next_due_local_date) "
+                                + "VALUES (?, 'BAD', 'v1:x:y', 'v1:x:y', 'v1:x:y', '21:00', 'Asia/Seoul', true, ?, NOW() + INTERVAL '1 hour', CURRENT_DATE)",
                         UUID.randomUUID(),
+                        validTokenHash));
+
+        // active=true without next_due_at/next_due_local_date -> V3 CHECK violation
+        assertThrows(
+                DataIntegrityViolationException.class,
+                () -> jdbcTemplate.update(
+                        "INSERT INTO push_subscriptions (id, endpoint_hash, endpoint_ciphertext, p256dh_ciphertext, auth_ciphertext, "
+                                + "remind_time, time_zone, active, manage_token_hash) VALUES (?, ?, 'v1:x:y', 'v1:x:y', 'v1:x:y', '21:00', 'Asia/Seoul', true, ?)",
+                        UUID.randomUUID(),
+                        "f".repeat(64),
                         validTokenHash));
     }
 

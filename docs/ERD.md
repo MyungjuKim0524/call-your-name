@@ -1,6 +1,6 @@
 # ERD
 
-> 기준: V2 Phase 3 (`V2-P3-01`·`V2-P3-02`), Flyway 마이그레이션 `backend/src/main/resources/db/migration/`.
+> 기준: V2 Phase 3 (`V2-P3-01`·`V2-P3-02`·`V2-P3-03`), Flyway 마이그레이션 `backend/src/main/resources/db/migration/`.
 > v1 `supabase/schema.sql`(`guestbook`)은 변경·혼용하지 않는다. 이름·고민·감정·편지·활동 기록 테이블은 두지 않는다(AGENTS R19).
 
 ## 엔터티
@@ -39,9 +39,9 @@
 부분 인덱스:
 - `idx_push_subscriptions_active_time_zone` ON `push_subscriptions (active, time_zone, remind_time) WHERE active = TRUE`
 
-### `V3` 예정 설계안 (`V2-P3-03` 구현 전 설계 — 세션 3B 구현)
+### `V3` 적용 스키마 (`V3__create_reminder_deliveries.sql`, `V2-P3-03`)
 
-> 아래 스키마는 **세션 3A 설계안**이며 아직 Flyway `V3` 마이그레이션으로 적용되지 않았다. 실제 DDL(`V3__create_reminder_deliveries.sql`), JPA 엔터티 및 `EXPLAIN ANALYZE` 실측은 세션 3B에서 수행한다. 이미 적용된 `V1`·`V2` 파일은 수정하지 않고 `V3`에서 가산 변경한다.
+> Flyway `V3` 마이그레이션으로 구현·실물 PostgreSQL 17.6 검증 완료(2026-12-22, R32 독립 검수 대기). 이미 적용된 `V1`·`V2` 파일은 수정하지 않고 `V3`에서 가산 변경했다.
 > Hibernate 7.4 `ddl-auto=validate` 호환성(`V2-P3-02` 실측)에 따라 `CHAR(n)` 대신 `VARCHAR(n)`을 사용한다.
 
 #### `push_subscriptions` 추가 컬럼 및 인덱스 (`V3` 확장)
@@ -58,7 +58,7 @@
   - `idx_push_subscriptions_active_next_due` ON `push_subscriptions (next_due_at, id) WHERE active = TRUE`
   - **설계 근거:** 기존 `idx_push_subscriptions_active_time_zone (active, time_zone, remind_time)`만으로는 다수 시간대에 걸친 "지금 발송할 구독" 조회 시 전체 활성 행 스캔 또는 시간대별 다중 쿼리가 필요하고 자정/DST 경계 계산이 복잡해진다. `next_due_at`을 물질화(materialize)하면 단일 B-tree 범위 스캔(`WHERE active = TRUE AND next_due_at <= :now ORDER BY next_due_at, id LIMIT :batch FOR UPDATE SKIP LOCKED`)으로 `O(log N + K)` 조회가 가능하다.
 
-#### `reminder_deliveries` (`V3__create_reminder_deliveries.sql` 예정)
+#### `reminder_deliveries` (`V3__create_reminder_deliveries.sql`, `V2-P3-03`)
 
 | 컬럼 | 타입 | 제약 | 설명 |
 | --- | --- | --- | --- |
@@ -73,6 +73,7 @@
 | `claimed_by` | `VARCHAR(64)` | NULL (`CLAIMED`일 때 NOT NULL) | 현재 임대 워커 식별자 (비식별 ID) |
 | `lease_token` | `UUID` | NULL (`CLAIMED`일 때 NOT NULL) | 펜싱 토큰 (지연된 구 워커의 stale write 차단) |
 | `lease_until` | `TIMESTAMPTZ` | NULL (`CLAIMED`일 때 NOT NULL) | 임대 만료 시각 (`now + lease_duration`) |
+| `claimed_sub_updated_at` | `TIMESTAMPTZ` | NULL 허용 | 선점 시점 구독 `updated_at` 스냅샷(`R3` 조건부 404/410 만료 가드용) |
 | `dispatch_started_at` | `TIMESTAMPTZ` | NULL | HTTP 송출 직전 시각(송출 전 크래시 vs 불명확 구간 U1·U2 구분용) |
 | `first_attempted_at` | `TIMESTAMPTZ` | NULL (`SENT`일 때 NOT NULL) | 서버 최초 HTTP 발송 시도 시각 (`NTF-02` 예약 정확도 검증 기준) |
 | `attempted_at` | `TIMESTAMPTZ` | NULL | 가장 최근 HTTP 발송 시도 시각 (`PRD_V2 §5.2`) |

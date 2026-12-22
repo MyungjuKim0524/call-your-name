@@ -1,6 +1,7 @@
 package com.gureumegidae.notification;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -53,6 +54,12 @@ public class PushSubscriptionEntity {
     @Column(name = "manage_token_hash", nullable = false, length = 64)
     private String manageTokenHash;
 
+    @Column(name = "next_due_at")
+    private Instant nextDueAt;
+
+    @Column(name = "next_due_local_date")
+    private LocalDate nextDueLocalDate;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -73,6 +80,8 @@ public class PushSubscriptionEntity {
             String timeZone,
             Instant expirationTime,
             String manageTokenHash,
+            Instant nextDueAt,
+            LocalDate nextDueLocalDate,
             Instant now) {
         this.id = id;
         this.endpointHash = endpointHash;
@@ -86,6 +95,8 @@ public class PushSubscriptionEntity {
         this.deactivatedAt = null;
         this.expirationTime = expirationTime;
         this.manageTokenHash = manageTokenHash;
+        this.nextDueAt = nextDueAt;
+        this.nextDueLocalDate = nextDueLocalDate;
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -98,6 +109,8 @@ public class PushSubscriptionEntity {
             String timeZone,
             Instant expirationTime,
             String newManageTokenHash,
+            Instant nextDueAt,
+            LocalDate nextDueLocalDate,
             Instant now) {
         this.endpointCiphertext = endpointCiphertext;
         this.p256dhCiphertext = p256dhCiphertext;
@@ -109,16 +122,25 @@ public class PushSubscriptionEntity {
         this.deactivatedAt = null;
         this.expirationTime = expirationTime;
         this.manageTokenHash = newManageTokenHash;
+        this.nextDueAt = nextDueAt;
+        this.nextDueLocalDate = nextDueLocalDate;
         this.updatedAt = now;
     }
 
-    public void updateSchedule(String remindTime, String timeZone, Instant now) {
+    public void updateSchedule(
+            String remindTime,
+            String timeZone,
+            Instant nextDueAt,
+            LocalDate nextDueLocalDate,
+            Instant now) {
         if (remindTime != null) {
             this.remindTime = remindTime;
         }
         if (timeZone != null) {
             this.timeZone = timeZone;
         }
+        this.nextDueAt = nextDueAt;
+        this.nextDueLocalDate = nextDueLocalDate;
         this.updatedAt = now;
     }
 
@@ -126,6 +148,8 @@ public class PushSubscriptionEntity {
         this.active = false;
         this.deactivationReason = reason;
         this.deactivatedAt = now;
+        this.nextDueAt = null;
+        this.nextDueLocalDate = null;
         this.updatedAt = now;
     }
 
@@ -175,6 +199,14 @@ public class PushSubscriptionEntity {
 
     public String getManageTokenHash() {
         return manageTokenHash;
+    }
+
+    public Instant getNextDueAt() {
+        return nextDueAt;
+    }
+
+    public LocalDate getNextDueLocalDate() {
+        return nextDueLocalDate;
     }
 
     public Instant getCreatedAt() {
