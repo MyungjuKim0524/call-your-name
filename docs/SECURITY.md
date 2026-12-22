@@ -54,6 +54,11 @@
   - 브라우저는 `ServiceWorkerGlobalScope`에서 `localStorage` 접근을 허용하지 않는다.
   - `V2-P3-02`는 **`D-025`(IndexedDB 미사용)를 우선 준수**하여 `frontend/sw.js`가 이름 없는 승인된 고정 문구 목록만 표시하고, 서버 페이로드에 `name`/`body`가 들어와도 무시하도록 구현했다.
   - 선택안: ① **(A)** `D-025`에 서비스 워커 이름 표시 전용 1키 IndexedDB 예외를 승인(해지·삭제 시 함께 제거), ② **(B)** `NTF-05`를 이름 없는 고정 문구 기준으로 개정.
+- **`V2-P3-03` 발송 워커 보안·로깅 제약 (구현 전 설계, 세션 3B 적용 필수):**
+  - **최소 페이로드 (`NTF-05`, R19):** 워커가 푸시 서비스에 전송하는 페이로드에는 승인된 `messageCode`만 포함하며 사용자 이름·고민·감정·편지·활동 기록은 절대 넣지 않는다.
+  - **`reminder_deliveries` 데이터 경계:** `endpoint`·`p256dh`·`auth` 원문·암호문과 사용자 마음 데이터를 복제하지 않는다(`subscription_id` FK만 참조). `failure_reason`은 고정 사유 코드만 저장한다.
+  - **HTTP 클라이언트 예외 원문 로깅 금지 (`QA11`, R19):** JDK `java.net.http.HttpClient` 예외(`IOException`, `HttpTimeoutException`, `ConnectException`)의 `getMessage()`에는 요청 대상 `endpoint` URL 원문이 포함될 수 있다. 워커는 예외 메시지와 스택 트레이스 원문을 로그·DB에 그대로 남기지 않고 고정 오류 코드(`CONNECT_ERROR`, `READ_TIMEOUT` 등)와 `endpoint_hash` 앞 8자리(`endpointHashPrefix`)·`deliveryId`·`subscriptionId`·`httpStatus`만 기록한다.
+  - **불명확 구간 처리 결정 대기 (`[사용자 결정 필요]`):** 외부 푸시 수락 후 응답·DB 기록 유실 구간(U1·U2)의 정책 선택(결정안 A: 비재시도 `FAILED` 격리 vs 결정안 B: 제한 재시도 + 별도 계측)은 [ARCHITECTURE "외부 푸시 수락 불명확 구간 분석"](ARCHITECTURE.md#6-외부-푸시-수락-불명확-구간-분석-및-사용자-결정-필요-항목-사용자-결정-필요)에 기록했다.
 
 #### 정책 대비 구현 검증 (V2-P1-05 2026-12-18, V2-P2-04·R32 1차 수정 2026-12-21 갱신)
 

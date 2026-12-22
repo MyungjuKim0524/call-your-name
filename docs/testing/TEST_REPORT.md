@@ -27,6 +27,45 @@
 | 2026-12-21 | PR #28 머지 후 CI·운영 배포·v1 불변·iOS Safari 실기기 확인 | **PASS** | 머지 `ca1516b`. PR·main push CI(`50672911127`) `secret-scan`·`frontend-tests` SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 6/6 일치, v1 응답 SHA-256 일치, iOS Safari 실기기(효과음·플레이·`S09` `tel:` 발신 창) 사용자 확인 완료. 아래 절 참조 |
 | 2026-12-21 | V2-P3-01 Spring Boot·Gradle·Compose·멀티 스테이지 빌드 (L3) | **로컬 검증 PASS** (R32·CI 실행·주요 버전 승인 대기 → `IN_PROGRESS`) | 기준 `bb851b2`. JUnit 2/2, `.dockerignore` 합성 제외(`70.87kB`), 멀티 스테이지 `503,365,358B` vs JDK 비교 `1,369,790,559B` (**-63.25%**), 무캐시·캐시 각 3회 측정, `api`·`worker` 동일 이미지·비루트 `10001`·named volume·Flyway V1·DB 재시작/재생성 영속성 PASS. 아래 절 참조 |
 | 2026-12-22 | V2-P3-02 알림 구독 API·서비스 워커·설정 화면(S10) (L3) | **로컬 검증 PASS** (R32·실기기·CI·정책 결정 대기 → `IN_PROGRESS`) | 기준 `4c629ca`. JUnit+PG17.6 **18/18**(스킵 0, `PushSubscriptionPostgresIT` 3/3 포함), 라이브 HTTP 스모크(`200/201/204/400/401/403/409/429`·CORS·로그 미노출), `node --test` **57/57**, QA21 **745건**(A0·B0, `E01·E02`만), Playwright E2E **124/124**(재시도 0). 아래 절 참조 |
+| 2026-12-22 | V2-P3-03 발송 엔진 구현 전 설계 검토 (세션 3A, L3) | **설계 문서 완료 · 컨테이너/통합 검증 `NOT RUN`** (`IN_PROGRESS`, 세션 3B 구현·R32 대기) | 기준 `caf1f71`(`bb851b2` 이후 `V2-P3-01`·`02`). `docker version` Server 미연결 → 컨테이너 검증 `NOT RUN`. 실제 VHDX `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`(`10,459,545,600 B`). 상태 전이·경합·`V3` ERD·검증 표·**외부 푸시 수락 불명확 구간(U1·U2) 대안 및 사용자 결정 항목** 정리. 아래 절 참조 |
+
+## V2-P3-03 구현 전 설계 검토 (세션 3A, L3 설계 단계, 2026-12-22)
+
+- **상태:** 구현 전 설계 완료(**`IN_PROGRESS`**, 제품 코드·Flyway `V3`·실물 PostgreSQL 통합·부하 비교는 **세션 3B**에 인계, L3 작업이므로 구현·통합 검증·R32 독립 검수 완료 전 `DONE` 미선언).
+- **기준 커밋 / 워크트리:** `caf1f71` (`feat/v2-phase3`, `D:\dev\wt\call-your-name-phase3`, Phase 3 계획 기준 `bb851b2` → `V2-P3-01` `4c629ca` → `V2-P3-02` `caf1f71`).
+- **대조 범위:** [PRD_V2](../planning/PRD_V2.md#49-f16f18--알림)(`NTF-02·03·04·05·08~12`, `§5.2·5.3`, `NFR-02·06·09`, `QA10·11·16~18`), [D-013](../DECISIONS.md)·[V2-P0-20](../DECISIONS.md#v2-p0-20-무료-docker-호스팅예약-발송-조사), [TEST_PLAN V2-P0-26](TEST_PLAN.md#발송-엔진-비교-v2-p0-26), [API](../API.md)·[OpenAPI](../openapi/v2-reminders-openapi.yaml), [ERD](../ERD.md)·`V2__create_push_subscriptions.sql`, `PushSubscriptionService.java`·`PushSubscriptionEntity.java`·`PushSubscriptionPostgresIT.java`·`WorkerLifecycleRunner.java`·`frontend/sw.js`.
+
+### 환경 · Docker · D-017 점검 결과
+
+| 항목 | 실행 명령 | 결과 | 실제 관측값 |
+| --- | --- | --- | --- |
+| 작업 트리·이력 | `git -C D:\dev\wt\call-your-name-phase3 status --short --branch`, `git log --oneline bb851b2..HEAD` | **PASS** | 브랜치 `feat/v2-phase3`, `HEAD = caf1f71`, 시작 시 작업 트리 깨끗함. 직전 커밋 `4c629ca`(`V2-P3-01`), `caf1f71`(`V2-P3-02`) 확인 |
+| Docker Engine 연결 | `docker version` | **FAIL (Daemon 미실행)** | Client `29.10.2` (`windows/amd64`, context `desktop-linux`) 확인, Server 연결 실패(`open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified`). 컨테이너 검증은 **`NOT RUN`** 처리 |
+| D-017 Docker VHDX 경로 | `Test-Path` / `Get-Item "D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx"` | **확인 (표와 상이)** | 존재(`True`), 크기 **`10,459,545,600 B`**. [D-017](../DECISIONS.md#개발-환경-저장-위치-d-017) 계획 표(`D:\dev\docker`)와 경로·이름 다름. 영구 설정 변경 없음 |
+| D-017 C: 캐시·환경변수·디스크 | `Get-ChildItem Env:`, `Test-Path`, `Get-Volume C,D` | **PASS (읽기 전용 확인)** | `C:\Users\kpsone\.gradle`=`NONE`, 기존 `C:\Users\kpsone\.m2`(1항목)·`C:\Users\kpsone\AppData\Local\ms-playwright`(5항목) 잔존(본 세션 미생성). `FNM_DIR=C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정. `D:` NTFS `931.48 GB`(여유 `879.57 GB`), `C:` NTFS `219.21 GB`(여유 `66.19 GB`). 영구 환경 설정 미변경 |
+| 컨테이너·DB 통합·부하 검증 (`QA10·11·16~18`) | — | **`NOT RUN`** | Docker Engine 미기동 및 세션 3A 범위가 구현 전 설계로 제한됨. 세션 3B에서 실행 |
+
+### 설계 대조에서 식별한 핵심 쟁점 및 세션 3B 인계 주의사항
+
+1. **외부 푸시 수락 불명확 구간(`U1`·`U2`) 사용자 결정 필요 (`[사용자 결정 필요]`):**
+   - `U1`(푸시 `201` 수락 후 DB `SENT` 커밋 전 크래시) 및 `U2`(HTTP 송출 후 응답 읽기 타임아웃/소켓 리셋)에서는 외부 수락 여부를 확정할 수 없다.
+   - 일방적 `SENT` 처리(기각안 C)는 조용한 누락과 계측 왜곡을 유발하므로 기각했다.
+   - **결정안 A(At-Most-Once, 엄격 중복 0 우선, `FAILED`/`OUTCOME_AMBIGUOUS_NO_RETRY` 격리)** vs **결정안 B(At-Least-Once, 도달·복구 우선, 제한 재시도 + `Topic`/`sw.js tag` 완화 + 불명확 중복 별도 계측)** 각각의 누락·중복 위험과 `NTF-03`·`NTF-09`·`QA16`·`QA17` 충돌을 [ARCHITECTURE §6](../ARCHITECTURE.md#6-외부-푸시-수락-불명확-구간-분석-및-사용자-결정-필요-항목-사용자-결정-필요)에 정리했다.
+2. **구독 API ↔ 워커 경합 보강(`V2-P3-02` 코드 대조 결과):**
+   - `PushSubscriptionService.deactivateAsExpired(id, reason)`는 현재 `updated_at` 조건 없이 비활성화한다. 세션 3B에서 워커의 `404`/`410` 만료 처리가 동시 `POST` 재등록을 덮어쓰지 않도록 `updated_at <= claimedSubUpdatedAt` 조건부 만료 가드를 추가해야 한다([ARCHITECTURE §5 R3](../ARCHITECTURE.md#5-해지만료변경-경합-처리-ntf-04-ntf-10)).
+   - `DELETE /api/v1/reminders/{id}`는 구독 비활성화와 동일 트랜잭션에서 `reminder_deliveries`의 `PENDING` 행을 즉시 `EXPIRED`(`UNSUBSCRIBED`)로 전환해야 한다(R1).
+3. **보안·로그 누출 예방 (`QA11`, R19):**
+   - JDK `java.net.http.HttpClient` 예외의 `getMessage()`에 요청 `endpoint` URL 원문이 포함될 수 있으므로 워커는 예외 원문을 로그/DB에 남기지 않고 고정 사유 코드와 `endpointHashPrefix`(앞 8자리)만 기록해야 한다([SECURITY](../SECURITY.md)).
+4. **`V3` 마이그레이션과 기존 통합 테스트(`PushSubscriptionPostgresIT`) 영향:**
+   - `V3`에서 `push_subscriptions`에 `next_due_at`·`next_due_local_date`와 CHECK 제약, `reminder_deliveries` FK를 추가하므로, 세션 3B는 `V3` 백필 SQL·`PushSubscriptionService` 스케줄 갱신과 함께 `PushSubscriptionPostgresIT`의 `cleanTable()`(`DELETE FROM reminder_deliveries` 선행) 및 raw SQL 제약 테스트 컬럼을 동기화해야 한다.
+   - Hibernate 7.4 `ddl-auto=validate` 호환을 위해 `V3` DDL에도 `CHAR(n)` 대신 `VARCHAR(n)`만 사용한다.
+
+### `NOT RUN` (세션 3B·후속 단계 인계)
+
+- Flyway `V3` 적용, `ReminderEnqueueService`·`ReminderDispatchService`·`PushTransport`·가짜 푸시 서버 구현
+- `TEST_PLAN` 검증 표 `P3-TZ-01`~`P3-LOAD-01` 실물 PostgreSQL 17.6 + 다중 워커 통합 실행 (`QA10·11·16~18`)
+- `EXPLAIN (ANALYZE, BUFFERS)` 인덱스 전후 비교 및 1,000·10,000건 기준선 대비 단계별 부하 측정(각 3회)
+- `V2-P3-01`·`02`·`03` L3 **R32 독립 검수** 및 외부 파일럿/실기기(`V2-P3-04`)
 
 ## V2-P3-02 구현 및 QA09~11 검증 (L3, 2026-12-22)
 

@@ -213,7 +213,125 @@
 ## 백엔드
 
 - `V2-P3-01` Spring Boot `4.2.0` / Java `21` / Gradle `9.9.4` / PostgreSQL `17.6-alpine` / Flyway 골격과 멀티 스테이지 이미지(`api`·`worker` 공유).
-- `V2-P3-02` 알림 구독 API(`ReminderController`, `PushSubscriptionService`, `PushSecretCrypto`, `ReminderInputValidator`, `RateLimitFilter`, `WebCorsConfig`, `ApiExceptionHandler`, `V2__create_push_subscriptions.sql`). OpenAPI 정본: [`docs/openapi/v2-reminders-openapi.yaml`](openapi/v2-reminders-openapi.yaml). 발송 스케줄러·다중 워커 잠금·재시도는 `V2-P3-03` 범위다.
+- `V2-P3-02` 알림 구독 API(`ReminderController`, `PushSubscriptionService`, `PushSecretCrypto`, `ReminderInputValidator`, `RateLimitFilter`, `WebCorsConfig`, `ApiExceptionHandler`, `V2__create_push_subscriptions.sql`). OpenAPI 정본: [`docs/openapi/v2-reminders-openapi.yaml`](openapi/v2-reminders-openapi.yaml).
+- `V2-P3-03` 정시 발송 엔진·다중 워커 잠금·임대 만료 복구·재시도·인덱스/부하 비교: 아래 절은 **구현 전 설계(세션 3A)**이며 제품 코드·Flyway `V3`·통합 검증은 **세션 3B**에 인계한다.
+
+### V2-P3-03 정시 발송 엔진 구현 전 설계 (세션 3A, 구현 인계: 세션 3B)
+
+> 대조 기준: [PRD_V2 NTF-02·03·04·05·08~12](planning/PRD_V2.md#49-f16f18--알림), [D-013](DECISIONS.md), [V2-P0-20](DECISIONS.md#v2-p0-20-무료-docker-호스팅예약-발송-조사), [TEST_PLAN V2-P0-26](testing/TEST_PLAN.md#발송-엔진-비교-v2-p0-26), [API](API.md), [ERD](ERD.md#v3-예정-설계안-v2-p3-03-구현-전-설계--세션-3b-구현).
+
+#### 1. 컴포넌트 경계와 실행 모델
+
+- **2단계 파이프라인 분리(선정/적재 vs 선점/발송):**
+  1. **대상 선정·적재 (`ReminderEnqueueService`):** 만래(`next_due_at <= now`) 활성 구독을 배치 단위로 잠가(`FOR UPDATE SKIP LOCKED`) `reminder_deliveries`에 `PENDING`(5분 허용 오차 내) 또는 `EXPIRED`(`WINDOW_MISSED`, 5분 초과) 행을 `ON CONFLICT (subscription_id, kind, local_date) DO NOTHING`으로 삽입하고, 동일 트랜잭션 안에서 `push_subscriptions.next_due_at`·`next_due_local_date`를 다음 날 슬롯으로 전진시킨다.
+  2. **선점·외부 발송·종결 (`ReminderDispatchService`):** `PENDING`(`next_attempt_at <= now`) 또는 임대 만료된 `CLAIMED`(`lease_until <= now`) 행을 짧은 트랜잭션으로 선점(`FOR UPDATE SKIP LOCKED`, `lease_token` 발급) 후 커밋한다. **DB 트랜잭션 밖**에서 `PushSecretCrypto`로 복호화하고 `PushTransport`(JDK 21 `java.net.http.HttpClient`, 신규 의존성 0)로 최소 페이로드(`{"messageCode":"daily.gentle.1"}`)만 전송한 뒤, 짧은 트랜잭션에서 펜싱 조건(`WHERE id = :id AND status = 'CLAIMED' AND lease_token = :leaseToken`)으로 결과를 반영한다.
+- **실행 모드 결합 금지:** `ReminderDispatchEngine`은 메모리 상태를 갖지 않고 DB만으로 조율한다. 로컬 `worker` 모드(`WorkerLifecycleRunner` 폴링 루프, 다중 컨테이너/스레드 확장)와 `V2-P3-04` 외부 파일럿(Cloudflare Cron의 인증된 1회 실행 트리거)이 동일한 엔진 서비스를 재사용한다. 단, HTTP 트리거 엔드포인트 노출·인증은 `V2-P3-04` 범위이며 `V2-P3-03`에서 공개 경로를 추가하지 않는다.
+- **신규 의존성 0원 유지:** 가짜 푸시 서버는 JDK `com.sun.net.httpserver.HttpServer`, HTTP 클라이언트는 JDK `java.net.http.HttpClient`로 구성한다. 실제 VAPID/RFC 8291 암호화 전송 구현은 `PushTransport` 교체 지점으로 분리해 `V2-P3-04`에서 연결한다.
+
+#### 2. 시간대·일자 경계 및 5분 허용 오차 규칙 (`NTF-02`, `NTF-03`)
+
+- **단일 시각 계산기 (`ReminderScheduleCalculator`, `java.time.ZoneId` 기반):**
+  - 예약 시각 `S(d)`는 `(localDate = d, remindTime = HH:mm:00, zone = ZoneId.of(timeZone))`을 `ZonedDateTime.of(d, localTime, zone).toInstant()`로 계산한다.
+  - **예약 시각 전 발송 금지 (`NTF-02`):** `now < S(d)`이면 절대 적재·발송하지 않는다(`next_due_at <= now` 조건으로 구조적 차단).
+  - **5분 허용 오차 창 (`[S(d), S(d) + 5m]`):**
+    - 적재 시점 기준 `S(d) <= now <= S(d) + PT5M`이면 `PENDING`(`scheduled_at = S(d)`, `next_attempt_at = now`)으로 적재한다.
+    - `now > S(d) + PT5M`(서버 중단·Cron 누락 등)이면 늦은 알림으로 사용자를 깨우지 않도록 `EXPIRED`(`failure_reason = 'WINDOW_MISSED'`)로 기록하고, 다음 유효 슬롯(`S(next) > now`)으로 `next_due_at`을 전진시킨다(누락·초과 건수에 별도 집계).
+    - **예약 정확도 지표 (`NTF-02`):** 최초 HTTP 시도 직전에 기록한 `first_attempted_at - scheduled_at`을 기준으로 `0 <= delay <= 5분` 여부를 판정한다. `429`/일시적 `5xx` 백오프 재시도는 `first_attempted_at` 이후에 수행되며, 재시도 마감(`retryDeadline = min(scheduled_at + retryMaxWindow, nextDaySlot - 1m)`, 기본 `retryMaxWindow = PT30M`)을 넘기면 `FAILED`(`RETRY_EXHAUSTED`)로 종료한다.
+- **자정·일자 경계 처리:**
+  - `next_due_at`(UTC `TIMESTAMPTZ`)과 `next_due_local_date`(구독자 로컬 `DATE`)를 함께 보관하므로, 예컨대 `Asia/Seoul` `23:58` 예약이 서버 시각 `D+1 00:01 KST`에 처리되더라도 `local_date = D`, `scheduled_at = D 23:58 KST`가 정확히 유지되어 자정 넘김 누락이 생기지 않는다.
+  - 극단 오프셋(`Pacific/Honolulu` UTC-10, `Pacific/Kiritimati` UTC+14, 비정수 오프셋 `Asia/Kathmandu` UTC+05:45)에서도 각 구독의 로컬 날짜 `local_date`가 독립적으로 계산된다.
+- **DST(일광 절약 시간) 전환:**
+  - **봄 점프(존재하지 않는 시각, 예: `America/New_York` 2026-03-08 `02:30`):** Java `ZonedDateTime.of` 규칙에 따라 갭 길이만큼 앞당겨진 유효 시각(`03:30 EDT`)으로 결정론적 매핑하고, 그 `local_date`에 1회만 발송한다.
+  - **가을 겹침(두 번 발생하는 시각, 예: `America/New_York` 2026-11-01 `01:30`):** `ZonedDateTime.of`는 앞선 오프셋(`01:30 EDT`)을 선택한다. 1시간 뒤 `01:30 EST`가 다시 와도 `next_due_local_date`가 이미 `D+1`로 전진했고 DB `UNIQUE (subscription_id, kind, local_date)`가 있으므로 **중복 발송 0건**이 보장된다.
+- **등록(`POST`)·변경(`PATCH`) 직후 과거 시각 소급 방지:**
+  - 최초 등록·재등록·시각/시간대 변경 시 `next_due_at`은 **`S(d) >= now`인 가장 이른 슬롯**으로 계산한다(예: `21:02`에 `21:00`으로 저장하면 오늘 `21:00`을 소급 발송하지 않고 `D+1 21:00` 예약).
+  - 단, `PATCH`/`POST` 시점에 해당 `local_date`에 이미 `reminder_deliveries` 행(`PENDING`/`CLAIMED`/`SENT`/`FAILED`/`EXPIRED`)이 존재하면 `next_due_at`을 최소 `local_date + 1일` 이후로 설정해 하루 1회(`NTF-03`)와 일관되게 유지한다.
+  - **시간대 변경으로 로컬 날짜가 달라지는 특수 경계:** 예컨대 `2026-12-22T23:30Z`는 `America/New_York`에서 `12-22`이고 `Asia/Seoul`에서 `12-23`이다. 사용자가 `12-22` 발송 후 `Asia/Seoul`로 변경하면 `12-23`은 새 시간대의 다음 날이므로 `UNIQUE(subscription_id, kind, local_date)`는 `12-23`을 허용한다(설계상 허용, `TEST_PLAN`에서 경계 케이스로 검증).
+
+#### 3. 상태 전이 표 (`reminder_deliveries`)
+
+`PRD_V2 §5.2`의 5개 상태(`PENDING`, `CLAIMED`, `SENT`, `FAILED`, `EXPIRED`)를 그대로 사용하고, 세부 원인은 `failure_reason` 고정 코드로 구분한다.
+
+| 현재 상태 | 이벤트 / 트리거 | 가드 조건 (Guard) | 다음 상태 | DB 원자적 갱신 | 외부 요청 / 부수 효과 |
+| --- | --- | --- | --- | --- | --- |
+| `(없음)` | 스케줄러 적재(Enqueue) | `s.active=TRUE` AND `(s.expiration_time IS NULL OR s.expiration_time > now)` AND `S(d) <= now <= S(d)+5m` | `PENDING` | `INSERT ... ON CONFLICT (subscription_id, kind, local_date) DO NOTHING` + `s.next_due_at` → `S(d+1)` | 없음 |
+| `(없음)` | 5분 허용 오차 초과 적재 | `s.active=TRUE` AND `now > S(d)+5m` | `EXPIRED` | `INSERT ... status='EXPIRED', failure_reason='WINDOW_MISSED', completed_at=now ON CONFLICT DO NOTHING` + `s.next_due_at` → 다음 유효 슬롯 | 없음 (초과 누락 집계) |
+| `(없음)` | 클라이언트 만료 시각 도래 | `s.active=TRUE` AND `s.expiration_time <= now` | `(생성 안 함)` | `push_subscriptions`: `active=FALSE, deactivation_reason='CLIENT_EXPIRED', deactivated_at=now, next_due_at=NULL` | 없음 |
+| `PENDING` | 워커 선점(Claim) | `next_attempt_at <= now` AND `s.active=TRUE` AND 미만료 | `CLAIMED` | `FOR UPDATE SKIP LOCKED` → `status='CLAIMED', claimed_by=:w, lease_token=:tok, lease_until=now+leaseDur, dispatch_started_at=NULL` | 커밋 후 HTTP 준비 |
+| `PENDING` | 사용자 해지(`DELETE`) | `DELETE` API TX 내부 | `EXPIRED` | 구독 `UNSUBSCRIBED`와 동일 TX에서 `PENDING` 행 일괄 `EXPIRED`(`UNSUBSCRIBED`, `completed_at=now`) | 즉시 중단(`NTF-04`) |
+| `PENDING` | 선점 시 구독 비활성/만료 확인 | `s.active=FALSE` OR `s.expiration_time <= now` | `EXPIRED` | `status='EXPIRED', failure_reason=COALESCE(s.deactivation_reason,'CLIENT_EXPIRED'), completed_at=now` | HTTP 0회 |
+| `CLAIMED` (`dispatch_started_at IS NULL`) | HTTP 송출 직전 마킹 *(결정안 A 필수, B 선택)* | `lease_token=:tok` AND `now < lease_until` | `CLAIMED` (`dispatch_started_at=now`) | 짧은 TX: `dispatch_started_at=now, attempts=attempts+1, first_attempted_at=COALESCE(first_attempted_at, now), attempted_at=now` | 직후 HTTP `POST` 송출 |
+| `CLAIMED` | 푸시 `2xx` (`200/201/202`) | `status='CLAIMED' AND lease_token=:tok` | `SENT` | `status='SENT', last_http_status=:code, completed_at=now, lease_until=NULL, lease_token=NULL` (일시 DB 오류 시 남은 임대 내 2~3회 멱등 재시도) | 완료 (비활성 구독 재활성화 금지) |
+| `CLAIMED` | `429` · 일시 `5xx` · **연결 전 실패**(DNS/연결 거부/연결 타임아웃) | `lease_token=:tok` AND `s.active=TRUE` AND `attempts < maxAttempts` AND `nextRetryAt <= retryDeadline` | `PENDING` | `status='PENDING', next_attempt_at=:nextRetryAt, lease_until=NULL, lease_token=NULL, dispatch_started_at=NULL, last_http_status=:code, failure_reason=:reason` | 백오프 대기 후 재시도 (`429`는 `Retry-After` 존중·상한 적용) |
+| `CLAIMED` | 위 일시 오류 + 한도/마감 초과 | `lease_token=:tok` AND (`attempts >= maxAttempts` OR `nextRetryAt > retryDeadline`) | `FAILED` | `status='FAILED', lease_until=NULL, lease_token=NULL, last_http_status=:code, failure_reason='RETRY_EXHAUSTED', completed_at=now` | 종료 (`NTF-10`) |
+| `CLAIMED` | 위 일시 오류 + 그사이 해지됨 | `lease_token=:tok` AND `s.active=FALSE` | `EXPIRED` | `status='EXPIRED', lease_until=NULL, lease_token=NULL, failure_reason='UNSUBSCRIBED', completed_at=now` | 재시도 중단 (`NTF-04`) |
+| `CLAIMED` | 푸시 `404` 또는 `410` | `lease_token=:tok` | `EXPIRED` | 동일 TX에서 delivery `EXPIRED`(`EXPIRED_404`/`EXPIRED_410`) + 조건부 구독 만료(`active=TRUE AND updated_at <= :claimedSubUpdatedAt`) | 구독 비활성화 + 재시도 중단 |
+| `CLAIMED` | 영구 `4xx` (`400/401/403/413`) | `lease_token=:tok` | `FAILED` | `status='FAILED', lease_until=NULL, lease_token=NULL, last_http_status=:code, failure_reason='PERMANENT_HTTP_4XX', completed_at=now` | 구독 유지, 재시도 중단 |
+| `CLAIMED` (`dispatch_started_at IS NULL`) | 임대 만료(송출 전 크래시) | `lease_until <= now` AND `dispatch_started_at IS NULL` | `CLAIMED` (재선점) 또는 `EXPIRED`(비활성) | 새 `workerId`·`lease_token`·`lease_until` 발급 (`attempts` 미증가) | **중복 0·누락 0** 재처리 |
+| `CLAIMED` (`dispatch_started_at IS NOT NULL`) | **불명확 구간 U1(임대 만료) / U2(읽기 타임아웃·연결 끊김)** | `lease_until <= now` (U1) 또는 `ReadTimeout/EOF` (U2) | **[사용자 결정 필요]** A: `FAILED`(`OUTCOME_AMBIGUOUS_NO_RETRY`) / B: `PENDING`(한도 내 재시도) | 펜싱 검증 후 승인된 정책에 따라 전이. **일방적 `SENT` 기록 금지** | 아래 §6 분석 참조 |
+| `CLAIMED` | 지연된 구 워커의 뒤늦은 갱신 | `lease_token != :tok` | `(변경 없음)` | `UPDATE ... WHERE id=:id AND status='CLAIMED' AND lease_token=:tok` → `0 rows` | stale write 차단, 경고 로그 |
+| `SENT` / `FAILED` / `EXPIRED` | 모든 이벤트 | 종단 상태 | `(불변)` | 전이 없음 | 재처리 불가 |
+
+#### 4. 복수 워커 잠금·임대 만료 설계 비교 (`NTF-08`, `NTF-09`)
+
+| 전략 | 동작 방식 | 장점 | 단점·위험 | 채택 판단 |
+| --- | --- | --- | --- | --- |
+| **단일 워커 기준선** | 워커 1개가 순차 배치 처리 | 구현 단순, 비교 기준선 제공 | 처리량 상한 낮음, 단일 프로세스 장애 시 정지 | **기준선 측정용(필수)** (`TEST_PLAN V2-P0-26`) |
+| **다중 워커 + 짧은 `FOR UPDATE SKIP LOCKED` + `lease_token` 펜싱** | 선점 TX(수 ms, `SKIP LOCKED` → `CLAIMED` 커밋) → TX 밖 HTTP 발송 → 펜싱 종결 TX(`WHERE lease_token=:tok`) | DB 커넥션/행 잠금을 HTTP 대기 중 점유하지 않음(Supabase Free 저연결 한도 적합), 워커 간 경합·블로킹 0, stale 워커 덮어쓰기 차단 | 임대 만료·펜싱 코드 추가 | **1순위 권장안** (세션 3B에서 기준선 대비 실측 비교) |
+| 긴 TX `FOR UPDATE SKIP LOCKED` (HTTP 중 잠금 유지) | HTTP 응답까지 DB 트랜잭션 유지 | 임대 컬럼 불필요 | 느린 푸시·429 대기 중 커넥션 풀 고갈, `PATCH`/`DELETE` 블로킹 | **기각** |
+| 비잠금 CAS(`UPDATE ... WHERE version=v`) | 잠금 없이 낙관적 선점 후 충돌 재시도 | 잠금 문법 단순 | 다중 워커가 같은 상위 N건을 동시에 읽어 충돌·불필요 쿼리 급증 | 기각(필요 시 비교 참고) |
+
+- **임대 시간 불변식 (필수):** `lease_duration > http_connect_timeout + http_request_timeout + db_finalize_margin`.
+  - 기본 운영/파일럿 권장값: `http_connect_timeout = 3s`, `http_request_timeout = 10s`, `lease_duration = 30s` (로컬 통합 테스트에서는 환경변수로 예: `1s` / `1s` / `3s` 축소 가능).
+  - 이 불변식이 깨지면 정상적으로 느린 HTTP 요청이 끝나기 전에 다른 워커가 재선점해 불필요한 중복 요청이 발생한다.
+- **복구 시간 상한 (`NTF-09`):** `recovery_start <= lease_duration + poll_interval`. 강제 종료(`SIGKILL` / `docker kill`) 시점부터 재처리 시작·완료 시각을 각각 기록한다.
+- **백오프 규칙 (`NTF-10`):**
+  - `429`: `Retry-After` 헤더(초 또는 HTTP-date)가 있으면 이를 사용하되 `[minBackoff=2s, maxBackoff=60s]`로 클램핑(테스트 프로파일에서는 축소 허용). 헤더가 없으면 지수 백오프 `min(base * 2^(attempt-1), maxBackoff) + jitter(0..20%)`.
+  - `5xx`·연결 전 실패: 동일한 상한 있는 지수 백오프 + 지터.
+  - 기본 `maxAttempts = 5`(설정 가능).
+
+#### 5. 해지·만료·변경 경합 처리 (`NTF-04`, `NTF-10`)
+
+| 경합 시나리오 | 발생 시점 | 처리 규칙 | 기대 결과 |
+| --- | --- | --- | --- |
+| **R1. `DELETE` vs `PENDING` (최초/재시도 대기)** | 해지 요청이 `PENDING` 행과 겹침 | `DELETE` TX 내부에서 구독 `active=FALSE`(`UNSUBSCRIBED`)와 동시에 해당 구독의 `PENDING` 행을 `EXPIRED`(`UNSUBSCRIBED`)로 갱신. 워커 선점 쿼리도 `JOIN push_subscriptions`로 `s.active=TRUE` 확인 | 해지 즉시 발송·재시도 중단(`NTF-04`) |
+| **R2. `DELETE` vs `CLAIMED` (HTTP 송출 직전/진행 중)** | 워커가 `CLAIMED` 직후 사용자가 `DELETE` | ① HTTP 송출 전 `dispatch_started_at` 마킹 TX에서 `s.active=TRUE`를 재확인(비활성이면 `EXPIRED` 전환, HTTP 0회). ② 이미 TCP 송출 이후 `DELETE`가 커밋된 경우: HTTP `2xx`면 사실 기록(`SENT`, 구독 재활성화 금지), `429`/`5xx`/실패면 종결 TX에서 `s.active=FALSE`를 확인해 재시도 없이 `EXPIRED`(`UNSUBSCRIBED`) 종료 | 송출 전 100% 차단, 송출 중 실패 건 재시도 0회 |
+| **R3. `404/410` 만료 vs 동시 `POST` 재등록** | 워커가 `410`을 받은 직후 사용자가 동일 endpoint로 `POST` 재등록 | 선점 시 스냅샷한 `claimed_sub_updated_at`을 보관하고, `deactivateAsExpired`는 `WHERE id=:id AND active=TRUE AND updated_at <= :claimedSubUpdatedAt` 조건부 갱신으로 수행(이미 `UNSUBSCRIBED`인 경우 기존 사유 보존) | 구 응답의 `410`이 최신 재등록 구독을 잘못 비활성화하는 경합 차단 |
+| **R4. `PATCH` (시각/시간대 변경) vs 당일 이미 생성된 발송 건** | 당일 `SENT`/`CLAIMED`/`PENDING` 존재 중 시각 변경 | `PATCH` 시 당일 `local_date`에 `reminder_deliveries` 행 존재 여부를 확인해 있으면 `next_due_at`을 `local_date + 1일`로 설정(없으면 `S(d) >= now`인 가장 이른 슬롯) | 당일 중복 발송 0건(`NTF-03`), 다음 날부터 변경 시각 반영 |
+| **R5. 다중 워커/Cron 동시 Enqueue** | 복수 워커가 같은 분에 `push_subscriptions` 조회 | `push_subscriptions` 조회에 `FOR UPDATE SKIP LOCKED` + `reminder_deliveries` `ON CONFLICT (subscription_id, kind, local_date) DO NOTHING` 이중 방어 | 행 잠금 경합 최소화 + DB 유일성 절대 보장 |
+
+#### 6. 외부 푸시 수락 불명확 구간 분석 및 사용자 결정 필요 항목 (`[사용자 결정 필요]`)
+
+> 배경: [TEST_PLAN V2-P0-26](testing/TEST_PLAN.md#발송-엔진-비교-v2-p0-26)은 *"로컬 발송 상태의 유일성, 외부 요청 횟수, 푸시 서비스 수락 횟수를 따로 센다. 응답 유실로 외부 수락 여부를 결정할 수 없는 구간은 재시도와 중복 위험을 설계 검수에 올리고 실제 관측 결과로 판정한다. DB 제약만으로 외부 중복 수신 방지를 판정하지 않는다."*고 명시한다.
+
+##### 왜 이 구간이 구조적으로 발생하는가
+
+Web Push(RFC 8030)는 PostgreSQL과 외부 푸시 서비스(FCM/APNs/Mozilla autopush) 사이의 2단계 커밋(2PC)이나 조회 가능한 멱등성 키를 표준으로 제공하지 않는다. 따라서 아래 두 하위 구간(**U1·U2**)에서는 워커가 푸시 서비스의 실제 수락(`201 Created`) 여부를 확정할 수 없다.
+
+- **U1 (수락 후 DB 기록 전 실패):** 푸시 서비스가 `201 Created`를 반환했으나, 워커가 `UPDATE reminder_deliveries SET status = 'SENT'`를 커밋하기 직전에 강제 종료(`SIGKILL`/OOM)되거나 DB 연결이 임대 만료(`lease_until`) 이후까지 복구되지 않음. *(단, 프로세스가 살아 있고 DB만 일시 단절된 경우는 남은 임대 내 2~3회 짧은 멱등 `SENT` 갱신 재시도로 대부분 흡수한다.)*
+- **U2 (송출 후 응답 유실):** 워커가 HTTP `POST` 요청 바이트를 소켓에 기록한 뒤 응답 읽기 타임아웃(`HttpTimeoutException`) 또는 연결 리셋(`EOF`/`IOException`)이 발생함. 푸시 서비스가 요청을 아예 못 받았는지, 수락(`201`)했으나 응답 패킷이 유실됐는지 구분할 수 없다.
+
+*(참고: RFC 8030 `Topic` 헤더는 기기가 오프라인이어서 푸시 서버에 아직 쌓여 있는 미전달 메시지만 교체하며, 이미 온라인 기기로 전달된 뒤의 2번째 요청은 막지 못한다. `frontend/sw.js`의 `tag: "gureum-daily-reminder", renotify: false`도 알림 트레이에 남아 있을 때 시각적 겹침만 줄일 뿐 외부 푸시 서비스 수락 횟수는 2회로 집계된다.)*
+
+##### 구간 분리로 축소되는 범위 (결정과 무관하게 공통 적용)
+
+1. **송출 전 크래시 (`CLAIMED`, `dispatch_started_at IS NULL`):** 외부 HTTP 요청 **0건**이 확정적이므로 임대 만료 후 재처리해도 **누락 0 · 중복 0**.
+2. **연결 전 실패 (DNS 실패 · 연결 거부 · 연결 타임아웃):** 요청 본문이 푸시 서버에 도달하지 않았으므로 백오프 재시도해도 **중복 0**.
+3. **명시적 거절 응답 (`429`, `5xx`):** 푸시 서버가 미수락을 명시했으므로 백오프 재시도해도 **중복 0**.
+4. **불명확 구간 (`U1`, `U2`):** 위 1~3을 제외한 **물리적 최소 구간**에서만 아래 정책 선택이 필요하다.
+
+##### 불명확 구간(`U1`·`U2`) 처리 대안 비교 및 수용 기준 충돌
+
+| 대안 | 동작 방식 | 누락 위험 | 외부 중복 수락 위험 | 수용 기준과의 정합·충돌 |
+| --- | --- | --- | --- | --- |
+| **기각안 C: 일방적 완료(`SENT`) 처리** | U1·U2 발생 시 확인 없이 `SENT`로 마킹 | **높음** (실제 미도달 시 조용한 누락) | 0 | **설계상 기각.** 확인하지 않은 성공 선언 금지(AGENTS 원칙) 및 `TEST_PLAN` 성공/누락 계측 왜곡 |
+| **결정안 A: At-Most-Once (엄격 중복 0 우선, `FAILED` 격리·비재시도)** | HTTP 송출 직전 `dispatch_started_at`을 짧은 TX로 커밋. U1(임대 만료 시 `dispatch_started_at IS NOT NULL`) 또는 U2(읽기 타임아웃/EOF) 시 재시도하지 않고 `FAILED`(`OUTCOME_AMBIGUOUS_NO_RETRY`)로 격리 + `ambiguous_count` 별도 집계 | **존재 (> 0)** — `dispatch_started_at` 커밋 직후 TCP 도달 전 크래시 또는 요청 패킷 유실 시 당일 1회 누락 | **0 (엄격 보장)** — 외부 푸시 수락 횟수 항상 `<= 1` | `NTF-03`·`NTF-09`·`NFR-06`·`QA16`의 "외부 수락 기준 중복 0건"을 엄격 충족. **충돌:** `NTF-09`의 "처리 도중 강제 종료 시 재처리"는 송출 전 크래시만 자동 재처리(송출 중/후 크래시는 `FAILED` 격리)로, `QA17`의 "타임아웃"은 연결 타임아웃=재시도 / 읽기 타임아웃=비재시도 격리로 해석 명시 필요. 건당 DB 쓰기 1회 추가 |
+| **결정안 B: At-Least-Once (도달·복구 우선, 제한 재시도 + `Topic`/SW `tag` 완화)** | U1(임대 만료) 및 U2(읽기 타임아웃/EOF) 모두 `maxAttempts` 내 재시도. RFC 8030 `Topic`(`d-<local_date>`) + `sw.js` `tag`/`renotify: false` 병행, `external_accepted_count`와 `ambiguous_retry_count` 별도 계측 | **매우 낮음 (~0)** — 한도 내 재시도로 미도달 복구 | **존재 (> 0)** — 푸시 서버가 이미 `201` 수락한 U1·U2에서는 외부 수락 횟수 2회 발생 가능 | `NTF-09`(강제 종료 후 재처리)·`QA17`(읽기 타임아웃 포함 재시도) 기대에 부합, 추가 DB 쓰기 0. **충돌:** `NTF-03`·`NTF-09`·`NFR-06`·`QA16`의 "중복 0건"을 **"DB 행 1건 + 명확 구간(동시 잠금·송출 전 크래시·429/5xx 재시도) 외부 중복 0건, 불명확 구간(U1·U2)은 별도 계측·수용"**으로 해석 명시 필요 |
+
+- **권장안 및 사용자 결정 요청 (`[사용자 결정 필요]`):**
+  - 서비스 성격("하루 끝 1회 부드러운 알림, 중복 알림이 오면 부담감 유발 가능" vs "가끔 1건 누락보다 워커 복구·도달 우선")과 `PRD_V2` 해석에 직결되므로 에이전트가 임의로 확정하지 않고 사용자 결정을 요청한다.
+  - **추천(세션 3A 의견):** 포트폴리오/기술 검증의 투명성과 `NTF-03`/`NTF-09`의 "중복 발송 0건" 문구를 외부 수락 기준으로까지 지키려면 **결정안 A(송출 직전 `dispatch_started_at` 기록 + U1·U2 비재시도 `FAILED` 격리)**가 명쾌하고, 반대로 일시적 네트워크 읽기 타임아웃 복구율과 단순성(DB 쓰기 1회 절감)을 우선한다면 **결정안 B(재시도 + `Topic`/`tag` 완화 + 불명확 구간 중복 별도 계측)**가 실용적이다.
+  - **세션 3B 구현 방어:** 어느 안이 선택되든 `AmbiguousOutcomePolicy` (`FAIL_NO_RETRY` vs `RETRY_BOUNDED`)를 명시적 설정/전략으로 분리해 두면, 공통 엔진(구간 분리·펜싱·임대·백오프·계측)을 그대로 구현하면서 두 시나리오 모두 가짜 푸시 서버 결함 주입으로 관측·비교할 수 있다. 단, 기본 운영 정책은 사용자 결정 전까지 확정으로 표기하지 않는다.
 
 ### V2-P0-19 Web Push 지원 범위
 
