@@ -710,4 +710,73 @@ class ReminderDispatchPostgresIT {
             enqueueLogger.detachAppender(appender);
         }
     }
+
+    @Test
+    void p3Sec02_decryptFailureKeepsPreSendStateWithoutFalseAmbiguous() {
+        Logger dispatchLogger = (Logger) LoggerFactory.getLogger(ReminderDispatchService.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        dispatchLogger.addAppender(appender);
+
+        try {
+            String canaryCiphertext = "v1:CORRUPT_CANARY_IV:CORRUPT_CANARY_CT";
+            String canaryEndpoint = fakePush.endpoint("decrypt-recovered");
+            UUID subId = UUID.randomUUID();
+            String endpointHash = crypto.sha256Hex(canaryEndpoint);
+            Instant now = Instant.now();
+
+            jdbcTemplate.update(
+                    """
+                    INSERT INTO push_subscriptions (
+                        id, endpoint_hash, endpoint_ciphertext, p256dh_ciphertext, auth_ciphertext,
+                        remind_time, time_zone, active, manage_token_hash, next_due_at, next_due_local_date,
+                        created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, '21:00', 'Asia/Seoul', TRUE, ?, ?, ?, NOW(), NOW())
+                    """,
+                    subId,
+                    endpointHash,
+                    canaryCiphertext,
+                    crypto.encrypt(ReminderInputValidatorTest.validP256dh()),
+                    crypto.encrypt(ReminderInputValidatorTest.validAuth()),
+                    crypto.sha256Hex("token-" + subId),
+                    Timestamp.from(now.minusSeconds(5)),
+                    Date.valueOf(LocalDate.now()));
+
+            assertEquals(1, enqueueService.enqueueBatch(now, 10));
+            assertThrows(IllegalStateException.class, () -> dispatchService.dispatchBatch("w-dec-fail", 10));
+
+            Map<String, Object> row = deliveryFor(subId);
+            assertEquals("CLAIMED", row.get("status"));
+            assertNull(row.get("dispatch_started_at"), "dispatch_started_at must remain NULL when decrypt fails");
+            assertEquals(0, ((Number) row.get("attempts")).intValue());
+            assertEquals(0, fakePush.totalHttpAttempts());
+            assertEquals(0L, metrics.getAmbiguousCount());
+
+            // Verify log emits safe event code only (no ciphertext or secret)
+            assertTrue(appender.list.stream().anyMatch(e -> e.getFormattedMessage().contains("event=delivery_decrypt_failed")));
+            for (ILoggingEvent event : appender.list) {
+                assertFalse(event.getFormattedMessage().contains("CORRUPT_CANARY"));
+            }
+
+            // Once valid ciphertext is restored and lease expires, worker reclaims as pre-send and succeeds (no false U1)
+            jdbcTemplate.update(
+                    "UPDATE push_subscriptions SET endpoint_ciphertext = ? WHERE id = ?",
+                    crypto.encrypt(canaryEndpoint),
+                    subId);
+            jdbcTemplate.update(
+                    "UPDATE reminder_deliveries SET lease_until = NOW() - INTERVAL '1 second' WHERE subscription_id = ?",
+                    subId);
+
+            assertEquals(1, dispatchService.dispatchBatch("w-dec-ok", 10));
+            Map<String, Object> recovered = deliveryFor(subId);
+            assertEquals("SENT", recovered.get("status"));
+            assertEquals(1, ((Number) recovered.get("attempts")).intValue());
+            assertEquals(1, fakePush.totalHttpAttempts());
+            assertEquals(1, fakePush.acceptedCount());
+            assertEquals(1L, metrics.getReclaimedPreSend());
+            assertEquals(0L, metrics.getAmbiguousCount());
+        } finally {
+            dispatchLogger.detachAppender(appender);
+        }
+    }
 }

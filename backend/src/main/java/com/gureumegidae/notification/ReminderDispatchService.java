@@ -262,22 +262,36 @@ public class ReminderDispatchService {
     }
 
     /**
-     * Step 2~4: Mark dispatch_started_at (TX), send HTTP outside TX, finalize with fencing token (TX).
+     * Step 2~4: Decrypt outside TX, mark dispatch_started_at (TX), send HTTP outside TX, finalize fenced (TX).
+     * Decrypting before markDispatchStarted prevents false U1 (OUTCOME_AMBIGUOUS_NO_RETRY) isolation
+     * on encryption key mismatches or corrupted ciphertexts.
      */
     void processClaimed(ClaimedDelivery delivery) {
         processClaimed(delivery, Instant.now(clock));
     }
 
     void processClaimed(ClaimedDelivery delivery, Instant startNow) {
+        // Decrypt strictly outside DB transactions and before markDispatchStarted.
+        String endpoint;
+        String p256dh;
+        String auth;
+        try {
+            endpoint = crypto.decrypt(delivery.endpointCiphertext());
+            p256dh = crypto.decrypt(delivery.p256dhCiphertext());
+            auth = crypto.decrypt(delivery.authCiphertext());
+        } catch (IllegalStateException ex) {
+            log.error(
+                    "event=delivery_decrypt_failed deliveryId={} subscriptionId={} hashPrefix={}",
+                    delivery.id(),
+                    delivery.subscriptionId(),
+                    delivery.endpointHashPrefix());
+            throw ex;
+        }
+
         StartResult start = markDispatchStarted(delivery, startNow);
         if (start == null || !start.proceed()) {
             return;
         }
-
-        // Decrypt & execute HTTP strictly outside DB transactions.
-        String endpoint = crypto.decrypt(delivery.endpointCiphertext());
-        String p256dh = crypto.decrypt(delivery.p256dhCiphertext());
-        String auth = crypto.decrypt(delivery.authCiphertext());
 
         metrics.recordHttpAttempt();
         PushTransport.PushSendResult sendResult = pushTransport.send(new PushTransport.PushSendRequest(

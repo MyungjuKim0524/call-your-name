@@ -14,7 +14,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**. Phase 3 **`V2-P3-01`·`V2-P3-02`·`V2-P3-03` 구현·로컬 검증 완료**(`IN_PROGRESS`, 단위·PG17.6 35/35, 클린 3× QA18 벤치마크·Compose `--scale worker=2` 복구·로그 미노출 PASS). 다음: **`V2-P3-01~03` R32 독립 검수** 및 `V2-P3-04`(외부 파일럿·실기기) | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [D-027](DECISIONS.md) · [ERD](ERD.md) · [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-03-구현-및-qa10111618-검증-세션-3b-l3-2026-12-22) |
+| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**. Phase 3 **`V2-P3-01`·`V2-P3-02`·`V2-P3-03` 구현·로컬 검증 완료**(`IN_PROGRESS`, 단위·PG17.6 **36/36**, 클린 3× QA18 벤치마크·Compose `--scale worker=2` 복구·로그 미노출 PASS, 복호화 선행/거짓 `U1` 방지 반영). 다음: **`V2-P3-01~03` R32 독립 검수** 및 `V2-P3-04`(외부 파일럿·실기기) | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [D-027](DECISIONS.md) · [ERD](ERD.md) · [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-03-구현-및-qa10111618-검증-세션-3b-l3-2026-12-22) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
