@@ -1,5 +1,6 @@
 package com.gureumegidae.notification;
 
+import java.util.function.BooleanSupplier;
 import org.springframework.stereotype.Service;
 
 /**
@@ -27,6 +28,20 @@ public class ReminderDispatchEngine {
         properties.validateLeaseInvariant();
         int enqueued = enqueueService.enqueueBatch();
         int dispatched = dispatchService.dispatchBatch();
+        return new RunSummary(enqueued, dispatched);
+    }
+
+    RunSummary runOnce(BooleanSupplier canStartDelivery) {
+        properties.validateLeaseInvariant();
+        int enqueued = enqueueService.enqueueBatch();
+        int dispatched = 0;
+        while (dispatched < properties.getBatchSize() && canStartDelivery.getAsBoolean()) {
+            int claimed = dispatchService.dispatchBatch(properties.getWorkerId(), 1, canStartDelivery);
+            if (claimed == 0) {
+                break;
+            }
+            dispatched += claimed;
+        }
         return new RunSummary(enqueued, dispatched);
     }
 

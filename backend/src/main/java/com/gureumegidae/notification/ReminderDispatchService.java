@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,11 +91,15 @@ public class ReminderDispatchService {
     }
 
     public int dispatchBatch(String workerId, int batchSize) {
+        return dispatchBatch(workerId, batchSize, () -> true);
+    }
+
+    int dispatchBatch(String workerId, int batchSize, BooleanSupplier canStartDelivery) {
         Instant now = Instant.now(clock);
         List<ClaimedDelivery> claimed = claimBatch(workerId, now, batchSize);
         for (ClaimedDelivery delivery : claimed) {
             try {
-                processClaimed(delivery);
+                processClaimed(delivery, Instant.now(clock), canStartDelivery);
             } catch (RuntimeException ex) {
                 // Isolate per-item failures so healthy items already CLAIMED in the batch finish without starvation.
                 log.error(
@@ -302,6 +307,10 @@ public class ReminderDispatchService {
     }
 
     void processClaimed(ClaimedDelivery delivery, Instant startNow) {
+        processClaimed(delivery, startNow, () -> true);
+    }
+
+    private void processClaimed(ClaimedDelivery delivery, Instant startNow, BooleanSupplier canStartDelivery) {
         // Decrypt strictly outside DB transactions and before markDispatchStarted.
         String endpoint;
         String p256dh;
@@ -315,6 +324,10 @@ public class ReminderDispatchService {
             return;
         }
 
+        if (!canStartDelivery.getAsBoolean()) {
+            // The next cycle can reclaim this lease without consuming an attempt.
+            return;
+        }
         StartResult start = markDispatchStarted(delivery, startNow);
         if (start == null || !start.proceed()) {
             return;

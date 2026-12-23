@@ -82,7 +82,9 @@ final class VapidSigner {
         }
         int port = endpoint.getPort();
         String origin = scheme.toLowerCase(Locale.ROOT) + "://" + host.toLowerCase(Locale.ROOT);
-        return port == -1 ? origin : origin + ":" + port;
+        boolean defaultPort = ("https".equalsIgnoreCase(scheme) && port == 443)
+                || ("http".equalsIgnoreCase(scheme) && port == 80);
+        return port == -1 || defaultPort ? origin : origin + ":" + port;
     }
 
     private void verifyPair() throws GeneralSecurityException {

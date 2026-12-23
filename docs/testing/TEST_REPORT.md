@@ -1177,3 +1177,33 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 4. **320×568 이름 패널 열림 시 강아지 얼굴 가림** (`ui-overhaul.spec.mjs` 감지): 패널 내부 입력·기억 행이 줄바꿈돼 높이가 커짐 → 패널 내 두 행을 한 줄 배치로 압축해 강아지 3마리 얼굴 노출 확보.
 5. **장면 중단 복귀(`.status-banner`) 시 벽난로 이름표↔책장 접촉** (캡처 육안 점검에서 발견): 복귀 배너가 대화창 높이를 늘려 `.cabin-wall`이 줄어들며 접촉 → 기본 `.cabin-wall` `min-height: 264px`·벽난로 `156×128` 조정 및 E2E 회귀 검사 추가로 해소.
 6. **초기 로드 시 방 전체 파란 포커스 테두리** (캡처 육안 점검에서 발견): 프로그래밍 `.screen[tabindex="-1"]` 포커스가 `:focus-visible`에 걸려 방 전체 외곽에 파란 테두리 표시 → `.screen:focus { outline: none; }`으로 정리(포커스 이동 I06과 모든 인터랙티브 요소의 3px `:focus-visible` X06은 유지).
+
+
+## V2-P3-04 G1~G4 독립 검수 R32 (2026-12-23) — REVISE
+
+- 대상 `8ff2a0b55763e22c4192c7373181420b03efc95c` 및 부모 대비 diff. 검수 트리 HEAD는 Phase 2 `7aae362`이므로 대상 커밋의 AGENTS, CURRENT_STATE, active, PRD_V2 §4.9·QA10, D-028, API, OPERATIONS §11과 해당 소스·테스트를 직접 대조했다. 구현 수정과 Phase 상태 전환은 하지 않았다.
+- **G1 높음 — Compose 발송 중지 설정 누락.** `docker-compose.yml:43,83`에서 API에 Cron 활성화만 전달하고 `DISPATCH_ENABLED`는 worker에만 전달한다. `CRON_TRIGGER_ENABLED=true`, `DISPATCH_ENABLED=false`로 `docker compose config --format json` 검증 시 api에는 후자가 누락되고 worker만 false였다. API는 application.properties 기본 true로 동작해 유효한 인증 요청이 컨트롤러의 503 분기를 지나 발송할 수 있다. API에도 전달하고 해당 조합에서 503 및 엔진 미호출을 검증해야 한다. Render 직접 설정과 구분한다.
+- **G1 중간 — 실행 예산 초과.** `InternalDispatchController.java:111–121`의 마감 확인은 runOnce 종료 후에만 있다. `ReminderDispatchService.java:91–107`은 배치를 순차 처리한다. 세 건이 각각 9초 걸리면 첫 배치만 27초로, 20초 예산과 Worker 25초 제한을 모두 넘긴다. 이는 코드 경로 계산이며 지연 실측은 하지 않았다. 남은 시간에 맞춰 선점량과 전송 대기를 제한하고 미처리 건의 재선점 및 느린 전송 회귀 테스트를 추가해야 한다.
+- **G2 중간 — VAPID aud 정규화 누락.** `VapidSigner.java:83–85`는 명시된 기본 포트도 보존한다. 입력 검증을 통과하는 `https://push.example.test:443/send`의 aud는 `https://push.example.test`여야 한다([RFC 8292 §2](https://www.rfc-editor.org/rfc/rfc8292#section-2), [RFC 6454 §6.1](https://www.rfc-editor.org/rfc/rfc6454#section-6.1)). 기본 포트를 생략하고 기존 8443 보존과 443 생략을 함께 검증해야 한다.
+- **G3·G4** 대상 설정에서 추가 차단 결함은 발견하지 않았다. PORT와 SERVER_PORT 우선순위 주의사항, 풀 기본값 및 native 선택과 getRemoteAddr 사용을 확인했다. 실제 Render 프록시 체인과 주소별 제한은 미확인이다.
+- **PASS** 대상 git archive에서 Node `node --test review/docs/pilot/*.test.mjs` 8/8, 외부망 없는 임시 PostgreSQL 17.6 + Temurin 21 JDK, TEST_DB_URL 지정 후 `sh gradlew --offline --no-daemon test` BUILD SUCCESSFUL. 후속 XML 집계 명령은 셸 인용 오류로 실패해 JUnit 건수·skip 수는 독립 확인하지 못했다.
+- **NOT RUN** Compose 전체 송수신 재실행, 외부 배포·7일 파일럿·실기기. 수정 후 G1·G2 재검수 필요. 이 판정은 Phase 종료 검수가 아니다.
+
+
+## V2-P3-04 G1·G2 R32 지적 수정 검증 (2026-12-23)
+
+- 대상은 Phase 3 브랜치 `13c6acf`에 대한 G1·G2 수정 워킹 트리다. R32 1차 지적 세 건을 반영했다. 독립 재검수는 대기 중이다.
+- **G1 Compose PASS.** `DISPATCH_ENABLED=false`와 `CRON_TRIGGER_ENABLED=true`를 지정해 `docker compose config --format json`으로 API·워커 환경을 검사했다. API는 발송 비활성으로 설정됐고 컨트롤러 회귀 테스트에서 유효한 토큰의 요청에 503을 반환하며 엔진을 호출하지 않았다.
+- **G1 Cron PASS.** PostgreSQL과 로컬 가짜 푸시 서버를 사용했다. 단조 시계를 9초 전진시킨 첫 발송 뒤 남은 두 건은 시도 횟수 0의 PENDING을 유지했고 다음 호출에서 한 번씩 발송됐다. 선점 후 예산이 부족하면 송출 시작을 기록하지 않고 임대 만료 이후 한 번만 발송하는 경로도 검증했다. 본문이 지연된 HTTP 201 응답은 헤더로 결과를 확인했다. DB 연결·쿼리·기록 지연은 요청의 전체 응답 시간을 늘릴 수 있다.
+- **G2 VAPID PASS.** `https:443` 및 `http:80` 생략과 기존 비기본 포트 8443 보존, 서명 및 암호화 회귀를 검증했다.
+- **JUnit·통합 PASS.** Temurin 21과 격리된 PostgreSQL 17.6에서 `TEST_DB_URL` 지정 후 `sh gradlew --offline --no-daemon test` 실행. JUnit XML 기준 60건 중 59건 통과, 선택 벤치마크 1건 skip, 실패·오류 0건. 발송·구독 PostgreSQL 통합 테스트 20/20 통과.
+- **NOT RUN** Compose 전체 송수신, 실제 Render·Cloudflare 환경, 7일 파일럿·실기기, R32 독립 재검수.
+
+
+## V2-P3-04 G1·G2 R32 독립 재검수 (2026-12-23) — 수정본 PASS
+
+- 기준 `13c6acfb54a29ba18712560e485af222f38f884a` + Phase 3 미커밋 수정본. PowerShell `git diff -- backend docker-compose.yml 2>$null | git hash-object --stdin` 결과 `5315d3c5372e11f946d8e2d63560f96b61929362` 검증 전후 동일. PRD QA10, D-028, API, OPERATIONS 및 1차 지적과 대조. 수정 커밋 확정 후 검수본과 동일성 확인 필요.
+- G1 해소. Cron true, 발송 false로 `docker compose config --format json`에서 API·worker 모두 false 확인. 인증된 요청 503 및 엔진 미호출 회귀 통과. 단조 시계로 9초 경과를 모사한 뒤 잔여 2건의 다음 실행 처리, 선점 후 예산 부족 시 시도 차감 없이 임대 만료 후 재선점, HTTP 본문 대기 회피 확인. 기본 20초 중 18초 이상 남을 때 한 건씩 선점하며 DB 지연 시 전체 응답 시간은 초과 가능.
+- G2 해소. VAPID aud 기본 포트 443·80 생략, 8443 보존과 서명·전송 회귀 통과.
+- 직접 실행 PASS. 외부망 차단 임시 PostgreSQL 17.6 + Temurin 21에 소스 복사 후 TEST_DB_URL 지정, `sh gradlew --offline --no-daemon test` 38초. XML 60건 중 59 통과, 선택 벤치마크 1 skip, 실패·오류 0. PG 통합 20/20. `git diff --check` 통과.
+- NOT RUN. Compose 전체 송수신, 외부 파일럿·실기기, Phase 종료 검수. V2-P3-04 IN_PROGRESS 유지.

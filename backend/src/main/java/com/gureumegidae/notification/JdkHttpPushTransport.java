@@ -1,6 +1,7 @@
 package com.gureumegidae.notification;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.ConnectException;
 import java.net.URI;
 import java.net.UnknownHostException;
@@ -102,7 +103,13 @@ public class JdkHttpPushTransport implements PushTransport {
         HttpRequest httpRequest = builder.build();
 
         try {
-            HttpResponse<Void> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.discarding());
+            HttpResponse<InputStream> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofInputStream());
+            // The status and headers determine the outcome. Do not wait for an unused body.
+            try {
+                response.body().close();
+            } catch (IOException ignored) {
+                // The response status is already known.
+            }
             int status = response.statusCode();
             if (status >= 200 && status < 300) {
                 return PushSendResult.accepted(status);

@@ -3,12 +3,12 @@ package com.gureumegidae.notification;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
+import java.util.function.LongSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li>Bearer token compared via SHA-256 digests in constant time; the token is never logged.</li>
  *   <li>Single-flight per instance: an overlapping call returns 409 {@code skipped_in_flight}.
  *       Cross-instance safety still comes from {@code FOR UPDATE SKIP LOCKED} and leases.</li>
- *   <li>Runs engine cycles until a batch is not full or the time budget is used, and returns counts only.</li>
+ *   <li>Starts work only while there is time for another delivery attempt, and returns counts only.</li>
  *   <li>Not mapped for CORS and outside the {@code /api/v1/**} browser API.</li>
  * </ul>
  */
@@ -46,8 +46,8 @@ public class InternalDispatchController {
     private final DispatchProperties dispatchProperties;
     private final boolean enabled;
     private final byte[] tokenDigest;
-    private final Duration maxRunDuration;
-    private final Clock clock;
+    private final long maxRunNanos;
+    private final LongSupplier nanoTime;
     private final AtomicBoolean inFlight = new AtomicBoolean(false);
 
     @Autowired
@@ -57,7 +57,7 @@ public class InternalDispatchController {
             @Value("${app.cron-trigger.enabled:false}") boolean enabled,
             @Value("${app.cron-trigger.token:}") String token,
             @Value("${app.cron-trigger.max-run-duration:20s}") Duration maxRunDuration) {
-        this(engine, dispatchProperties, enabled, token, maxRunDuration, Clock.systemUTC());
+        this(engine, dispatchProperties, enabled, token, maxRunDuration, System::nanoTime);
     }
 
     InternalDispatchController(
@@ -66,12 +66,11 @@ public class InternalDispatchController {
             boolean enabled,
             String token,
             Duration maxRunDuration,
-            Clock clock) {
+            LongSupplier nanoTime) {
         this.engine = engine;
         this.dispatchProperties = dispatchProperties;
         this.enabled = enabled;
-        this.clock = clock;
-        this.maxRunDuration = maxRunDuration;
+        this.nanoTime = nanoTime;
         if (enabled) {
             String trimmed = token == null ? "" : token.trim();
             if (trimmed.length() < MIN_TOKEN_LENGTH) {
@@ -81,9 +80,14 @@ public class InternalDispatchController {
             if (maxRunDuration == null || maxRunDuration.isNegative() || maxRunDuration.isZero()) {
                 throw new IllegalStateException("app.cron-trigger.max-run-duration must be positive");
             }
+            if (dispatchProperties.isEnabled() && maxRunDuration.compareTo(dispatchProperties.dispatchAttemptBudget()) <= 0) {
+                throw new IllegalStateException("Cron run duration must exceed the dispatch attempt budget");
+            }
+            this.maxRunNanos = maxRunDuration.toNanos();
             this.tokenDigest = sha256(trimmed);
         } else {
             this.tokenDigest = null;
+            this.maxRunNanos = 0;
         }
     }
 
@@ -104,24 +108,25 @@ public class InternalDispatchController {
             log.info("event=cron_trigger_skipped reason=in_flight");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("status", "skipped_in_flight"));
         }
-        Instant start = clock.instant();
+        long start = nanoTime.getAsLong();
         int cycles = 0;
         int enqueued = 0;
         int dispatched = 0;
         try {
-            Instant deadline = start.plus(maxRunDuration);
-            while (true) {
-                ReminderDispatchEngine.RunSummary summary = engine.runOnce();
+            long attemptNanos = dispatchProperties.dispatchAttemptBudget().toNanos();
+            BooleanSupplier canStartDelivery = () -> maxRunNanos - (nanoTime.getAsLong() - start) >= attemptNanos;
+            while (canStartDelivery.getAsBoolean()) {
+                ReminderDispatchEngine.RunSummary summary = engine.runOnce(canStartDelivery);
                 cycles++;
                 enqueued += summary.enqueuedProcessed();
                 dispatched += summary.dispatchedClaimed();
                 boolean batchFull = summary.dispatchedClaimed() >= dispatchProperties.getBatchSize()
                         || summary.enqueuedProcessed() >= dispatchProperties.getBatchSize();
-                if (!batchFull || !clock.instant().isBefore(deadline)) {
+                if (!batchFull) {
                     break;
                 }
             }
-            long durationMs = Duration.between(start, clock.instant()).toMillis();
+            long durationMs = Duration.ofNanos(nanoTime.getAsLong() - start).toMillis();
             log.info(
                     "event=cron_trigger_run cycles={} enqueued={} dispatched={} durationMs={}",
                     cycles, enqueued, dispatched, durationMs);

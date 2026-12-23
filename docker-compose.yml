@@ -40,6 +40,7 @@ services:
       VAPID_SUBJECT: ${VAPID_SUBJECT:-https://gureume-gidae.vercel.app}
       PUSH_ALLOW_INSECURE_ENDPOINT: ${PUSH_ALLOW_INSECURE_ENDPOINT:-false}
       # V2-P3-04 pilot parity (D-028): disabled / unchanged by default
+      DISPATCH_ENABLED: ${DISPATCH_ENABLED:-true}
       CRON_TRIGGER_ENABLED: ${CRON_TRIGGER_ENABLED:-false}
       CRON_TRIGGER_TOKEN: ${CRON_TRIGGER_TOKEN:-}
       FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}

@@ -27,6 +27,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -109,6 +110,9 @@ class ReminderDispatchPostgresIT {
     @Autowired
     private DispatchMetrics metrics;
 
+    @Autowired
+    private ReminderDispatchEngine engine;
+
     @BeforeEach
     void resetState() {
         jdbcTemplate.execute("DELETE FROM reminder_deliveries");
@@ -117,6 +121,54 @@ class ReminderDispatchPostgresIT {
         metrics.reset();
         fakePush.resetCounters();
         rawDrop.resetCounters();
+    }
+
+    @Test
+    void cronStopsClaimingAfterSlowDeliveryAndNextRunDrainsPendingRows() {
+        Instant due = Instant.now().minusSeconds(5);
+        for (int i = 0; i < 3; i++) {
+            insertSubscription(fakePush.endpoint("cron-budget-" + i), "21:00", "Asia/Seoul", due, LocalDate.now());
+        }
+        DispatchProperties pilot = new DispatchProperties();
+        AtomicLong elapsed = new AtomicLong();
+        String token = "synthetic-cron-budget-token-for-test";
+        InternalDispatchController controller = new InternalDispatchController(
+                engine, pilot, true, token, Duration.ofSeconds(20), elapsed::get);
+        dispatchService.setBeforeSentCommitHook(id -> elapsed.addAndGet(Duration.ofSeconds(9).toNanos()));
+
+        var first = controller.run("Bearer " + token);
+        assertEquals(200, first.getStatusCode().value());
+        assertEquals(1, first.getBody().get("dispatched"));
+        assertEquals(1, fakePush.totalHttpAttempts());
+        assertEquals(2, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM reminder_deliveries WHERE status = 'PENDING' AND attempts = 0", Integer.class));
+
+        dispatchService.setBeforeSentCommitHook(null);
+        var second = controller.run("Bearer " + token);
+        assertEquals(200, second.getStatusCode().value());
+        assertEquals(2, second.getBody().get("dispatched"));
+        assertEquals(3, fakePush.totalHttpAttempts());
+        assertEquals(3, jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM reminder_deliveries WHERE status = 'SENT' AND attempts = 1", Integer.class));
+    }
+
+    @Test
+    void cronClaimWithoutTimeToStartIsReclaimedWithoutConsumingAttempt() {
+        Instant now = Instant.now();
+        UUID subId = insertSubscription(fakePush.endpoint("cron-lease"), "21:00", "Asia/Seoul",
+                now.minusSeconds(5), LocalDate.now());
+        enqueueService.enqueueBatch();
+        assertEquals(1, dispatchService.dispatchBatch("first-cron", 1, () -> false));
+        assertEquals(0, fakePush.totalHttpAttempts());
+        var claimed = deliveryFor(subId);
+        assertEquals("CLAIMED", claimed.get("status"));
+        assertNull(claimed.get("dispatch_started_at"));
+        assertEquals(0, ((Number) claimed.get("attempts")).intValue());
+
+        jdbcTemplate.update("UPDATE reminder_deliveries SET lease_until = now() - interval '1 second'");
+        assertEquals(1, dispatchService.dispatchBatch("next-cron", 1, () -> true));
+        assertEquals(1, fakePush.totalHttpAttempts());
+        assertEquals("SENT", deliveryFor(subId).get("status"));
     }
 
     private UUID insertSubscription(

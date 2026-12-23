@@ -22,6 +22,9 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
@@ -46,6 +49,45 @@ class WebPushTransportTest {
         System.arraycopy(d, d.length - copy, scalar, 32 - copy, copy);
         ECPublicKey pub = (ECPublicKey) pair.getPublic();
         return new VapidKeys(E.encodeToString(WebPushCrypto.encodePoint(pub)), E.encodeToString(scalar), pub);
+    }
+
+    @Test
+    void vapidAudienceOmitsExplicitDefaultPort() {
+        assertEquals("https://push.example.test", VapidSigner.origin(URI.create("https://push.example.test:443/send")));
+        assertEquals("http://localhost", VapidSigner.origin(URI.create("http://localhost:80/send")));
+    }
+
+    @Test
+    void transportReturnsAfterHeadersWhileResponseBodyIsPending() throws Exception {
+        CountDownLatch releaseBody = new CountDownLatch(1);
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/push", exchange -> {
+            try {
+                exchange.getRequestBody().readAllBytes();
+                exchange.sendResponseHeaders(201, 1);
+                if (releaseBody.await(15, TimeUnit.SECONDS)) {
+                    exchange.getResponseBody().write(0);
+                }
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            } finally {
+                exchange.close();
+            }
+        });
+        server.start();
+        try (var caller = Executors.newSingleThreadExecutor()) {
+            try {
+                var transport = new JdkHttpPushTransport(new DispatchProperties(), null, true, Clock.systemUTC());
+                var request = new PushTransport.PushSendRequest(
+                        "http://127.0.0.1:" + server.getAddress().getPort() + "/push", "", "", "daily.gentle.1", "test");
+                assertEquals(PushTransport.Outcome.ACCEPTED_2XX,
+                        caller.submit(() -> transport.send(request)).get(5, TimeUnit.SECONDS).outcome());
+            } finally {
+                releaseBody.countDown();
+            }
+        } finally {
+            server.stop(0);
+        }
     }
 
     @Test

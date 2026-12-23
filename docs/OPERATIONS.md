@@ -243,6 +243,7 @@ CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대�
   - `CORS_ALLOWED_ORIGINS=https://gureume-gidae.vercel.app` (와일드카드 `*` 금지)
   - `CRON_TRIGGER_ENABLED=true`, `CRON_TRIGGER_TOKEN` (신규 CSPRNG 32바이트+, Cloudflare Secret과 동일)
   - `DISPATCH_ENABLED=true`, `DISPATCH_BATCH_SIZE=20`, `DISPATCH_ALLOWED_WINDOW=5m`, `DISPATCH_LEASE_DURATION=30s`
+  - Cron 시간 예산은 연결 타임아웃 + 요청 타임아웃 + 완료 기록 여유 시간의 합(기본 18초)보다 커야 한다. 해당 여유가 남은 경우에만 한 건씩 새로 선점한다. DB 지연으로 응답이 늦어지면 DB 연결 상태와 Cron 타임아웃을 함께 확인한다.
 - **Cloudflare Workers (`gureume-gidae-cron-pilot`):**
   - `TARGET_URL`(Render HTTPS origin, var), `TRIGGER_TIMEOUT_MS=25000`(var), `ALLOW_INSECURE_LOCAL=false`(var)
   - `CRON_TRIGGER_TOKEN`(Secret only — `wrangler secret put`)

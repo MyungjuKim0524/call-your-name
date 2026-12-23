@@ -30,8 +30,12 @@ public class DispatchProperties {
     private Duration finalizeRetryDelay = Duration.ofMillis(100);
     private String messageCode = "daily.gentle.1";
 
+    Duration dispatchAttemptBudget() {
+        return httpConnectTimeout.plus(httpRequestTimeout).plus(finalizeMargin);
+    }
+
     public void validateLeaseInvariant() {
-        Duration minimumLease = httpConnectTimeout.plus(httpRequestTimeout).plus(finalizeMargin);
+        Duration minimumLease = dispatchAttemptBudget();
         if (leaseDuration.compareTo(minimumLease) <= 0) {
             throw new IllegalStateException(
                     "Invalid dispatch lease invariant: leaseDuration ("
