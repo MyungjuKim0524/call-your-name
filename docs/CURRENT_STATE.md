@@ -1,6 +1,6 @@
 # 현재 상태
 
-> 마지막 갱신: 2026-12-22 (V2-P3-01·02·03 R32 1차 REVISE 수정·로컬 재검증 완료 · R32 2차 독립 재검수 대기)
+> 마지막 갱신: 2026-12-23 (`V2-P3-04` 승인 전 무료 파일럿 설정안·로컬 스모크 완료 · 외부 리소스/배포 미승인 · Docker Engine 미연결)
 
 ## 대상 버전·Phase
 
@@ -14,7 +14,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**. Phase 3 **`V2-P3-01`·`V2-P3-02`·`V2-P3-03` 구현 및 R32 1차 REVISE 수정·로컬 재검증 완료**(`IN_PROGRESS`, 단위·PG17.6 **39/39**, Compose `--scale worker=2` 고유 `workerId`·Flyway V1~V3·`docker kill` 복구·로그 미노출, 프론트 단위 **57/57**·QA21 **745건**·E2E **124/124** PASS). 다음: **`V2-P3-01~03` R32 2차 독립 재검수** 및 `V2-P3-04`(외부 파일럿·실기기) | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [D-027](DECISIONS.md) · [ERD](ERD.md) · [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-010203-r32-1차-revise-수정-및-재검증-l3-2026-12-22) |
+| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`)**. Phase 3 `V2-P3-01~03`은 미커밋 `TEST_REPORT.md`에 **2026-12-23 R32 2차 PASS** 기록됨(`DONE` 전환은 별도 정리 대상). **`V2-P3-04` 승인 전 설정안·로컬 스모크 진행**(`IN_PROGRESS`, `docs/pilot/` 6/6·단위 57/57·QA21 745건 PASS, Docker Engine 미연결로 컨테이너 `NOT RUN`, 외부 리소스·배포 미승인) | [Phase 3 계획](tasks/active.md#5-v2-phase-3-개발-계획) · [OPERATIONS §11](OPERATIONS.md#11-v2-p3-04-무료-파일럿-설정안실행-순서관측비활성화-절차) · [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-04-무료-파일럿-설정안로컬-스모크실행-조건-검토-l3-2026-12-23) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
@@ -88,7 +88,8 @@ Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 
 - **Phase 3 잔여 `NOT RUN` (2026-12-22, 정책 결정 5건은 [D-027](DECISIONS.md) 해소 완료):**
   - *(해소 2026-12-22, [D-027](DECISIONS.md) 사용자 승인: ① `U1`·`U2` 불명확 구간=결정안 A 비재시도 `FAILED` 격리·계측 및 `NTF-09`/`QA17` 해석, ② `D-025` 유지·`NTF-05` 이름 없는 고정 문구 개정, ③ `gureum_v2_notification` 7번째 조건부 키 승인, ④ `V2-P3-01` 백엔드 주요 버전 확정, ⑤ D-017 Docker VHDX 현재 D NTFS 경로 충족 확정)*
   - **잔여 `NOT RUN`:** `V2-P3-01~03` GitHub Actions `backend-docker` 실제 러너 실행, **L3 R32 2차 독립 재검수**(`V2-P3-01`·`02`·`03` — 1차 REVISE 차단 1~3 및 확정 비차단 정리 완료, 로컬 실물 PG17.6·Compose `--scale worker=2`·프론트 회귀 PASS), `10k w4_b50` 참고 벤치마크(선택), `V2-P3-04`(외부 파일럿·Web Push 실기기). 공개 운영 채택은 파일럿 결과와 별도 배포 승인에 따른다. [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-010203-r32-1차-revise-수정-및-재검증-l3-2026-12-22)
-- **로컬 실행 환경 참고(2026-12-22 실측 갱신):** Docker VHDX 경로(`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`, **`11,093,934,080 B`**)는 [D-027](DECISIONS.md)으로 D-017 충족 확정. `docker version` Client `29.10.2` / Server Docker Desktop `4.103.0 (249122)` Engine `29.10.2` 정상 연결 확인(본 수정 세션에서 실물 PG 17.6·이미지 재빌드·Compose `--scale worker=2` 검증 완료). 개발 PC 호스트 PID `6372`가 `5432` 점유 중(로컬 Compose 검증 시 `POSTGRES_PORT=15432`·`BACKEND_PORT=18080` 사용). `C:\Users\kpsone\.gradle` 미생성(`False`), 기존 `C:\Users\kpsone\.m2`·`C:\Users\kpsone\AppData\Local\ms-playwright` 잔존, `FNM_DIR=C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정(`V2-P1-08` 잔여, 영구 설정 변경 없음).
+- **로컬 실행 환경 참고(2026-12-23 `V2-P3-04` 세션 실측 갱신):** Docker VHDX 경로(`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`, **`11,228,151,808 B`**, 최종 수정 `2026-12-23 01:35:10`)는 [D-027](DECISIONS.md)으로 D-017 충족 확정. `docker version` Client `29.10.2` / **Server 미연결**(`//./pipe/dockerDesktopLinuxEngine` 없음) → 본 세션 컨테이너 검증 `NOT RUN`. `C:` 여유 `64.0 GB` / `D:` 여유 `878.3 GB`, 호스트 `java`·`gradle` 미설치, `C:\Users\kpsone\.gradle=False`, 기존 `C:\Users\kpsone\.m2=True`·`C:\Users\kpsone\AppData\Local\ms-playwright=True` 잔존, `FNM_DIR=C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정(`V2-P1-08` 잔여, 영구 설정 변경 없음).
+- **`V2-P3-04` 무료 파일럿 잔여 갭·승인 대기(2026-12-23, [OPERATIONS §11](OPERATIONS.md#11-v2-p3-04-무료-파일럿-설정안실행-순서관측비활성화-절차)):** 외부 리소스 생성·원격 push·공개 배포·결제수단 미등록 확인 대기. 기술 갭: G1(`POST /internal/dispatch/run` 인증 트리거 부재), G2(실제 VAPID RFC 8292 + `aes128gcm` RFC 8291 전송 미구현 — 순수 JDK 21 vs 서드파티 승인 필요), G3(`PORT`·저연결 HikariCP 미설정), G4(Render 프록시 뒤 IP 기반 rate limit), G6(Render 무료 750h 중 `* * * * *` 상시 가동 시 744h 소모, 여유 6h), Supabase Free v1 1/2 슬롯 점유·IPv6 직접 연결 vs Render IPv4 전용(Supavisor Session `5432` 필수). 7일 합성 파일럿·실기기 수신·`V2-P3-04` L3 R32·점검선 2는 `NOT RUN`.
 
 - **Phase 2 머지 후 잔여 `NOT RUN` (2026-12-21, [TEST_REPORT](testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass)):**
   - *(해소 2026-12-21: PR·`main` push CI SUCCESS, 운영 배포 V2 6/6·v1 불변, `S09` `tel:` 발신 창·효과음·플레이 iOS Safari 실기기 확인, 수동 확인·`S07 2/2` 육안 확인)*
@@ -102,7 +103,7 @@ Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 
 - v1 캐릭터·제목이 실제 아티스트를 참조함. V2 화면·자산에 연상 요소가 남지 않도록 Phase 0 점검 필요 (D-004)
 - 부하 측정 결과는 로컬 합성 데이터 기준이며 운영 규모 성과가 아님(`1k` `43.8→164.3 tps`, `10k` `46.7→159.6 tps` 등 세션 3B 클린 3× 측정 기록 완료, [TEST_REPORT](testing/TEST_REPORT.md#3-클린-3-부하-비교-p3-load-01--qa18-단일-분-집중가짜-푸시-10ms-지연); `10k w4_b50` 참고 측정은 `NOT RUN`) (NFR-09)
 - 표현 금지 자동 검사(QA21): 2026-12-21(`V2-P2-05` `S07` 보완 포함, [D-024](DECISIONS.md)~[D-026](DECISIONS.md) 반영) `frontend/src`·`routineContent.js` **700건 PASS**(승인 예외 **`E01·E02`만 적용**, 허용 이모지 외 0건, A0·B0). 친구들의 이야기(`V2-P0-25`)·알림 문구 및 최종 출시 전 사람 점검표는 **NOT RUN**
-- 해소(2026-12-21, `V2-P1-08` 디스크 교체): D 드라이브가 **NTFS 931.5GB(여유 885.9GB)**로 교체 완료되었고 `npm` 캐시는 `D:\dev\npm-cache`다. *(남은 환경변수: `FNM_DIR`=`C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정, Docker 디스크 이미지 위치 미확인 — Phase 3 도구 사용 전 확인 필요)*
+- 해소(2026-12-21, `V2-P1-08` 디스크 교체): D 드라이브가 **NTFS 931.5GB(여유 878.3GB, 2026-12-23 실측)**로 교체 완료되었고 `npm` 캐시는 `D:\dev\npm-cache`, Docker VHDX(`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`)는 [D-027](DECISIONS.md)으로 D-017 충족 확정되었다. *(남은 환경변수: `FNM_DIR`=`C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정)*
 - `FNM_DIR`이 `C:\dev\fnm`을 가리키고 `D:\dev\fnm`도 있어 불일치 (V2-P1-08)
 - 알림(F16)은 예약 발송이 가능한 무료 백엔드가 필요하며, iOS Web Push는 홈 화면 추가 등 플랫폼 제약이 있음. 문서 검토 완료(`V2-P0-19·20` `DONE`, [ARCHITECTURE](ARCHITECTURE.md#v2-p0-19-web-push-지원-범위)·[DECISIONS](DECISIONS.md#v2-p0-20-무료-docker-호스팅예약-발송-조사)), 무료 파일럿·실기기 검증은 `V2-P3-04`에서 진행.
 - PLANNING_V2 부록 A의 수치는 언론 보도 기준이며 원문 대조 전 (V2-P0-04)

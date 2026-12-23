@@ -195,3 +195,83 @@ CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대�
 - 실제 Docker 데이터 VHDX 경로: **`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`** (4,289,724,416 B 확인, `D:\DockerData\DockerDesktopWSL\main\ext4.vhdx` 109,051,904 B). [D-017](DECISIONS.md) 표의 계획 경로(`D:\dev\docker`)와 경로·이름이 다르며 영구 설정은 변경하지 않았다.
 - 호스트 `java`·`gradle` 미설치, `GRADLE_USER_HOME`·`JAVA_HOME`·`PLAYWRIGHT_BROWSERS_PATH`·`PIP_CACHE_DIR` 미설정, `FNM_DIR=C:\dev\fnm`. `C:\Users\kpsone\.gradle` 미생성 확인(Docker 컨테이너 내부에서만 빌드·테스트).
 - PostgreSQL 데이터는 named volume(`call-your-name-phase3_postgres_data`, `/var/lib/postgresql/data`)을 사용하며 Windows 폴더 bind mount를 사용하지 않는다.
+
+## 11. V2-P3-04 무료 파일럿 설정안·실행 순서·관측·비활성화 절차
+
+> **승인 상태 (2026-12-23 기준):** 외부 리소스 생성(Render·Cloudflare Workers·별도 V2 Supabase)·원격 push·공개 배포·결제수단 등록·영구 환경 변경은 **아직 승인되지 않았다**. 본 절은 승인 전까지 사용하는 설정안·사전 갭 목록·실행 순서·관측/비활성화 절차이며, 템플릿 파일은 [`docs/pilot/`](pilot/)에 분리해 `frontend/`(Vercel V2)·`backend/`(Docker 컨텍스트·CI)·v1 경로에 영향을 주지 않는다.
+
+### 11.1 계정별 무료 슬롯·한도·과금 조건 (2026-12-23 공식 문서 재확인)
+
+| 구성 요소 | 무료 한도 | 계정 슬롯·공유 주의 | 과금·정지 조건 | 공식 근거 |
+| --- | --- | --- | --- | --- |
+| **Render Free Web Service** (Hobby 워크스페이스) | 인스턴스 **750시간/월**(워크스페이스 공유), 아웃바운드 대역폭 **5GB/월**, 빌드 **500분/월**, 유휴 **15분 후 절전**(콜드 스타트 약 1분) | 같은 워크스페이스에 다른 무료 웹 서비스가 있으면 750시간을 공유. **매분(`* * * * *`) 호출하면 상시 깨어 있어 31일 기준 744시간 소모(여유 6시간뿐)**. **아웃바운드 IPv6 미지원(IPv4 전용)** | 결제수단 **미등록 시** 한도 도달하면 해당 월 서비스 정지/빌드 중단. 결제수단 등록 시 초과 대역폭 **$0.15/GB** 등 과금 가능 → **파일럿 계정에 결제수단 미등록 필수**(R16) | [Free 제한](https://render.com/docs/free) · [Hobby 대역폭/빌드](https://render.com/docs/outbound-bandwidth) · [IPv6 미지원](https://render.com/docs/custom-domains) |
+| **Cloudflare Workers Free Cron** | 요청 **100,000건/일**(계정 공유, UTC 자정 초기화), CPU **10ms/호출**(네트워크 I/O 대기 제외), 메모리 128MB, 서브요청 50/호출, Cron 트리거 **Worker당 3개 / 계정당 5개**, 최소 주기 **1분(`* * * * *`)** | 매분 호출 = **1,440건/일**(100k 한도의 **1.44%**). 구독·이름·마음 데이터 보관·전달 금지 | 무료 플랜 초과 시 오류/차단(추가 과금 없음). 결제수단 미등록 유지 | [Limits](https://developers.cloudflare.com/workers/platform/limits/) · [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/) |
+| **Supabase Free (V2 전용 격리 DB)** | 활성 프로젝트 **최대 2개/조직·계정**(일시정지 프로젝트 미포함), DB **500MB**, **5GB 일반 egress + 5GB cached egress/월**, Shared CPU / 500MB RAM(Nano), **7일 비활동 시 자동 일시정지** | **v1이 이미 활성 프로젝트 1개를 사용 중** → 동일 계정/조직이면 V2용 무료 활성 슬롯은 **1개만 남음(예비 0개)**. 직접 연결(`db.<ref>.supabase.co:5432`)은 **IPv6 전용**(IPv4 애드온은 유료) → Render(IPv4 전용)에서는 **Supavisor Shared Pooler Session Mode(`aws-<idx>-<region>.pooler.supabase.com:5432`)** 사용 필수(Transaction Mode `6543`은 prepared statement 충돌) | 한도 초과 시 제한/일시정지(추가 과금 없음). **v1 프로젝트·`guestbook` 테이블 접근·변경 금지**(R18) | [Pricing](https://supabase.com/pricing) · [Pausing](https://supabase.com/docs/guides/platform/free-project-pausing) · [Connect](https://supabase.com/docs/guides/database/connecting-to-postgres) |
+
+> **비용 0원 판정 조건 (R16):** 세 서비스 중 어느 한 곳이라도 결제수단 등록을 요구하거나 초과 과금을 차단할 수 없으면 즉시 중단하고 로컬 검증을 유지한다.
+
+### 11.2 외부 파일럿 착수 전 필수 코드·설계 갭 (현재 미구현 — `V2-P3-04` 후속 구현/승인 대상)
+
+| ID | 갭 | 영향 | 최소 대응안 | 승인 필요 |
+| --- | --- | --- | --- | --- |
+| G1 | **인증된 Cron 트리거 HTTP 엔드포인트 부재** | `ReminderDispatchEngine.runOnce()`는 현재 `WorkerLifecycleRunner`(`app.mode=worker`)에서만 호출됨. Render Free 웹 서비스(1개, `app.mode=api`)에서 매분 호출할 경로 없음 | `POST /internal/dispatch/run` 추가(기본 `CRON_TRIGGER_ENABLED=false` fail-closed, `CRON_TRIGGER_TOKEN` SHA-256 상수 시간 비교, `AtomicBoolean` 단일 실행 가드 → 중복 시 `409 skipped_in_flight`, CORS `/api/v1/**` 제외, 집계 정수만 반환) | 구현 후 Docker/JUnit 검증 및 R32 |
+| G2 | **실제 Web Push 전송(VAPID RFC 8292 + `aes128gcm` RFC 8291) 미구현** | `JdkHttpPushTransport`는 평문 `{"messageCode":"..."}`만 송신하므로 FCM·APNs·Mozilla autopush가 거부함 | `PushTransport` 교체 지점에 (A) 순수 JDK 21 `java.security`/`javax.crypto` 구현(의존성 0) 또는 (B) 검증된 서드파티 `web-push` 라이브러리 도입 결정 | **B안 선택 시 AGENTS 4.5 의존성 승인 필수** |
+| G3 | **`PORT` 환경변수·저연결 HikariCP 풀 미설정** | Render는 `PORT`(기본 `10000`)를 주입하나 `application.properties`는 `SERVER_PORT`만 읽음. Supabase Nano 저연결 한도 보호 필요 | `server.port=${PORT:${SERVER_PORT:8080}}`, `spring.datasource.hikari.maximum-pool-size=3` 등(기존 Compose `SERVER_PORT` 호환 유지) | 구현 후 Docker/JUnit 검증 |
+| G4 | **프록시 뒤 클라이언트 IP 요청 제한** | `RateLimitFilter`가 `getRemoteAddr()`만 사용해 Render 프록시 뒤에서 전체 사용자가 동일 버킷을 공유할 수 있음 | 신뢰된 프록시 홉 제한 하의 클라이언트 IP 해석 정책 검토(IP 원문 로깅 금지는 유지) | 보안 검토(L3) |
+| G5 | **Docker Engine 미연결(로컬 2026-12-23 기준)** | 호스트에 JDK·Gradle이 없고 Docker Desktop Server 미연결이라 G1·G3의 컴파일·실물 PG 검증 불가 | Docker Desktop 기동 후 구현·JUnit/Compose 검증 수행 | 로컬 기동만 필요 |
+| G6 | **Render 750h/월 여유 6h 위험** | `* * * * *`가 Render를 24시간 깨워 31일 기준 744h 소모 | 파일럿 기간 중 다른 무료 웹 서비스 비가동 확인, 실제 인스턴스 가동 시간 일일 기록. 공개 운영 전 대안(절전 허용 여부·허용 오차 재검토 등) 재평가 | 사용자 판정 |
+
+### 11.3 예약 호출·인증 설계 (`docs/pilot/`)
+
+- 템플릿: [`docs/pilot/cloudflare-cron-worker.mjs`](pilot/cloudflare-cron-worker.mjs), [`docs/pilot/wrangler.toml.example`](pilot/wrangler.toml.example), 로컬 스모크 [`docs/pilot/cron-worker-smoke.test.mjs`](pilot/cron-worker-smoke.test.mjs).
+- **스케줄 전용:** `workers_dev = false`, `fetch()` 핸들러는 항상 `404`를 반환한다.
+- **인증·fail-closed:** `TARGET_URL`(HTTPS origin만 허용, 쿼리/자격증명 금지; `ALLOW_INSECURE_LOCAL=true`일 때만 loopback `http://` 허용)과 `CRON_TRIGGER_TOKEN`(`wrangler secret put`으로만 주입) 중 하나라도 비어 있으면 호출하지 않는다(`cron_trigger_skipped`).
+- **최소 요청·로그:** `POST <origin>/internal/dispatch/run`, 본문 `{}`, 헤더 `Authorization: Bearer <token>` · `X-Cron-Scheduled-Time: <YYYY-MM-DDTHH:MMZ>`. 로그에는 `event`·`outcome`·`status`·`durationMs`·`scheduledMinute`만 기록하고 토큰·URL 원문·에러 메시지를 남기지 않는다.
+- **콜드 스타트/중복 처리:** 타임아웃 기본 `25000ms`(Render 콜드 스타트 ~60s 중 1~2회 타임아웃 후 다음 분 호출이 이어받을지 실측 대상), `409`는 `skipped_in_flight`(정상 스킵)로 기록한다.
+
+### 11.4 파일럿 환경변수 계약 (외부 승인 후 대시보드·CLI Secret에서만 설정, 저장소 커밋 금지)
+
+- **Render Free (`gureume-gidae-api-pilot`):**
+  - `APP_MODE=api`, `SPRING_FLYWAY_ENABLED=true`, `PORT`(Render 자동 주입)
+  - `DB_URL=jdbc:postgresql://aws-<idx>-<region>.pooler.supabase.com:5432/postgres?sslmode=require` (Supavisor Session Mode IPv4)
+  - `DB_USERNAME=postgres.<v2-pilot-ref>`, `DB_PASSWORD` (Secret)
+  - `PUSH_ENDPOINT_ENCRYPTION_KEY` (신규 CSPRNG Base64 32바이트, 로컬 플레이스홀더 사용 금지)
+  - `VAPID_PUBLIC_KEY` (공개키) · `VAPID_PRIVATE_KEY` (Secret, G2 구현 후 확정)
+  - `PUSH_ALLOW_INSECURE_ENDPOINT=false`
+  - `CORS_ALLOWED_ORIGINS=https://gureume-gidae.vercel.app` (와일드카드 `*` 금지)
+  - `CRON_TRIGGER_ENABLED=true`, `CRON_TRIGGER_TOKEN` (신규 CSPRNG 32바이트+, Cloudflare Secret과 동일)
+  - `DISPATCH_ENABLED=true`, `DISPATCH_BATCH_SIZE=20`, `DISPATCH_ALLOWED_WINDOW=5m`, `DISPATCH_LEASE_DURATION=30s`
+- **Cloudflare Workers (`gureume-gidae-cron-pilot`):**
+  - `TARGET_URL`(Render HTTPS origin, var), `TRIGGER_TIMEOUT_MS=25000`(var), `ALLOW_INSECURE_LOCAL=false`(var)
+  - `CRON_TRIGGER_TOKEN`(Secret only — `wrangler secret put`)
+- **V2 Vercel 프론트엔드(`gureume-gidae`):**
+  - 파일럿 승인·백엔드 HTTPS 정상화 전까지 `frontend/index.html`의 `<meta name="gureum-notification-api" content="">`는 **빈 값 유지**(백엔드 호출 0건, QA04 보존).
+
+### 11.5 승인 후 실행 순서 (Gate별 중지 가능)
+
+1. **사전 게이트:** G1~G4 구현·로컬 Docker PG17.6 검증, 무료 계정 슬롯·결제수단 미등록 스크린샷/수동 확인, 외부 생성·배포 **사용자 명시 승인**.
+2. **Step 1 — 격리된 V2 Supabase Free 생성:** v1과 분리된 신규 프로젝트(남은 무료 슬롯 확인), Supavisor Session Mode(`5432`) URL 확인, v1 프로젝트 미접촉 확인.
+3. **Step 2 — Render Free 생성:** Docker 빌드 컨텍스트 `backend/`, 결제수단 미등록, 환경변수 설정, `/api/health` 200 및 Flyway V1~V3 성공 확인.
+4. **Step 3 — Cloudflare Workers Free Cron 배포:** `wrangler secret put CRON_TRIGGER_TOKEN`, `crons = ["* * * * *"]` 활성화.
+5. **Step 4 — 7일 합성 데이터 정상 시나리오([TEST_PLAN](testing/TEST_PLAN.md#무료-환경-검증)):**
+   - 매일 합성 구독·예약을 두고 `누락`·`중복`·`5분 초과(WINDOW_MISSED)`·`ambiguous_count`·호출 지연·실패를 기록한다.
+   - 별도 시나리오로 ① 콜드 스타트(15분+ 수동 중단 후 재개) 시간, ② Cron 일시 중단/복구, ③ DB 연결 단절/재연결을 분리 측정한다.
+   - 매일 1회 무료 사용량 여유(Render 인스턴스 시간/750h, 대역폭/5GB, 빌드 분/500m, Supabase DB/500MB, Egress/5GB, Cloudflare 요청/100k·일)를 기록한다.
+6. **Step 5 — 동의한 테스트 기기 실기기 검증:** Android Chrome, iOS Safari(홈 화면 추가 / 미추가 안내), 데스크톱 Chrome·Firefox·macOS Safari에서 등록·수신·해지·권한 거절·미지원 안내를 소량 확인하고 OS/브라우저 버전·시각 차이를 `TEST_REPORT.md`에 기록한다(미확보 기기는 `NOT RUN`).
+7. **Step 6 — 공개 운영 판정 & L3 R32 독립 검수:** 누락·중복·5분 초과가 0이고 무료 한도 여유·보안·비활성화가 모두 확인될 때만 공개 운영 후보로 상정한다. 하나라도 미달/미확인이면 공개 운영 판정을 **보류**한다.
+
+### 11.6 관측 항목 체크리스트 (비밀값·endpoint·이름·마음 데이터 미포함)
+
+- 스케줄 호출: 일별 호출 수(기대 1,440), `ok` / `skipped_in_flight(409)` / `auth_failed(401·403)` / `upstream_error(5xx)` / `TIMEOUT`, 지연 `p50/p95/max`
+- 발송 정확도: 예약 시각→최초 시도 지연, `5분 초과(WINDOW_MISSED)`, `누락`, `외부 수락 중복`, `ambiguous_count(U1·U2)`
+- 복구: 콜드 스타트 소요 시간(초), Cron 중단 후 복구 시간(초), DB 재연결 여부
+- 무료 사용량: Render `인스턴스 시간 / 750h` · `대역폭 / 5GB` · `빌드 / 500m`, Cloudflare `요청 / 100k일`, Supabase `DB / 500MB` · `Egress / 5GB` · 비활동 일수
+- 기기 Matrix: 플랫폼 / OS·브라우저 버전 / 설치·권한 상태 / 서버 시도 시각 / 푸시 수락 시각 / 기기 수신 시각 / 해지 동작
+
+### 11.7 즉시 비활성화 및 롤백 절차 (v1 무영향)
+
+1. **Cloudflare Cron 중지(최우선):** `crons = []`로 재배포하거나 대시보드에서 Cron Trigger를 삭제한다(추가 호출·과금·DB 부하 즉시 0).
+2. **Render 백엔드 발송 차단:** `DISPATCH_ENABLED=false` 및 `CRON_TRIGGER_ENABLED=false`로 변경 후 재기동, 또는 서비스를 Suspend한다.
+3. **프론트엔드 연결 해제:** `gureum-notification-api`를 빈 값(`""`)으로 유지/복원해 재배포한다(로컬 루틴 기능 100% 독립 동작).
+4. **V2 Supabase 파일럿 프로젝트 정리:** 필요 시 프로젝트 일시정지 또는 삭제(v1 프로젝트와 분리되어 있어 v1 영향 0).
+5. **비밀값 폐기:** 파일럿에 사용한 `CRON_TRIGGER_TOKEN`, `PUSH_ENDPOINT_ENCRYPTION_KEY`, `VAPID_PRIVATE_KEY`를 폐기·재발급한다.

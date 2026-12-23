@@ -30,8 +30,107 @@
 | 2026-12-22 | V2-P3-03 발송 엔진 구현 전 설계 검토 (세션 3A, L3) | **설계 문서·[D-027](../DECISIONS.md) 정책 확정 완료 · 컨테이너/통합 검증 `NOT RUN`** (`IN_PROGRESS`, 세션 3B 구현·R32 대기) | 기준 `caf1f71`(`bb851b2` 이후 `V2-P3-01`·`02`). `docker version` Server 미연결 → 컨테이너 검증 `NOT RUN`. 실제 VHDX `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`(`10,459,545,600 B`, `D-027`로 D-017 충족 확정). 상태 전이·경합·`V3` ERD·검증 표 및 **외부 푸시 수락 불명확 구간(U1·U2) 결정안 A 확정(`D-027`)** 완료. 아래 절 참조 |
 | 2026-12-22 | V2-P3-03 정시 발송 엔진 구현 및 QA10·11·16~18 검증 (세션 3B, L3) | **로컬 검증 PASS · R32 독립 검수 대기 (`IN_PROGRESS`)** | 기준 `7e292cf`(`feat/v2-phase3`). 단위·PG17.6 **36/36 PASS**(skip 1 벤치마크, `P3-SEC-02` 복호화 선행/거짓 `U1` 방지 회귀 포함), 클린 3× `QA18` 벤치마크(21/21 런, 누락·중복·모호 0), `EXPLAIN ANALYZE`(10k `enqueue_due` `0.123ms` vs `3.488ms`, **28.4×**), Compose `--scale worker=2`·`docker kill` 복구·로그 미노출 PASS, 이미지 `503,528,609 B`(`+92,292 B`). L3 R32 독립 검수 전 `DONE` 미선언. 아래 절 참조 |
 | 2026-12-22 | V2-P3-01·02·03 L3 독립 검수 (R32, 1차) | **REVISE** (`IN_PROGRESS` 유지 · Phase 3 종료/점검선 2 보류) | 대상 `4fd7977`(계획 기준 `bb851b2`, `main` `7aae362`). 프론트 단위 57/57·QA21 745건·Playwright E2E 124/124·v1 불변·비밀값 스캔 0건 PASS. 차단 4건: ① `ci.yml` `backend-docker` 워커 로그 grep 불일치(CI 실패 확정), ② `markDispatchStarted` 임대 미갱신으로 배치 후반 정상 건 거짓 U1 격리 위험, ③ `dispatchBatch` 항목별 예외 미격리(poison-pill 배치 기아), ④ Docker Engine 미연결로 L3 실물 PG17.6·컨테이너 독립 재실행 `NOT RUN`. 아래 절 참조 |
-
 | 2026-12-22 | V2-P3-01·02·03 R32 1차 REVISE 수정 및 재검증 (L3) | **로컬 검증 PASS · R32 2차 독립 재검수 대기 (`IN_PROGRESS`)** | 기준 `ad8e63e`(R32 1차 대상 `4fd7977`). 차단 1~3 및 확정 비차단 정리 완료(V1~V3 스키마 무변경). JUnit+실물 PG17.6 **39/39**(skip 1 벤치마크), 멀티 스테이지 이미지 `503,531,098 B`(`uid=10001`), Compose `--scale worker=2`·Flyway V1~V3·고유 `workerId`·`docker kill` 복구(`defer_pending`)·로그 비밀값 미노출, 단위 **57/57**, QA21 **745건**(A0·B0), E2E **124/124**(재시도 0), `v1` diff 0줄. 아래 절 참조 |
+| 2026-12-23 | V2-P3-01·02·03 L3 독립 재검수 (R32, 2차) | **PASS** (`V2-P3-01·02·03` L3 R32 충족 · Phase 3 종료/점검선 2 판단은 `V2-P3-04` 완료 시점으로 유보) | 대상 `5ed71a4125579f01b9cc84aaae22db6c5d9ffafc`(1차 기준 `4fd7977`/보고서 `ad8e63e`). 1차 차단 4건 및 비차단 정리 해소 확인. 검수자 직접 재실행: Docker PG17.6 JUnit **39/39**(skip 1 벤치마크, `CI_XML_CHECK` 2/2 PASS), 이미지 `503,531,098 B`(`uid=10001`, `javac`/`gradle` 미포함), Compose `--scale worker=2`·Flyway V1~V3 `t`·`ci.yml` 로그 패턴 2건·고유 `workerId` 2건·`docker kill` 복구·로그 카나리아 미노출 PASS, 프론트 단위 **57/57**·QA21 **745건**·Playwright E2E **124/124**(재시도 0)·v1 diff 0줄·비밀값 스캔 0건·V3 스키마/의존성 무변경. 아래 2차 절 참조 |
+| 2026-12-23 | V2-P3-04 무료 파일럿 설정안·로컬 스모크 (L3) | **설정안·로컬 스모크 PASS · 외부 파일럿/실기기/컨테이너/R32 `NOT RUN`** (`IN_PROGRESS`) | 기준 `5ed71a4`(미커밋 R32 2차 PASS 보존). 외부 리소스 생성·배포 미승인 확인 → [OPERATIONS §11](../OPERATIONS.md#11-v2-p3-04-무료-파일럿-설정안실행-순서관측비활성화-절차)·[`docs/pilot/`](../pilot/) 작성. Cron 스모크 **6/6**, 프론트 단위 **57/57**, QA21 **745건**(A0·B0) PASS. Docker Engine 미연결로 백엔드·컨테이너 `NOT RUN`. 필수 갭 G1~G6·승인 대기 정리. 아래 절 참조 |
+
+## V2-P3-04 무료 파일럿 설정안·로컬 스모크·실행 조건 검토 (L3, 2026-12-23)
+
+- **상태:** **`IN_PROGRESS`** (독립 검수·외부 파일럿·실기기 수신·컨테이너 재검증 전 `DONE` 미표시)
+- **기준 커밋 / 워크트리:** `5ed71a4125579f01b9cc84aaae22db6c5d9ffafc` (`feat/v2-phase3`, `D:\dev\wt\call-your-name-phase3`). 기존 미커밋 변경(`docs/testing/TEST_REPORT.md`의 2026-12-23 R32 2차 PASS 절)을 그대로 보존했다. 참고: Orca 기본 워크트리(`C:\Users\kpsone\orca\workspaces\call-your-name\v2-phase3-4`)는 `MyungjuKim0524/v2-phase3-4` @ `7aae362`로 Phase 3 이전 기준이었다.
+- **기존 승인 범위 확인:** `DECISIONS.md`·`CURRENT_STATE.md`·`active.md` 확인 결과, 외부 리소스 생성(Render·Cloudflare Workers·별도 V2 Supabase)·원격 push·공개 배포·결제수단 등록·영구 환경 변경에 대한 승인은 **없음**. 따라서 본 세션은 설정안·실행 순서·관측/비활성화 절차·무의존성 Cron 트리거 템플릿·로컬 스모크까지 수행했다.
+
+### 1. 환경·Docker·D-017 실측 (영구 설정 변경 없음)
+
+| 항목 | 명령 / 확인 | 결과 |
+| --- | --- | --- |
+| `docker version` | Client `29.10.2` (API `1.57`, `windows/amd64`, context `desktop-linux`) | **Server 미연결** (`open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.`) → 컨테이너·JDK·실물 PG 검증 **`NOT RUN`** |
+| Docker VHDX 경로 (D-017) | `Get-Item D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx` | **`11,228,151,808 B`** (`LastWriteTime: 2026-12-23 01:35:10`), [D-027](../DECISIONS.md)으로 D-017 충족 확정 |
+| 디스크 여유 공간 | `Get-PSDrive C, D` | `C:` Used `155.2 GB` / Free **`64.0 GB`**, `D:` Used `53.2 GB` / Free **`878.3 GB`** |
+| C: 캐시·환경변수 | `Test-Path`, `GetEnvironmentVariable(..., 'User')` | `C:\Users\kpsone\.gradle=False`, `C:\Users\kpsone\.m2=True`(기존), `C:\Users\kpsone\AppData\Local\ms-playwright=True`(기존), `FNM_DIR=C:\dev\fnm`, `GRADLE_USER_HOME`/`PLAYWRIGHT_BROWSERS_PATH` 미설정 |
+| 호스트 런타임 | `Get-Command java, javac, node, npm, wrangler` | `node` `v24.22.3`, `npm` 존재 / `java`·`javac`·`wrangler` 미설치 |
+
+### 2. 공식 무료 한도·계정 슬롯·과금 조건 및 필수 갭 요약
+
+- 상세 표와 공식 근거 URL은 [OPERATIONS §11](../OPERATIONS.md#11-v2-p3-04-무료-파일럿-설정안실행-순서관측비활성화-절차)에 기록했다.
+- 핵심 발견:
+  1. **Render Free:** 750h/월 공유(**`* * * * *` 상시 가동 시 31일 기준 744h 소모, 여유 6h뿐**), 5GB 아웃바운드(카드 등록 시 초과 `$0.15/GB`, 미등록 시 정지), 500 빌드 분/월, **아웃바운드 IPv6 미지원(IPv4 전용)**.
+  2. **Cloudflare Workers Free:** 100k req/일(매분 = 1,440/일, 1.44%), 10ms CPU, 50 subrequests, Worker당 Cron 3개/계정당 5개.
+  3. **Supabase Free:** 활성 프로젝트 **최대 2개**(**v1이 1개 점유 중 → V2 잔여 슬롯 1개, 예비 0개**), 500MB DB, 5GB egress + 5GB cached, 7일 비활동 일시정지, **직접 연결(`5432`) IPv6 전용** → Render에서는 **Supavisor Shared Pooler Session Mode(`pooler.supabase.com:5432`, IPv4)** 사용 필수.
+  4. **착수 전 필수 코드·설계 갭 (G1~G6):** G1 `POST /internal/dispatch/run` 인증 트리거 부재, G2 실제 VAPID(RFC 8292)+`aes128gcm`(RFC 8291) 미구현(순수 JDK 21 vs 서드파티 라이브러리 승인 필요), G3 `PORT`·저연결 HikariCP 미설정, G4 프록시 뒤 rate limit, G5 Docker Engine 미연결, G6 Render 750h 여유 6h 위험.
+
+### 3. 실행 명령 및 실제 결과
+
+| 검증 항목 | 실행 명령 | 결과 | 상세 |
+| --- | --- | --- | --- |
+| Cron 트리거 로컬 스모크 | `node --test docs/pilot/cron-worker-smoke.test.mjs` | **PASS (6/6)** | `756.2ms`. fail-closed, HTTPS 강제/loopback 예외, `fetch()` 404, 인증 POST 빈 본문, `401/409/503`, 타임아웃 및 토큰·URL 로그 미노출 확인 |
+| 프론트 단위·정적 보안 | `node --test frontend/tests/*.test.mjs` | **PASS (57/57)** | `434.5ms`. 회귀 없음 |
+| QA21 표현 금지 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS (745건)** | `temporaryCount: 0`, `failures: []`, `warnings: []`, 승인 예외 `E01·E02`만 적용 |
+| 백엔드 컴파일·JUnit·Compose·이미지 | Docker Engine 미연결 + 호스트 JDK 미설치 | **`NOT RUN`** | `G1~G4` 미구현(`java` 파일 무변경으로 미검증 코드 미유입) |
+| 7일 합성 데이터 외부 파일럿 | Render·Cloudflare·V2 Supabase 미승인 | **`NOT RUN`** | 누락·중복·5분 초과·콜드 스타트·복구·무료 사용량 여유 실측 전 |
+| 실기기 Web Push 수신·권한 매트릭스 | Android Chrome·iOS Safari(홈 화면 추가/미추가)·데스크톱 Chrome/Firefox/macOS Safari | **`NOT RUN`** | VAPID/RFC 8291 미구현 및 파일럿 환경 미배포 |
+| `V2-P3-04` L3 독립 검수 (R32) | 구현과 별도 세션 검수 | **`NOT RUN`** | 파일럿·실기기 완료 전 `DONE` 미표시 |
+
+### 4. 공개 운영 판정 근거 현황 (보류)
+
+| 항목 | 현재 상태 | 판정 |
+| --- | --- | --- |
+| 정상 예약 누락·중복·5분 초과(7일) | `NOT RUN` (외부 파일럿 미실행) | 보류 |
+| 콜드 스타트·중단 복구 시간 | `NOT RUN` (로컬 스모크 타임아웃 처리만 확인) | 보류 |
+| 무료 사용량 여유(Render/CF/Supabase) | 이론 한도 확인 완료, 실측 `NOT RUN` (Render 750h 중 744h 위험) | 보류 |
+| 플랫폼별 수신·권한·미지원 안내 | 프론트 탐지 단위 검증 PASS, 실기기 수신 `NOT RUN` | 보류 |
+
+### 5. R32 독립 검수 인계 메모
+
+- **기준 커밋:** `5ed71a4125579f01b9cc84aaae22db6c5d9ffafc` (`feat/v2-phase3`, `D:\dev\wt\call-your-name-phase3`) + 미커밋 기존 R32 2차 PASS 절 보존.
+- **본 세션 변경 대상:** `docs/pilot/{cloudflare-cron-worker.mjs,wrangler.toml.example,cron-worker-smoke.test.mjs}`, `docs/OPERATIONS.md` §11, `docs/tasks/active.md` (`V2-P3-04` 행), `docs/CURRENT_STATE.md`, `docs/testing/TEST_REPORT.md` (`V2-P3-04` 절). `index.html`, `supabase/`, `docs/archive/v1/`, `frontend/`, `backend/`, `.github/` 변경 0줄.
+- **재실행 명령:** `node --test docs/pilot/cron-worker-smoke.test.mjs` / `node --test frontend/tests/*.test.mjs` / `node frontend/tests/qa21Checker.mjs`.
+- **미검증 항목:** Docker PG17.6/Compose, G1~G4 구현·테스트, 7일 외부 파일럿, 실기기 Web Push, 공개 운영 판정, 점검선 2.
+
+## V2-P3-01·02·03 L3 독립 재검수 (R32, 2차, 2026-12-23) — PASS
+
+- **판정:** **`PASS`** — `V2-P3-01`, `V2-P3-02`, `V2-P3-03`의 L3 R32 독립 재검수 기준을 충족했다(1차 REVISE 차단 4건 및 비차단 정리 해소 확인).
+- **유보 범위 (중요):** **V2 Phase 3 종료 및 [D-014](../DECISIONS.md) 점검선 2 판단은 `V2-P3-04`(무료 파일럿·실기기 Web Push·R32) 완료 시점에 수행하므로 본 재검수에서 종료 선언하지 않는다.** 본 검수 세션은 읽기 전용 검수 원칙(R32)에 따라 제품 코드·상태 문서를 수정하지 않고 본 `TEST_REPORT.md`만 기록했다(`CURRENT_STATE.md`·`active.md`의 `V2-P3-01~03` `DONE` 전환 및 아카이브 갱신은 후속 반영 대상).
+- **대상 커밋 / 범위:** `5ed71a4125579f01b9cc84aaae22db6c5d9ffafc` (`feat/v2-phase3`, 워크트리 `D:\dev\wt\call-your-name-phase3`), 비교 기준 1차 REVISE 대상 `4fd7977` / 1차 보고서 `ad8e63e` / `main` `7aae362` / Phase 3 계획 `bb851b2`. `4fd7977..5ed71a4` 변경 15개 파일(`+572/-81`), Flyway `V1~V3` 마이그레이션 및 `backend/build.gradle` 변경 **0줄**, 제품 코드 수정 **0줄**.
+- **대조 기준:** [PRD_V2](../planning/PRD_V2.md#49-f16f18--알림)(`NTF-01~12`, `§5.2·5.3`, `NFR-02·06~10`, `QA09~11·16~18·21`, `IP-05`), [D-013·017·025·027](../DECISIONS.md), [active §5](../tasks/active.md#5-v2-phase-3-개발-계획), [ARCHITECTURE](../ARCHITECTURE.md), [ERD](../ERD.md), [SECURITY](../SECURITY.md), [OPERATIONS](../OPERATIONS.md).
+- **환경·Docker·D-017 실측 (영구 설정 미변경):**
+  - `docker version`: Client `29.10.2` (`windows/amd64`, context `desktop-linux`) / Server Docker Desktop `4.103.0 (249122)` Engine `29.10.2` (`linux/amd64`) 정상 연결.
+  - Docker VHDX 실제 경로·크기: **`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`**, **`11,127,488,512 B`**(최종 수정 `2026-12-23 00:21:24`, [D-027](../DECISIONS.md)으로 D-017 충족 확정).
+  - 호스트 `C:\Users\kpsone\.gradle`: **`False`**(검증 전·중·후 전 구간 미생성 확인).
+
+### 1. 1차 REVISE 차단 4건 및 비차단 정리 대조 결과
+
+| 항목 | 1차 지적 | 2차 대조 및 실증 결과 | 판정 |
+| --- | --- | --- | --- |
+| **차단 1** (CI `backend-docker`) | 워커 기동 로그 grep 불일치(`)` 포함), `V1~V3`·PG IT 미연결 | `.github/workflows/ci.yml` L151~211 대조: `db` 선기동·동적 Compose 네트워크·`TEST_DB_URL` 전달·`PushSubscriptionPostgresIT`/`ReminderDispatchPostgresIT` XML(`failures="0"/errors="0"/skipped="0"`) 강제 확인·`flyway_schema_history` V1~V3 `t` 검증·워커 로그 패턴 `"Worker mode started (bootstrap_marker=v2-p3-01,"` 수정(`WorkerLifecycleRunner.java` L48 일치). `secret-scan`·`frontend-tests`·권한(`contents: read`)·액션 SHA 고정 무변경. 로컬 동일 절차 실증 통과 | **해소 (PASS)** |
+| **차단 2** (`markDispatchStarted` 임대 연장) | 배치 후반 정상 건이 짧은 잔여 임대로 거짓 U1 격리될 위험 | `ReminderDispatchService.java` L409~484: 단일 `UPDATE` 내 `lease_until = now + leaseDuration` 원자적 연장(추가 DB 쓰기 0, `RETURNING attempts, lease_until`), L331·L499·L513 `finalizeDelivery` 재시도 창에 연장 `leaseUntil` 전달. 초기 임대 이미 만료된 송출 전 건은 `WHERE lease_until > now`로 안전 스킵(중복 0·거짓 U1 0). 신규 PG 통합 회귀 `p3AmbU1_markDispatchStartedExtendsLeasePreventsFalseU1AndAllowsFinalizeRetry` 직접 실행 통과(`0.403s`) | **해소 (PASS)** |
+| **차단 3** (`dispatchBatch` 항목 격리·복호화 백오프/종결) | 배치 선두 poison-pill 예외로 후속 정상 건 기아 루프 | `ReminderDispatchService.java` L95~107·L113~124 두 `dispatchBatch` 오버로드 모두 항목별 `try/catch(RuntimeException)` 및 원문·스택 없는 `event=delivery_item_error ... errorType={}` 로그 적용. `PushSecretCrypto.decrypt` 전 실패 경로가 `IllegalStateException`을 던짐을 확인, `handleDecryptFailure`(L339~402)에서 `dispatch_started_at=NULL`·`attempts`/`ambiguousCount` 미증가 유지 및 `retryDeadline` 내 `PENDING`(`next_attempt_at=now+maxBackoff`, `failure_reason=NULL`) 지연 복귀 / 초과 시 `FAILED`(`RETRY_EXHAUSTED`, `completed_at=now`) 종결(`event=delivery_decrypt_failed`). V3 스키마 무변경. PG 통합 `p3Sec02`(`0.068s`)·`p3Sec03`(`0.157s`) 및 Compose `docker kill` 복구 실증 통과 | **해소 (PASS)** |
+| **차단 4** (L3 Docker/PG 17.6 독립 재실행) | 1차 검수 시 Docker Engine 미연결로 `NOT RUN` | 검수자가 실물 PostgreSQL 17.6 + JDK 21 컨테이너 Gradle **39/39 PASS**, 멀티 스테이지 이미지 빌드·비루트(`10001`)/도구 미포함·크기(`503,531,098 B`), Compose `--scale worker=2`·Flyway V1~V3·`docker kill` 복구·로그 카나리아 미노출까지 직접 실행 통과 | **해소 (PASS)** |
+| **비차단 정리** | 워커 식별자, 미사용 메서드, 노후 문서·`.env.example` | `DispatchProperties.resolveWorkerId`(`worker-<HOSTNAME>`, 최대 64자)·`docker-compose.yml`·`application.properties`·`ReminderScheduleCalculatorTest` 및 라이브 고유 `workerId` 2건 확인; `ReminderDispatchService` L552가 `PushSubscriptionService.deactivateAsExpiredIfUnchanged` 위임(동일 TX `PROPAGATION_REQUIRED`); `.env.example`·`ARCHITECTURE`·`ERD`(앵커 및 `claimed_sub_updated_at` 포함)·`OPERATIONS`·`SECURITY` 동기화 확인 | **반영 확인** |
+
+### 2. 검수자 직접 실행 검증 결과
+
+| 항목 | 실행 명령 / 환경 | 결과 | 실제 관측값 |
+| --- | --- | --- | --- |
+| 작업 트리·대상 커밋 | `git -C D:\dev\wt\call-your-name-phase3 status --short --branch`, `rev-parse HEAD`, `log --oneline 4fd7977..HEAD` | **PASS** | `feat/v2-phase3`, `HEAD = 5ed71a4125579f01b9cc84aaae22db6c5d9ffafc` (`ad8e63e` → `5ed71a4`), 검수 전 작업 트리 깨끗함 |
+| 환경·D-017 점검 | `docker version`, `Get-Item D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`, `Test-Path C:\Users\kpsone\.gradle` | **PASS** | Server `Docker Desktop 4.103.0` / Engine `29.10.2`, VHDX `11,127,488,512 B`, `C:\Users\kpsone\.gradle=False` |
+| 백엔드 JUnit + 실물 PG 17.6 | `docker compose config --quiet` → `POSTGRES_PORT=15432 docker compose up -d --wait db` → `docker run --rm --network call-your-name-phase3_default -e GRADLE_USER_HOME=/tmp/gradle -e TEST_DB_URL=jdbc:postgresql://db:5432/gureum_dev ... eclipse-temurin:21-jdk-noble sh ./gradlew --no-daemon test --rerun-tasks` | **PASS (39/39, skip 1)** | `BUILD SUCCESSFUL in 4m 36s` (`GRADLE_EXIT=0`, `HOST_DOT_GRADLE=False`). `HealthControllerTest` 2/2, `PushSecretCryptoTest` 3/3, `PushSubscriptionPostgresIT` 3/3(`skipped=0`), `RateLimitFilterTest` 1/1, `ReminderControllerTest` 5/5, `ReminderDispatchPostgresIT` **15/15**(`skipped=0`, 신규 `p3AmbU1_markDispatchStartedExtendsLeasePreventsFalseU1AndAllowsFinalizeRetry` `0.403s`·`p3Sec03_decryptPoisonPillAndItemErrorDoNotStarveBatch` `0.157s`·`p3Sec02` `0.068s`·`p3Lse01` `2.224s`·`p3Lck01` `7.384s` 포함), `ReminderInputValidatorTest` 4/4, `ReminderScheduleCalculatorTest` **6/6**, `ReminderDispatchBenchmarkIT` `tests=1, skipped=1`. `CI_XML_CHECK` 2/2 (`exists=True, failures="0", errors="0", skipped="0"`) |
+| 멀티 스테이지 이미지·격리 | `docker compose build api`, `docker image inspect gureume-gidae-backend:local`, `docker run --rm --entrypoint id/sh gureume-gidae-backend:local` | **PASS** | `BUILD_EXIT=0`(`5.5s`), `IMAGE_ID=sha256:f1eec5644a044fa4acb10c73b29617f9e968d5a3a7dbea9c28f7aff0f75039d9`, `IMAGE_SIZE=503,531,098 B`, `RUNTIME_UID=10001`, `JAVAC=ABSENT`, `GRADLE=ABSENT`, `JAR=PRESENT` |
+| Compose `--scale worker=2`·`docker kill` 복구·로그 카나리아 | `POSTGRES_PORT=15432 BACKEND_PORT=18080 docker compose up -d --wait --scale worker=2 db api worker` + 카나리아 `CLAIMED` 행 주입 + `docker kill` + `docker compose down -v --remove-orphans` | **PASS** | `HEALTH_BODY={"status":"ok","mode":"api"}`, `BOOTSTRAP_MARKER=v2-p3-01`, `FLYWAY_V1=t`, `FLYWAY_V2=t`, `FLYWAY_V3=t`, `DB_VOLUME=volume|call-your-name-phase3_postgres_data`, `WORKER_COUNT=2`, `WORKER_IDS=worker-bc6310fd25e1,worker-6624f22d23b2`(`DISTINCT_WORKER_IDS=2`), `CI_GREP_MATCH_COUNT=2`. `worker-bc6310fd25e1` `docker kill` 후 `worker-6624f22d23b2` 재선점(`W2_RECLAIMED=True`)·복호화 실패 지연 복귀(`W2_DECRYPT_DEFERRED=True`, `RECOVERED_ROW=PENDING|0|NULL|NULL|NULL|true`), `WORKER_CYCLE_ERR_COUNT=0`, `COMPOSE_LOG_SECRET_LEAKED=False`(`R32_CANARY` 등 전 패턴 미노출), 정리 후 `HOST_DOT_GRADLE=False` |
+| 프론트 단위·정적 보안 | `node --test frontend/tests/*.test.mjs` | **PASS** | **57/57 PASS** (`UNIT_EXIT=0`, `846ms`) |
+| QA21 표현 금지 검사 | `node frontend/tests/qa21Checker.mjs` | **PASS** | **745건 PASS** (`QA21_EXIT=0`, `temporaryCount: 0`, `failures: []`, `warnings: []`, 승인 예외 `E01·E02`만 적용) |
+| Playwright E2E 전체 회귀 | `npx playwright test` (`frontend/tests/e2e`) | **PASS** | **124/124 PASS** (`3.4m`, desktop+mobile, 재시도 0, `E2E_EXIT=0`) |
+| v1 불변·비밀값·비용·스키마 | `git diff --name-only 7aae362..5ed71a4 -- index.html supabase/ docs/archive/v1/`, `git ls-files` + `git diff bb851b2..5ed71a4` 비밀 패턴 스캔, `backend/build.gradle`·`db/migration/` diff | **PASS** | `V1_DIFF_COUNT=0`, `TRACKED_SECRET_FILES=0`, `SECRET_SCAN_HITS=0`, `V1~V3` 마이그레이션·`build.gradle` `4fd7977..5ed71a4` 변경 0건, 신규 서드파티 의존성 0, 추가 비용 0원 |
+
+### 3. 경미한 비차단 관찰 및 잔여 `NOT RUN`
+
+- **경미한 비차단 관찰 (PASS를 막지 않음, 후속 정리 시 참고):**
+  1. `docs/CURRENT_STATE.md` L105에 과거 `V2-P1-08` 항목의 `Docker 디스크 이미지 위치 미확인` 괄호 메모 1줄이 잔존한다(L91은 `D-027` 충족 확정으로 갱신됨).
+  2. `DispatchProperties.resolveWorkerId`는 `HOSTNAME` 폴백은 64자(`claimed_by VARCHAR(64)`)로 자르지만, 명시적 `DISPATCH_WORKER_ID` 설정값에는 길이 상한 검증이 없다(운영자 오입력 방어용으로 추후 검증 권장).
+- **잔여 `NOT RUN` (보존):**
+  - GitHub Actions `backend-docker` 실제 러너 실행(원격 push·PR 생성 후 확인).
+  - `QA18` `10k w4_b50` 단일 변수 참고 벤치마크(선택 항목, 기존 세션 3B 클린 3× 21/21 측정 유지).
+  - `V2-P3-04` 무료 파일럿(Render Free + Cloudflare Cron + 별도 V2 Supabase DB)·실기기 Web Push·최종 Phase 3 종료 R32 및 [D-014](../DECISIONS.md) 점검선 2 판단.
 
 ## V2-P3-01·02·03 R32 1차 REVISE 수정 및 재검증 (L3, 2026-12-22)
 

@@ -1,0 +1,24 @@
+# V2-P3-04 파일럿 Cloudflare Workers Free Cron 설정 예시.
+# 실제 계정·리소스 생성 및 배포는 사용자 승인 후 수행한다.
+# 비밀값(CRON_TRIGGER_TOKEN)은 이 파일에 절대 적지 않고
+# `wrangler secret put CRON_TRIGGER_TOKEN` 으로만 주입한다(AGENTS R13).
+
+name = "gureume-gidae-cron-pilot"
+main = "cloudflare-cron-worker.mjs"
+compatibility_date = "2026-12-01"
+
+# 공개 workers.dev HTTP 엔드포인트 불필요(스케줄 전용).
+workers_dev = false
+
+[vars]
+# Render Free 웹 서비스 HTTPS origin만 기재 (경로/쿼리/토큰 금지).
+# 예: TARGET_URL = "https://gureume-gidae-api-pilot.onrender.com"
+TARGET_URL = ""
+TRIGGER_TIMEOUT_MS = "25000"
+ALLOW_INSECURE_LOCAL = "false"
+
+# 파일럿 승인 전에는 주석 유지.
+# 즉시 비활성화할 때는 아래 crons 배열을 비우고(`crons = []`) 재배포한다.
+[triggers]
+crons = []
+# crons = ["* * * * *"]
