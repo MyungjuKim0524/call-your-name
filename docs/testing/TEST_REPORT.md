@@ -1202,8 +1202,9 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 
 ## V2-P3-04 G1·G2 R32 독립 재검수 (2026-12-23) — 수정본 PASS
 
-- 기준 `13c6acfb54a29ba18712560e485af222f38f884a` + Phase 3 미커밋 수정본. PowerShell `git diff -- backend docker-compose.yml 2>$null | git hash-object --stdin` 결과 `5315d3c5372e11f946d8e2d63560f96b61929362` 검증 전후 동일. PRD QA10, D-028, API, OPERATIONS 및 1차 지적과 대조. 수정 커밋 확정 후 검수본과 동일성 확인 필요.
+- 기준 `13c6acfb54a29ba18712560e485af222f38f884a` + Phase 3 미커밋 수정본. PowerShell `git diff -- backend docker-compose.yml 2>$null | git hash-object --stdin` 결과 `5315d3c5372e11f946d8e2d63560f96b61929362` 검증 전후 동일. PRD QA10, D-028, API, OPERATIONS 및 1차 지적과 대조. 아래 커밋 대조로 동일성 확인 완료.
 - G1 해소. Cron true, 발송 false로 `docker compose config --format json`에서 API·worker 모두 false 확인. 인증된 요청 503 및 엔진 미호출 회귀 통과. 단조 시계로 9초 경과를 모사한 뒤 잔여 2건의 다음 실행 처리, 선점 후 예산 부족 시 시도 차감 없이 임대 만료 후 재선점, HTTP 본문 대기 회피 확인. 기본 20초 중 18초 이상 남을 때 한 건씩 선점하며 DB 지연 시 전체 응답 시간은 초과 가능.
 - G2 해소. VAPID aud 기본 포트 443·80 생략, 8443 보존과 서명·전송 회귀 통과.
 - 직접 실행 PASS. 외부망 차단 임시 PostgreSQL 17.6 + Temurin 21에 소스 복사 후 TEST_DB_URL 지정, `sh gradlew --offline --no-daemon test` 38초. XML 60건 중 59 통과, 선택 벤치마크 1 skip, 실패·오류 0. PG 통합 20/20. `git diff --check` 통과.
 - NOT RUN. Compose 전체 송수신, 외부 파일럿·실기기, Phase 종료 검수. V2-P3-04 IN_PROGRESS 유지.
+- **커밋 동일성 PASS** (2026-12-23). 수정 커밋 `5369838ac0f7eef9d8992dca5cd447a3aa7bda43`에서 PowerShell `git diff 13c6acf 5369838 -- backend docker-compose.yml | git hash-object --stdin` 결과가 위 검수 해시와 일치했다. 스테이징 시점과 커밋의 전체 Git 트리도 `4a0284492b4ae338b745189ebc1330e28f6422aa`로 동일하다. 테스트는 재검수 실행 결과를 사용했다.

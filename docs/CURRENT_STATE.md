@@ -1,6 +1,6 @@
 # 현재 상태
 
-> 마지막 갱신 2026-12-23 · V2 Phase 3 진행 중. `V2-P3-04` G1·G2 미커밋 수정본 R32 독립 재검수 PASS, 커밋 동일성 확인 대기.
+> 마지막 갱신 2026-12-23 · V2 Phase 3 진행 중. `V2-P3-04` G1·G2 R32 독립 재검수 PASS, 수정 커밋 `5369838` 동일성 확인 완료.
 
 ## 대상 버전·Phase
 
@@ -14,7 +14,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`). Phase 3 진행 중.** `V2-P3-01~03` `DONE`(R32 2차 PASS, 대상 `5ed71a4`). `V2-P3-04` `IN_PROGRESS`. D-028 구현 `8ff2a0b`의 R32 1차 판정은 **REVISE**였다. G1·G2 지적 3건을 `feat/v2-phase3`의 `13c6acf` 위 미커밋 변경으로 수정했다. JDK 21·PostgreSQL 17.6에서 59건 통과, 선택 벤치마크 1건 미실행. 다음은 수정 커밋 확정과 **R32 PASS 검수본 동일성 확인**다. 외부 리소스 생성·배포·원격 push는 승인 대기 중이며, 7일 합성 파일럿·실기기·Phase 3 종료 검수와 점검선 2는 남아 있다. | [실행 큐](tasks/active.md#5-v2-phase-3-개발-계획) · [D-028](DECISIONS.md#v2-p3-04-파일럿-전-갭-해소-d-028) · [수정 검증](testing/TEST_REPORT.md#v2-p3-04-g1g2-r32-지적-수정-검증-2026-12-23) |
+| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`). Phase 3 진행 중.** `V2-P3-01~03` `DONE`(R32 2차 PASS, 대상 `5ed71a4`). `V2-P3-04` `IN_PROGRESS`. D-028 구현 `8ff2a0b`의 R32 1차 판정은 **REVISE**였다. G1·G2 지적 3건을 `feat/v2-phase3`의 `13c6acf` 위 미커밋 변경으로 수정했다. JDK 21·PostgreSQL 17.6에서 59건 통과, 선택 벤치마크 1건 미실행. 수정 커밋 `5369838`과 R32 PASS 검수본의 동일성을 확인했다. 외부 리소스 생성·배포·원격 push는 승인 대기 중이며, 7일 합성 파일럿·실기기·Phase 3 종료 검수와 점검선 2는 남아 있다. | [실행 큐](tasks/active.md#5-v2-phase-3-개발-계획) · [D-028](DECISIONS.md#v2-p3-04-파일럿-전-갭-해소-d-028) · [수정 검증](testing/TEST_REPORT.md#v2-p3-04-g1g2-r32-지적-수정-검증-2026-12-23) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
