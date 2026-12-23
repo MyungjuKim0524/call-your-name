@@ -1208,3 +1208,11 @@ chrome --headless=new --virtual-time-budget=20000 --dump-dom http://127.0.0.1:80
 - 직접 실행 PASS. 외부망 차단 임시 PostgreSQL 17.6 + Temurin 21에 소스 복사 후 TEST_DB_URL 지정, `sh gradlew --offline --no-daemon test` 38초. XML 60건 중 59 통과, 선택 벤치마크 1 skip, 실패·오류 0. PG 통합 20/20. `git diff --check` 통과.
 - NOT RUN. Compose 전체 송수신, 외부 파일럿·실기기, Phase 종료 검수. V2-P3-04 IN_PROGRESS 유지.
 - **커밋 동일성 PASS** (2026-12-23). 수정 커밋 `5369838ac0f7eef9d8992dca5cd447a3aa7bda43`에서 PowerShell `git diff 13c6acf 5369838 -- backend docker-compose.yml | git hash-object --stdin` 결과가 위 검수 해시와 일치했다. 스테이징 시점과 커밋의 전체 Git 트리도 `4a0284492b4ae338b745189ebc1330e28f6422aa`로 동일하다. 테스트는 재검수 실행 결과를 사용했다.
+
+## V2-P3-04 원격 push 전 비밀값 검사(R13) 및 push (2026-12-23)
+
+- **승인:** 사용자 지시(2026-12-23 "내용 확인한 뒤 원격 push 진행"). 대상 브랜치 `feat/v2-phase3`만 push, `main` 미변경.
+- **사전 확인:** R32 1차 REVISE(`8ff2a0b`) → 수정 `5369838` → 재검수 PASS 기록 확인. `5369838^{tree}` = `4a0284492b4ae338b745189ebc1330e28f6422aa`(기록값과 일치), `cdfcfd6`은 문서 3개만 변경.
+- **검사:** gitleaks v8.30.1(릴리스 체크섬 파일로 검증), `gitleaks git --config .gitleaks.toml --log-opts="origin/main..HEAD"`. 1차 **1건**(`generic-api-key`, `docs/pilot/cron-worker-smoke.test.mjs` 합성 카나리아 `CANARY_SECRET_ABC_123`, 커밋 `cf94600`) → push 중단 → 정확한 값 예외 추가([SECURITY](../SECURITY.md) 근거, 이력 재작성 없음) → 재검사 **0건**(15 commits). 추적 금지 파일(`.env`·키 파일) 0건, 개인 이메일 패턴 0건.
+- **결과:** `git push -u origin feat/v2-phase3` 성공(신규 원격 브랜치). CI는 main 대상 PR·main push에서만 실행되므로 `backend-docker` 실제 러너는 여전히 `NOT RUN`(PR 생성 시 확인).
+- **외부 리소스(Render·Cloudflare·Supabase):** `NOT RUN` — 로컬에 CLI·로그인 없음, 계정 로그인·결제수단 미등록 확인·무료 슬롯 확인은 사용자 계정 작업이 필요해 사용자 단계로 인계.
