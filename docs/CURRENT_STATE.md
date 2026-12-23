@@ -1,6 +1,6 @@
 # 현재 상태
 
-> 마지막 갱신 2026-12-23 · V2 Phase 3 진행 중. `V2-P3-04` G1·G2 R32 독립 재검수 PASS, 수정 커밋 `5369838` 동일성 확인 완료.
+> 마지막 갱신 2026-12-23 · V2 Phase 3 진행 중(외부 파일럿 대기) · **Phase 4 병행 착수 승인([D-029](DECISIONS.md))**, 개발은 Antigravity.
 
 ## 대상 버전·Phase
 
@@ -14,7 +14,7 @@
 | 버전 | 상태 | 핵심 문서 |
 | --- | --- | --- |
 | v1 | 운영 중. 루트 `index.html` + Supabase 방명록, Vercel 배포. 실제 아티스트 곡에서 영감을 받은 비공식 팬메이드 | [archive/v1](archive/v1/) |
-| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`). Phase 3 진행 중.** `V2-P3-01~03` `DONE`(R32 2차 PASS, 대상 `5ed71a4`). `V2-P3-04` `IN_PROGRESS`. D-028 구현 `8ff2a0b`의 R32 1차 판정은 **REVISE**였다. G1·G2 지적 3건을 `feat/v2-phase3`의 `13c6acf` 위 미커밋 변경으로 수정했다. JDK 21·PostgreSQL 17.6에서 59건 통과, 선택 벤치마크 1건 미실행. 수정 커밋 `5369838`과 R32 PASS 검수본의 동일성을 확인했다. **원격 push 완료**(`feat/v2-phase3`, R13 검사 0건, 2026-12-23). 외부 리소스 생성은 사용자 계정 로그인·결제수단 미등록 확인 대기 중이며, 7일 합성 파일럿·실기기·Phase 3 종료 검수와 점검선 2는 남아 있다. | [실행 큐](tasks/active.md#5-v2-phase-3-개발-계획) · [D-028](DECISIONS.md#v2-p3-04-파일럿-전-갭-해소-d-028) · [수정 검증](testing/TEST_REPORT.md#v2-p3-04-g1g2-r32-지적-수정-검증-2026-12-23) |
+| v2 | **Phase 2 종료 · 점검선 1 통과 · PR #28 머지(`ca1516b`). Phase 3 진행 중.** `V2-P3-01~03` `DONE`(R32 2차 PASS, 대상 `5ed71a4`). `V2-P3-04` `IN_PROGRESS`. D-028 구현 `8ff2a0b`의 R32 1차 판정은 **REVISE**였고, 수정 커밋 `5369838`이 재검수 **PASS**를 받았다(JDK 21·PostgreSQL 17.6 59건 통과, 선택 벤치마크 1건 미실행, 검수본과 커밋 동일성 확인). **원격 push 완료**(`feat/v2-phase3`, R13 검사 0건, 2026-12-23). 외부 리소스 생성은 사용자 계정 로그인·결제수단 미등록 확인 대기 중이며, 7일 합성 파일럿·실기기·Phase 3 종료 검수와 점검선 2는 남아 있다. **Phase 4는 [D-029](DECISIONS.md)에 따라 파일럿과 병행 착수**(`feat/v2-phase3`에서 분기, 축소 대상이 아닌 항목부터). | [실행 큐](tasks/active.md#5-v2-phase-3-개발-계획) · [D-028](DECISIONS.md#v2-p3-04-파일럿-전-갭-해소-d-028) · [수정 검증](testing/TEST_REPORT.md#v2-p3-04-g1g2-r32-지적-수정-검증-2026-12-23) |
 | v3 | AI 개인화 범위 후보(DRAFT). V2 기술 완료 후 비교 실험 범위 승인([D-023](DECISIONS.md)) | [PLANNING_V3](planning/PLANNING_V3.md) · [PRD_V3](planning/PRD_V3.md) |
 
 ## 완료 및 최근 검증 이력
@@ -75,7 +75,8 @@
 3. **원격 반영·머지 후 확인 완료(2026-12-21, PR #28 `ca1516b`):**
    - 필수 검사 `secret-scan`·`frontend-tests`([D-022](DECISIONS.md)) PR·`main` push 모두 SUCCESS, `76ffc19` 대비 코드 diff 0줄, V2 운영 6/6 일치, v1 SHA-256 일치, iOS Safari 실기기(효과음·플레이·`S09` `tel:` 발신 창) 확인 완료.
    - 후속 문구 수정(`reply.body.3` `힘 들면`→`힘들면`, `S07` `ltr.close.banjjak.1` `— 별둥` 제거)은 Phase 4에서 함께 반영([backlog](tasks/backlog.md#phase-2-종료-후속-2026-12-21)).
-4. [V2-P1-08](tasks/active.md) D 드라이브 환경변수 마무리(`FNM_DIR`, `GRADLE_USER_HOME`, `PLAYWRIGHT_BROWSERS_PATH`, Docker 디스크 이미지 위치 확인) `[사용자]` (D 드라이브 NTFS 1TB 교체 완료)
+4. **V2 Phase 4 병행 착수([D-029](DECISIONS.md), [active §6](tasks/active.md#6-v2-phase-4-병행-착수-d-029)):** Antigravity에서 `feat/v2-phase3` 기준 새 브랜치로 시작. 순서 (a) 문구 다듬기·쉬러 왔어·우편함·접근성 → (b) `V2-P0-25` 이야기 초안·사용자 승인 후 구현 → (c) 덜어내기 3종은 점검선 2 판단 후 구현. 동시에 `V2-P3-04` 외부 리소스 생성(사용자)·7일 파일럿·실기기를 진행한다.
+5. [V2-P1-08](tasks/active.md) D 드라이브 환경변수 마무리(`FNM_DIR`, `GRADLE_USER_HOME`, `PLAYWRIGHT_BROWSERS_PATH`, Docker 디스크 이미지 위치 확인) `[사용자]` (D 드라이브 NTFS 1TB 교체 완료)
 
 Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 1: [archive/v2/phase-01.md](archive/v2/phase-01.md), Phase 0: [archive/v2/phase-00.md](archive/v2/phase-00.md)). 읽는 순서는 AGENTS.md 3.3.
 
@@ -89,7 +90,8 @@ Phase 2 종료 기록은 [archive/v2/phase-02.md](archive/v2/phase-02.md)(Phase 
   - *(해소 2026-12-22, [D-027](DECISIONS.md) 사용자 승인: ① `U1`·`U2` 불명확 구간=결정안 A 비재시도 `FAILED` 격리·계측 및 `NTF-09`/`QA17` 해석, ② `D-025` 유지·`NTF-05` 이름 없는 고정 문구 개정, ③ `gureum_v2_notification` 7번째 조건부 키 승인, ④ `V2-P3-01` 백엔드 주요 버전 확정, ⑤ D-017 Docker VHDX 현재 D NTFS 경로 충족 확정)*
   - **잔여 `NOT RUN` (2026-12-23 갱신):** `V2-P3-01~03` L3 R32는 2차 **PASS**로 해소. 남은 항목: GitHub Actions `backend-docker` 실제 러너 실행(PR 시), `10k w4_b50` 참고 벤치마크(선택), `V2-P3-04`(G1~G4 코드 R32·외부 파일럿·Web Push 실기기). 공개 운영 채택은 파일럿 결과와 별도 배포 승인에 따른다. [TEST_REPORT](testing/TEST_REPORT.md#v2-p3-010203-l3-독립-재검수-r32-2차-2026-12-23--pass)
 - **로컬 실행 환경 참고(2026-12-23 `V2-P3-04` 세션 실측 갱신):** Docker VHDX 경로(`D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`, **`11,228,151,808 B`**, 최종 수정 `2026-12-23 01:35:10`)는 [D-027](DECISIONS.md)으로 D-017 충족 확정. `docker version` Client `29.10.2` / **Server 미연결**(`//./pipe/dockerDesktopLinuxEngine` 없음) → 본 세션 컨테이너 검증 `NOT RUN`. `C:` 여유 `64.0 GB` / `D:` 여유 `878.3 GB`, 호스트 `java`·`gradle` 미설치, `C:\Users\kpsone\.gradle=False`, 기존 `C:\Users\kpsone\.m2=True`·`C:\Users\kpsone\AppData\Local\ms-playwright=True` 잔존, `FNM_DIR=C:\dev\fnm`, `GRADLE_USER_HOME`·`PLAYWRIGHT_BROWSERS_PATH` 미설정(`V2-P1-08` 잔여, 영구 설정 변경 없음).
-- **`V2-P3-04` 무료 파일럿 잔여 위험·승인 대기(2026-12-23 갱신, [D-028](DECISIONS.md#v2-p3-04-파일럿-전-갭-해소-d-028)):** 기술 갭 G1~G4는 구현 및 로컬 검증, G1·G2 수정본 R32 재검수 PASS, G5 해소, G6은 "매분 Cron 유지 + Render 워크스페이스 단독·결제수단 미등록"으로 결정, Supabase는 v1과 분리된 남은 1개 슬롯 사용으로 결정. **남은 위험:** ① 순수 JDK Web Push 구현은 RFC 벡터·자체 수신기로만 확인 — 실제 푸시 서비스(FCM·APNs·Mozilla) 수락은 실기기 파일럿 전까지 미검증, ② Render 앞단의 `X-Forwarded-For` 실제 형태 미확인(정확도만 영향, 위조 우회 불가), ③ `SERVER_PORT`를 Render에 설정하면 `PORT`를 무시함(OPERATIONS §11.4에 금지 명시), ④ 외부 리소스 생성·원격 push·결제수단 미등록 확인·7일 파일럿·실기기·점검선 2는 `NOT RUN`(사용자 승인·계정 필요).
+- **`V2-P3-04` 무료 파일럿 잔여 위험·승인 대기(2026-12-23 갱신, [D-028](DECISIONS.md#v2-p3-04-파일럿-전-갭-해소-d-028)):** 기술 갭 G1~G4는 구현 및 로컬 검증, G1·G2 수정본 R32 재검수 PASS, G5 해소, G6은 "매분 Cron 유지 + Render 워크스페이스 단독·결제수단 미등록"으로 결정, Supabase는 v1과 분리된 남은 1개 슬롯 사용으로 결정. **남은 위험:** ① 순수 JDK Web Push 구현은 RFC 벡터·자체 수신기로만 확인 — 실제 푸시 서비스(FCM·APNs·Mozilla) 수락은 실기기 파일럿 전까지 미검증, ② Render 앞단의 `X-Forwarded-For` 실제 형태 미확인(정확도만 영향, 위조 우회 불가), ③ `SERVER_PORT`를 Render에 설정하면 `PORT`를 무시함(OPERATIONS §11.4에 금지 명시), ④ 외부 리소스 생성·결제수단 미등록 확인·7일 파일럿·실기기·점검선 2는 `NOT RUN`(사용자 계정 필요, 원격 push는 2026-12-23 완료).
+- **Phase 4 병행 착수 위험([D-029](DECISIONS.md#phase-4-병행-착수-d-029), 2026-12-23):** ① 파일럿에서 Phase 3 결함이 나오면 Phase 3 수정과 Phase 4 개발이 같은 시기에 겹침(수정은 `feat/v2-phase3`에서 하고 Phase 4로 가져옴), ② Phase 4 브랜치는 `main` 미머지 Phase 3 위에 쌓이므로 Phase 3 PR 머지 전까지 Phase 4 PR을 `main`에 열 수 없음, ③ 점검선 2에서 축소가 결정되면 (b) 이야기 편수 계획이 줄어들 수 있음(덜어내기 구현은 판단 후라 낭비 없음).
 
 - **Phase 2 머지 후 잔여 `NOT RUN` (2026-12-21, [TEST_REPORT](testing/TEST_REPORT.md#pr-28-머지-후-ci운영-반영실기기-확인-2026-12-21--pass)):**
   - *(해소 2026-12-21: PR·`main` push CI SUCCESS, 운영 배포 V2 6/6·v1 불변, `S09` `tel:` 발신 창·효과음·플레이 iOS Safari 실기기 확인, 수동 확인·`S07 2/2` 육안 확인)*
