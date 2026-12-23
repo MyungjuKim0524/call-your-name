@@ -53,6 +53,14 @@ public interface PushTransport {
             return new PushSendResult(Outcome.PERMANENT_4XX, status, null, "PERMANENT_HTTP_4XX");
         }
 
+        /**
+         * Local, pre-network failure that retrying cannot fix (no VAPID configuration, invalid stored key).
+         * Classified like a permanent 4xx (stop retrying, keep subscription) without an HTTP status.
+         */
+        public static PushSendResult permanentLocal(String reasonCode) {
+            return new PushSendResult(Outcome.PERMANENT_4XX, null, null, reasonCode);
+        }
+
         public static PushSendResult preSendError() {
             return new PushSendResult(Outcome.PRE_SEND_ERROR, null, null, "CONNECT_ERROR");
         }

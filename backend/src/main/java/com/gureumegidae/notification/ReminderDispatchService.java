@@ -589,11 +589,12 @@ public class ReminderDispatchService {
                     }
                     metrics.recordFailedPermanent();
                     log.warn(
-                            "event=delivery_failed_permanent deliveryId={} subscriptionId={} hashPrefix={} httpStatus={}",
+                            "event=delivery_failed_permanent deliveryId={} subscriptionId={} hashPrefix={} httpStatus={} reason={}",
                             delivery.id(),
                             delivery.subscriptionId(),
                             delivery.endpointHashPrefix(),
-                            result.httpStatus());
+                            result.httpStatus(),
+                            result.reasonCode());
                     yield true;
                 }
                 case AMBIGUOUS_IO -> {

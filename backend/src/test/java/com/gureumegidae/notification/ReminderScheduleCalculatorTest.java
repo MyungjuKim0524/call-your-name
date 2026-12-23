@@ -134,5 +134,12 @@ class ReminderScheduleCalculatorTest {
         DispatchProperties props = new DispatchProperties();
         props.setWorkerId("worker-custom-01");
         assertEquals("worker-custom-01", props.getWorkerId());
+
+        // Explicit DISPATCH_WORKER_ID longer than claimed_by VARCHAR(64) fails fast (R32 2nd observation #2).
+        String exact = "w".repeat(DispatchProperties.MAX_WORKER_ID_LENGTH);
+        assertEquals(exact, DispatchProperties.resolveWorkerId(exact, "host"));
+        org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> DispatchProperties.resolveWorkerId(exact + "x", "host"));
     }
 }

@@ -66,7 +66,13 @@ public class DispatchProperties {
 
     static String resolveWorkerId(String configured, String hostnameEnv) {
         if (configured != null && !configured.isBlank()) {
-            return configured.trim();
+            String trimmed = configured.trim();
+            // claimed_by is VARCHAR(64): reject instead of failing later on every claim UPDATE.
+            if (trimmed.length() > MAX_WORKER_ID_LENGTH) {
+                throw new IllegalArgumentException(
+                        "DISPATCH_WORKER_ID must be at most " + MAX_WORKER_ID_LENGTH + " characters");
+            }
+            return trimmed;
         }
         if (hostnameEnv != null && !hostnameEnv.isBlank()) {
             String sanitized = hostnameEnv.trim().replaceAll("[^A-Za-z0-9._-]", "-");

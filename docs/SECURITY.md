@@ -5,7 +5,8 @@
 - 정책: AGENTS.md R13. 비밀값은 코드·문서·커밋에 넣지 않고 `.env.example`에는 변수명만 둔다.
 - 자동 검사: `.github/workflows/ci.yml`의 `secret-scan` 작업이 main 대상 PR과 main push마다 새 커밋 범위를 gitleaks(v8.30.1, 체크섬 고정)로 검사한다. main 브랜치 보호 규칙의 필수 검사이므로 실패하면 머지할 수 없다([D-008](DECISIONS.md)). 같은 workflow의 `frontend-tests`(단위·통합·E2E)도 2026-12-20부터 필수 검사다([D-022](DECISIONS.md)). 이 job은 비밀값·쓰기 권한을 쓰지 않는다.
 - 워크플로 권한: `contents: read`만 부여하고 GITHUB_TOKEN 쓰기 권한·저장소 secrets를 사용하지 않는다. 외부 Action은 커밋 SHA로 고정한다.
-- 예외(`.gitleaks.toml`): Supabase publishable key(`sb_publishable_…`)만 허용한다. 브라우저 공개용으로 설계된 키이며 데이터 접근은 RLS로 통제한다. v1 `index.html`에 포함되어 있다. secret key(`sb_secret_…`)와 서비스 키는 예외가 아니다. 예외를 추가하려면 이 절에 이유를 먼저 기록한다.
+- 예외(`.gitleaks.toml`): Supabase publishable key(`sb_publishable_…`)만 허용한다. 브라우저 공개용으로 설계된 키이며 데이터 접근은 RLS로 통제한다. v1 `index.html`에 포함되어 있다. secret key(`sb_secret_…`)와 서비스 키는 예외가 아니다. 예외를 추가하려면 이 절에 이유를 먼저 기록한다. **추가 예외(2026-12-23, [D-028](DECISIONS.md)):** `backend/src/test/java/com/gureumegidae/notification/WebPushCryptoTest.java`의 RFC 8291 부록 A 공개 테스트 벡터 인증 비밀값 예시(`BTBZMqHH…`) 한 값만 허용한다(정확한 값 일치 조건 — 경로 조건을 함께 두면 gitleaks v8.30.1이 해당 파일 전체를 제외해 다른 비밀값까지 놓치는 것을 확인해 쓰지 않는다). 암호화 구현을 표준 벡터와 바이트 단위로 대조하는 독립 기준이며 실제 비밀값이 아니다. 같은 파일의 다른 값이나 다른 파일은 예외가 아니다. 로컬 gitleaks v8.30.1(CI와 같은 체크섬)로 예외 전 1건 → 예외 후 0건, 같은 파일·다른 파일에 넣은 가짜 비밀값은 계속 검출됨을 확인했다.
+- **V2 백엔드 비밀값 (2026-12-23, [D-028](DECISIONS.md)):** `PUSH_ENDPOINT_ENCRYPTION_KEY`, `DB_PASSWORD`, `VAPID_PRIVATE_KEY`(Web Push 서명 개인키), `CRON_TRIGGER_TOKEN`(32자 이상)은 호스팅 대시보드·Worker Secret으로만 주입한다. `VAPID_PUBLIC_KEY`는 브라우저 공개용이다. VAPID 키는 `docs/pilot/generate-vapid-keys.mjs`로 터미널에서만 생성하고 파일럿 종료 시 폐기한다. `VAPID_SUBJECT`에는 개인 이메일 대신 서비스 URL을 쓴다. 키 불일치·공개키 단독 설정·짧은 토큰은 기동 실패(fail-closed)이며 오류 메시지에 키 원문을 넣지 않는다.
 - 한계: CI는 새 커밋 범위만 검사한다. 저장소 전체 이력 검사는 아직 수행하지 않았다(NOT RUN).
 
 ## 인증·권한
@@ -47,11 +48,14 @@
   - `endpoint_hash`, `manage_token_hash`는 SHA-256 소문자 hex(64자)만 저장하며 원문은 저장·로그하지 않는다. 검증은 상수 시간 비교(`MessageDigest.isEqual`)를 사용한다.
   - 사용자 이름·고민·감정·편지·활동 기록 컬럼을 두지 않으며, API는 미승인/알 수 없는 JSON 필드를 `400 INVALID_INPUT`으로 거부한다(`fail-on-unknown-properties=true`).
   - `/api/v1/**`는 명시적 출처 CORS(와일드카드 `*` 미사용, `allowCredentials: false`), IP 기반 고정 윈도우 요청 제한(단일 인스턴스 기준, 클라이언트 IP 로깅 금지)을 적용한다.
+  - **프록시 뒤 클라이언트 IP (G4, [D-028](DECISIONS.md)):** 기본 `FORWARD_HEADERS_STRATEGY=none`(헤더 무시). Render 등 프록시 뒤에서는 `native`로 Tomcat RemoteIpValve를 켜 사설·루프백 대역 홉만 신뢰하고 `X-Forwarded-For`를 오른쪽부터 해석한다. 클라이언트가 왼쪽에 넣은 위조 값은 키가 되지 않는다. 앞단이 공인 주소를 덧붙이는 경우의 정확도는 파일럿에서 확인한다.
+  - **외부 푸시 전송 (G2, [D-028](DECISIONS.md)):** VAPID 키가 설정되면 페이로드를 RFC 8291 `aes128gcm`으로 암호화하고 RFC 8292 VAPID(ES256, `aud`=엔드포인트 origin, `exp` 12시간)로 서명한다. 푸시 서비스에는 `deliveryId` 등 내부 식별자를 보내지 않는다. VAPID 키가 없으면 로컬 가짜 서버(`PUSH_ALLOW_INSECURE_ENDPOINT=true`)에서만 평문을 허용하고, 그 외에는 네트워크 호출 없이 실패 처리한다.
+  - **내부 발송 트리거 (G1, [D-028](DECISIONS.md)):** `/internal/dispatch/run`은 기본 비활성(404), Bearer 토큰 SHA-256 상수 시간 비교, CORS 미매핑, 응답·로그에 집계 정수만 남기고 토큰을 기록하지 않는다.
   - 로그에는 이벤트명·구독 UUID·`endpoint_hash` 앞 8자리·시각·시간대·상태 코드만 남긴다(QA11).
 - **클라이언트 `fetch` 예외(`V2-P3-02`):** `frontend/src` 안에서 `fetch`는 `frontend/src/features/pushClient.js` **단 한 모듈**에서만 허용하며, 사용자가 `S10`에서 명시적으로 알림 조회·등록·변경·해지를 요청할 때만 호출한다. 이름·고민·감정·편지·활동 기록은 요청에 포함하지 않는다(정적 보안 테스트로 강제).
 - **클라이언트 조건부 저장 키(`gureum_v2_notification`, 확정 — 2026-12-22 [D-027](DECISIONS.md)):** 사용자가 `S10`에서 알림을 켤 때만 `{ id, manageToken, remindTime, timeZone, active }`를 `LocalStore`에 저장하며(일반 루틴 이용 시 미생성), `S10` 전체 삭제(`clearAll()`) 시 함께 제거한다.
 - **`NTF-05` vs `D-025` 충돌 해소(확정 — 2026-12-22 [D-027](DECISIONS.md)):** `D-025`(IndexedDB 미사용)를 유지하고 `PRD_V2 NTF-05`·`PLANNING_V2 §6`을 이름 없는 승인 고정 문구 기준으로 개정했다. `frontend/sw.js`는 서버 페이로드의 `name`/`body`를 무시하고 승인된 고정 문구 목록만 표시한다.
-- **`V2-P3-03` 발송 워커 보안·로깅 제약 (구현 완료 — R32 2차 독립 재검수 대기):**
+- **`V2-P3-03` 발송 워커 보안·로깅 제약 (구현 완료 — R32 2차 PASS 2026-12-23, 대상 `5ed71a4`):**
   - **최소 페이로드 (`NTF-05`, R19):** 워커가 푸시 서비스에 전송하는 페이로드에는 승인된 `messageCode`만 포함하며 사용자 이름·고민·감정·편지·활동 기록은 절대 넣지 않는다.
   - **`reminder_deliveries` 데이터 경계:** `endpoint`·`p256dh`·`auth` 원문·암호문과 사용자 마음 데이터를 복제하지 않는다(`subscription_id` FK만 참조). `failure_reason`은 고정 사유 코드만 저장한다.
   - **HTTP 클라이언트·워커 예외 원문 로깅 금지 (`QA11`, R19):** JDK `java.net.http.HttpClient` 예외(`IOException`, `HttpTimeoutException`, `ConnectException`)의 `getMessage()`에는 요청 대상 `endpoint` URL 원문이 포함될 수 있다. 워커는 예외 메시지와 스택 트레이스 원문을 로그·DB에 그대로 남기지 않고 고정 오류 코드(`CONNECT_ERROR`, `READ_TIMEOUT` 등)와 안전 이벤트(`event=delivery_decrypt_failed`, `event=delivery_item_error` + `errorType`)·`endpoint_hash` 앞 8자리(`endpointHashPrefix`)·`deliveryId`·`subscriptionId`·`httpStatus`만 기록한다.

@@ -10,3 +10,10 @@ regexTarget = "match"
 regexes = [
   '''sb_publishable_[A-Za-z0-9_-]+''',
 ]
+
+[[allowlists]]
+description = "RFC 8291 Appendix A 공개 테스트 벡터의 인증 비밀값 예시 한 값만 허용한다(정확한 값 일치). 실제 비밀값이 아니며 다른 값은 예외가 아니다(D-028, docs/SECURITY.md)."
+regexTarget = "match"
+regexes = [
+  '''BTBZMqHH6r4Tts7J_aSIgg''',
+]

@@ -210,16 +210,16 @@ CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대�
 
 > **비용 0원 판정 조건 (R16):** 세 서비스 중 어느 한 곳이라도 결제수단 등록을 요구하거나 초과 과금을 차단할 수 없으면 즉시 중단하고 로컬 검증을 유지한다.
 
-### 11.2 외부 파일럿 착수 전 필수 코드·설계 갭 (현재 미구현 — `V2-P3-04` 후속 구현/승인 대상)
+### 11.2 외부 파일럿 착수 전 필수 코드·설계 갭 (2026-12-23 [D-028](DECISIONS.md#v2-p3-04-파일럿-전-갭-해소-d-028)로 G1~G6 해소·결정, `V2-P3-04` R32 대기)
 
 | ID | 갭 | 영향 | 최소 대응안 | 승인 필요 |
 | --- | --- | --- | --- | --- |
-| G1 | **인증된 Cron 트리거 HTTP 엔드포인트 부재** | `ReminderDispatchEngine.runOnce()`는 현재 `WorkerLifecycleRunner`(`app.mode=worker`)에서만 호출됨. Render Free 웹 서비스(1개, `app.mode=api`)에서 매분 호출할 경로 없음 | `POST /internal/dispatch/run` 추가(기본 `CRON_TRIGGER_ENABLED=false` fail-closed, `CRON_TRIGGER_TOKEN` SHA-256 상수 시간 비교, `AtomicBoolean` 단일 실행 가드 → 중복 시 `409 skipped_in_flight`, CORS `/api/v1/**` 제외, 집계 정수만 반환) | 구현 후 Docker/JUnit 검증 및 R32 |
-| G2 | **실제 Web Push 전송(VAPID RFC 8292 + `aes128gcm` RFC 8291) 미구현** | `JdkHttpPushTransport`는 평문 `{"messageCode":"..."}`만 송신하므로 FCM·APNs·Mozilla autopush가 거부함 | `PushTransport` 교체 지점에 (A) 순수 JDK 21 `java.security`/`javax.crypto` 구현(의존성 0) 또는 (B) 검증된 서드파티 `web-push` 라이브러리 도입 결정 | **B안 선택 시 AGENTS 4.5 의존성 승인 필수** |
-| G3 | **`PORT` 환경변수·저연결 HikariCP 풀 미설정** | Render는 `PORT`(기본 `10000`)를 주입하나 `application.properties`는 `SERVER_PORT`만 읽음. Supabase Nano 저연결 한도 보호 필요 | `server.port=${PORT:${SERVER_PORT:8080}}`, `spring.datasource.hikari.maximum-pool-size=3` 등(기존 Compose `SERVER_PORT` 호환 유지) | 구현 후 Docker/JUnit 검증 |
-| G4 | **프록시 뒤 클라이언트 IP 요청 제한** | `RateLimitFilter`가 `getRemoteAddr()`만 사용해 Render 프록시 뒤에서 전체 사용자가 동일 버킷을 공유할 수 있음 | 신뢰된 프록시 홉 제한 하의 클라이언트 IP 해석 정책 검토(IP 원문 로깅 금지는 유지) | 보안 검토(L3) |
-| G5 | **Docker Engine 미연결(로컬 2026-12-23 기준)** | 호스트에 JDK·Gradle이 없고 Docker Desktop Server 미연결이라 G1·G3의 컴파일·실물 PG 검증 불가 | Docker Desktop 기동 후 구현·JUnit/Compose 검증 수행 | 로컬 기동만 필요 |
-| G6 | **Render 750h/월 여유 6h 위험** | `* * * * *`가 Render를 24시간 깨워 31일 기준 744h 소모 | 파일럿 기간 중 다른 무료 웹 서비스 비가동 확인, 실제 인스턴스 가동 시간 일일 기록. 공개 운영 전 대안(절전 허용 여부·허용 오차 재검토 등) 재평가 | 사용자 판정 |
+| G1 | ~~인증된 Cron 트리거 HTTP 엔드포인트 부재~~ **해소(D-028):** `InternalDispatchController` `POST /internal/dispatch/run` 구현·단위 테스트 | `ReminderDispatchEngine.runOnce()`는 현재 `WorkerLifecycleRunner`(`app.mode=worker`)에서만 호출됨. Render Free 웹 서비스(1개, `app.mode=api`)에서 매분 호출할 경로 없음 | `POST /internal/dispatch/run` 추가(기본 `CRON_TRIGGER_ENABLED=false` fail-closed, `CRON_TRIGGER_TOKEN` SHA-256 상수 시간 비교, `AtomicBoolean` 단일 실행 가드 → 중복 시 `409 skipped_in_flight`, CORS `/api/v1/**` 제외, 집계 정수만 반환) | 구현 후 Docker/JUnit 검증 및 R32 |
+| G2 | ~~실제 Web Push 전송 미구현~~ **해소(D-028, A안 순수 JDK):** `WebPushCrypto`(RFC 8291 부록 A 벡터 일치)·`VapidSigner`(ES256) 구현, 신규 의존성 0 | `JdkHttpPushTransport`는 평문 `{"messageCode":"..."}`만 송신하므로 FCM·APNs·Mozilla autopush가 거부함 | `PushTransport` 교체 지점에 (A) 순수 JDK 21 `java.security`/`javax.crypto` 구현(의존성 0) 또는 (B) 검증된 서드파티 `web-push` 라이브러리 도입 결정 | **B안 선택 시 AGENTS 4.5 의존성 승인 필수** |
+| G3 | ~~`PORT`·HikariCP 미설정~~ **해소(D-028):** `server.port=${PORT:${SERVER_PORT:8080}}`, `DB_POOL_MAX_SIZE` | Render는 `PORT`(기본 `10000`)를 주입하나 `application.properties`는 `SERVER_PORT`만 읽음. Supabase Nano 저연결 한도 보호 필요 | `server.port=${PORT:${SERVER_PORT:8080}}`, `spring.datasource.hikari.maximum-pool-size=3` 등(기존 Compose `SERVER_PORT` 호환 유지) | 구현 후 Docker/JUnit 검증 |
+| G4 | ~~프록시 뒤 클라이언트 IP 요청 제한~~ **해소(D-028):** `FORWARD_HEADERS_STRATEGY=native`(Tomcat RemoteIpValve, 사설·루프백 홉만 신뢰). Render 앞단 주소 정확도는 파일럿 실측 | `RateLimitFilter`가 `getRemoteAddr()`만 사용해 Render 프록시 뒤에서 전체 사용자가 동일 버킷을 공유할 수 있음 | 신뢰된 프록시 홉 제한 하의 클라이언트 IP 해석 정책 검토(IP 원문 로깅 금지는 유지) | 보안 검토(L3) |
+| G5 | ~~Docker Engine 미연결~~ **해소(2026-12-23):** Docker Desktop 기동 후 PG17.6 JUnit·Compose 검증 수행 | 호스트에 JDK·Gradle이 없고 Docker Desktop Server 미연결이라 G1·G3의 컴파일·실물 PG 검증 불가 | Docker Desktop 기동 후 구현·JUnit/Compose 검증 수행 | 로컬 기동만 필요 |
+| G6 | **결정(D-028):** 매분 Cron 유지, Render 워크스페이스는 이 서비스 1개 전용·결제수단 미등록(31일 744h ≤ 750h) | `* * * * *`가 Render를 24시간 깨워 31일 기준 744h 소모 | 파일럿 기간 중 다른 무료 웹 서비스 비가동 확인, 실제 인스턴스 가동 시간 일일 기록. 공개 운영 전 대안(절전 허용 여부·허용 오차 재검토 등) 재평가 | 사용자 판정 |
 
 ### 11.3 예약 호출·인증 설계 (`docs/pilot/`)
 
@@ -236,7 +236,9 @@ CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대�
   - `DB_URL=jdbc:postgresql://aws-<idx>-<region>.pooler.supabase.com:5432/postgres?sslmode=require` (Supavisor Session Mode IPv4)
   - `DB_USERNAME=postgres.<v2-pilot-ref>`, `DB_PASSWORD` (Secret)
   - `PUSH_ENDPOINT_ENCRYPTION_KEY` (신규 CSPRNG Base64 32바이트, 로컬 플레이스홀더 사용 금지)
-  - `VAPID_PUBLIC_KEY` (공개키) · `VAPID_PRIVATE_KEY` (Secret, G2 구현 후 확정)
+  - `VAPID_PUBLIC_KEY` (공개키) · `VAPID_PRIVATE_KEY` (Secret) · `VAPID_SUBJECT=https://gureume-gidae.vercel.app`(개인 이메일 금지). 키는 `node docs/pilot/generate-vapid-keys.mjs`로 터미널에서만 생성해 대시보드 Secret에 바로 입력한다(파일·채팅·저장소에 남기지 않음). 공개키만 있고 개인키가 없으면 기동 실패한다
+  - **`SERVER_PORT`는 설정하지 않는다**(설정하면 Spring 완화 바인딩으로 `PORT`보다 우선해 Render 포트를 무시함, 2026-12-23 실측)
+  - `FORWARD_HEADERS_STRATEGY=native` (G4), `DB_POOL_MAX_SIZE=3` (G3), `CRON_TRIGGER_MAX_RUN_DURATION=20s`(Cloudflare 타임아웃 25s 미만)
   - `PUSH_ALLOW_INSECURE_ENDPOINT=false`
   - `CORS_ALLOWED_ORIGINS=https://gureume-gidae.vercel.app` (와일드카드 `*` 금지)
   - `CRON_TRIGGER_ENABLED=true`, `CRON_TRIGGER_TOKEN` (신규 CSPRNG 32바이트+, Cloudflare Secret과 동일)
@@ -249,7 +251,7 @@ CI는 `.github/workflows/ci.yml`의 `secret-scan`·`frontend-tests`가 main 대�
 
 ### 11.5 승인 후 실행 순서 (Gate별 중지 가능)
 
-1. **사전 게이트:** G1~G4 구현·로컬 Docker PG17.6 검증, 무료 계정 슬롯·결제수단 미등록 스크린샷/수동 확인, 외부 생성·배포 **사용자 명시 승인**.
+1. **사전 게이트:** ~~G1~G4 구현·로컬 Docker PG17.6 검증~~(2026-12-23 완료, [D-028](DECISIONS.md#v2-p3-04-파일럿-전-갭-해소-d-028)) → **G1~G4 코드 L3 R32 독립 검수 PASS**, 커밋·원격 push 승인, 무료 계정 슬롯·결제수단 미등록 수동 확인, 외부 생성·배포 **사용자 명시 승인**.
 2. **Step 1 — 격리된 V2 Supabase Free 생성:** v1과 분리된 신규 프로젝트(남은 무료 슬롯 확인), Supavisor Session Mode(`5432`) URL 확인, v1 프로젝트 미접촉 확인.
 3. **Step 2 — Render Free 생성:** Docker 빌드 컨텍스트 `backend/`, 결제수단 미등록, 환경변수 설정, `/api/health` 200 및 Flyway V1~V3 성공 확인.
 4. **Step 3 — Cloudflare Workers Free Cron 배포:** `wrangler secret put CRON_TRIGGER_TOKEN`, `crons = ["* * * * *"]` 활성화.

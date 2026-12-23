@@ -27,5 +27,6 @@
 | `PATCH` | `/api/v1/reminders/{id}` | Bearer | `200`, `400`, `401`, `403`, `404`, `409`, `429` | 알림 시각(`remindTime`) 또는 IANA 시간대(`timeZone`) 변경. 비활성/만료 시 `409` |
 | `DELETE` | `/api/v1/reminders/{id}` | Bearer | `204`, `400`, `401`, `403`, `404`, `429` | 즉시 해지(`active=false`, `deactivation_reason='UNSUBSCRIBED'`). 이미 해지 시 멱등 `204` |
 | `POST` | `/api/v1/reminders/{id}/one-off` | Bearer | — | **P1 미구현** (특정 날짜 아침 1회 응원 예약, 본 작업 범위 밖) |
+| `POST` | `/internal/dispatch/run` | Bearer(`CRON_TRIGGER_TOKEN`) | `200`, `401`, `404`, `409`, `503` | **내부 전용(브라우저 API 아님, CORS 미매핑).** 외부 Cron이 매분 발송 엔진 1회 실행을 요청(`V2-P3-04` G1, [D-028](DECISIONS.md)). 기본 비활성 → `404`. 본문 무시. `200` `{status, cycles, enqueued, dispatched, durationMs}`(집계 정수만), 토큰 불일치 `401`, 같은 인스턴스 실행 중 `409 skipped_in_flight`, 발송 비활성 `503 dispatch_disabled`, 엔진 오류 `503 error`(원문 미노출). 배치가 가득 찬 동안 최대 `CRON_TRIGGER_MAX_RUN_DURATION`(기본 20초) 반복 |
 
 - 구독 만료(`EXPIRED_404`, `EXPIRED_410`, `CLIENT_EXPIRED`)는 공개 HTTP 엔드포인트로 열지 않고 서비스 계층(`PushSubscriptionService.deactivateAsExpired`)에서 처리하며, `V2-P3-03` 발송 워커가 푸시 서비스의 404/410 응답 시 호출한다.
